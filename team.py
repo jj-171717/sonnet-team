@@ -58,28 +58,47 @@ def record(args):
     with (folder/'events.jsonl').open('a',encoding='utf8') as log:
         print(json.dumps(event),file=log)
 
+def adaptive(kind,mode,failures,remaining,risk,verified):
+    if verified or failures>=2:
+        return [],'complete' if verified else 'replan'
+    if risk=='low' and kind in ('lookup','trivial') and not failures:
+        return [],'direct'
+    if risk=='high' and kind in ('bug','feature'):
+        kind='complex'
+    if risk=='low' and kind=='audit':
+        mode='eco'
+    waves = plan(kind,mode,failures,remaining)
+    if not waves and kind!='trivial':
+        return [],'budget-stop'
+    return waves,'dispatch' if waves else 'direct'
+
 def show(args):
-    waves = plan(args.kind,args.mode,args.failures,args.remaining)
+    waves,decision = adaptive(args.kind,args.mode,args.failures,args.remaining,args.risk,args.verified)
     count = sum(map(len,waves))
     print(json.dumps(dict(waves=waves, reserved=count*2000,
-                         owner='workers' if waves else 'Sonnet',
-                         lead_effort='high' if args.failures or args.kind in
+                         decision=decision,
+                         lead_effort='high' if args.failures or args.risk=='high' or args.kind in
                          ('audit','complex','game') else 'medium')))
 
 def main():
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(required=True)
+    configure_route(commands)
+    log = commands.add_parser("record")
+    log.add_argument("event")
+    log.set_defaults(run=record)
+    args = parser.parse_args()
+    args.run(args)
+
+def configure_route(commands):
     route = commands.add_parser('plan')
     route.add_argument('kind',choices=ROUTES)
     route.add_argument('--mode',choices=MODES,default='balanced')
     route.add_argument('--failures',type=int,choices=[0,1,2],default=0)
     route.add_argument('--remaining',type=int)
+    route.add_argument("--risk",choices=["low","normal","high"],default="normal")
+    route.add_argument("--verified",action="store_true")
     route.set_defaults(run=show)
-    log = commands.add_parser('record')
-    log.add_argument('event')
-    log.set_defaults(run=record)
-    args = parser.parse_args()
-    args.run(args)
 
 if __name__ == '__main__':
     main()

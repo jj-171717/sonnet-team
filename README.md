@@ -1,4 +1,4 @@
-# Sonnet Team 3
+# Sonnet Team 3.1
 
 One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.
@@ -19,8 +19,8 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
-No default model or global settings are changed. Only matching v1 or v2 files are upgraded,
-with .pre-v3 backups for changed files. Modified files stop preflight. Back up .claude
+No default model or global settings are changed. Only matching v1, v2 or v3 files are upgraded,
+with .pre-v3-1 backups for changed files. Modified files stop preflight. Back up .claude
 first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
@@ -66,3 +66,30 @@ See [the local board guide](COORDINATION.md) for worktrees, checkpoints, live st
 The complex route adds a Sonnet planner, engineer and independent auditor. The
 25 Haiku roles retain low, medium, high and xhigh effort. Eco uses Haiku helpers
 only. Start with python3 team.py plan complex. See [the evaluation plan](EVALUATION.md).
+
+## 3.1 usage controls
+
+Run from a Git checkout. G points at the installed guard.py.
+
+    G=.claude/skills/sonnet-team/guard.py
+    python3 "$G" import feature /path/to/final-result.json
+    python3 "$G" stats feature
+    python3 "$G" reserve feature lead trial-01 1.00 0.12
+    python3 "$G" reserve feature tests trial-01 1.00 0.09
+    python3 "$G" remember lookup "shop API linux" "Verified entry point shop.py"
+    python3 "$G" recall lookup "shop API linux"
+
+The dollar amounts are illustrative. Reservations use the same baseline per run and
+cap the sum of estimates at 49%. A denial exits 2. Holds are permanent for that run.
+They cannot intercept calls or meter a subscription. Supply a single final Claude
+result JSON object with session_id, is_error, total_cost_usd and usage input/output
+tokens. Separate fresh sessions only. Never combine child and aggregate results.
+Conflicting reimports fail. The Git common directory stores sonnet-metrics.db with
+hashed session IDs, metrics, plans and user-supplied evidence. No raw prompts or
+outputs are imported. Cache hits require clean Git status, matching HEAD and key,
+and age under 24 hours. Avoid secrets. Ignored files and environment are not tracked.
+
+Run python3 compare.py paired.csv for a descriptive check. Use columns
+task,trial,arm,score,usd,accepted with one opus and one hybrid row per task/trial.
+Include failed attempts in USD. Use 0 or 1 for accepted and 0–100 scores.
+This is an offline report, not a significance test. See EVALUATION.md for release gates.

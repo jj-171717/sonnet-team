@@ -86,13 +86,14 @@ def files():
         result[f"agents/st-{name}.md"] = agent(name, job, "high")
         roster.append(f"- st-{name} (Sonnet high) {job}")
     result["skills/sonnet-team/SKILL.md"] = SKILL + "\n".join(roster) + "\n"
-    for script in ('team.py','check.py','board.py'):
+    for script in ('team.py','check.py','board.py','guard.py'):
         result['skills/sonnet-team/'+script] = (BASE/script).read_text(encoding='utf8')
     return result
 
 def changes(root):
     legacy = json.loads((BASE/'legacy.json').read_text())
     v2 = json.loads((BASE/"v2.json").read_text())
+    v3 = json.loads((BASE/"v3.json").read_text())
     for rel, body in files().items():
         path = root / rel
         if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink():
@@ -101,7 +102,7 @@ def changes(root):
             old = path.read_text(encoding='utf8')
             if old == body:
                 continue
-            if hashlib.sha256(old.encode()).hexdigest() not in (legacy.get(rel), v2.get(rel)):
+            if hashlib.sha256(old.encode()).hexdigest() not in (legacy.get(rel), v2.get(rel), v3.get(rel)):
                 raise SystemExit(f"Conflict, no changes made: {path}")
         yield path,body
 
@@ -113,7 +114,7 @@ def install(root, dry):
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
         if path.exists():
-            backup = path.with_suffix(path.suffix+'.pre-v3')
+            backup = path.with_suffix(path.suffix+'.pre-v3-1')
             with backup.open('xb') as copy:
                 copy.write(path.read_bytes())
         path.write_text(body,encoding='utf8')
