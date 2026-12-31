@@ -1,4 +1,4 @@
-# Sonnet Team 3.2.1
+# Sonnet Team 3.3
 
 One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.
@@ -19,8 +19,8 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
-No default model or global settings are changed. Only matching v1, v2, v3, v3.1 or v3.2 files are upgraded,
-with .pre-v3-2-1 backups for changed files. Modified files stop preflight. Back up .claude
+No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2 or v3.2.1 files are upgraded,
+with .pre-v3-3 backups for changed files. Modified files stop preflight. Back up .claude
 first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
@@ -113,3 +113,13 @@ and independent review. At 12,000–17,999 remaining estimated tokens only gamep
 discovery runs before this sequence. UX, art and mobile reviews are omitted.
 Below 12,000 the planner stops. A missing Unity runtime is a blocker for live
 verification and does not count as a failing regression test.
+
+### 3.3 compact handoffs
+
+From a project with the skill installed, pipe sanitized JSON into the local formatter.
+
+    echo '{"goal":"Fix shop","checks":["One debit"],"risks":["Replay"],"evidence":["shop.py:8","shop.py:8"]}' | python3 .claude/skills/sonnet-team/brief.py --chars 400
+
+It keeps all checks and risks, drops exact evidence duplicates and reports one-based
+source indices for skipped evidence. Keep the original until review. The limit counts
+JSON characters before the final newline. This does not measure tokens or billing.

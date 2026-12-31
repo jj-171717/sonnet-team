@@ -110,4 +110,14 @@ observed outcome. Trial new rules separately on held-out examples. Reject change
 that introduce regressions or raise cost without improving quality. Keep the last
 verified workflow active until new rules pass review. Never edit installed rules silently.
 
+## Compact handoffs
+For long or repeated worker notes run brief.py beside team.py before forwarding.
+Pipe sanitized JSON with goal (string), checks (required nonempty list), risks and
+evidence (lists of strings). Put scope, dependencies and mandatory constraints in
+goal or checks, all blockers and uncertainties in risks. Rank optional evidence
+by relevance. Use --chars 400 for routine, 1000 for code or 2000 for diagnosis.
+Keep the original locally. Inspect omitted indices before dispatch. Restore any
+essential evidence or split the task if required fields exceed the allowance.
+Do not spend a tool call on an already concise handoff.
+
 ## Roster
