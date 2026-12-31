@@ -27,8 +27,10 @@ The production workflow uses Sonnet and Haiku only. This is a target, not a resu
 
 ## Numeric screening
 
-Use the paired CSV format in README.md with a critical column (0 or 1) on every
-row. Use hybrid for the candidate version, opus for archived matching results.
+Use the paired CSV format in README.md with three more columns on every row:
+critical (0 or 1), tests (pass or fail, from the hidden checks) and revision (the
+frozen starting commit, identical across a task). A row with a failed test cannot
+be accepted, whatever its score. Use hybrid for the candidate version, opus for archived matching results.
 Run python3 gate.py paired.csv on 30 distinct tasks with three matched repetitions
 each. The script resamples task means 10,000 times with a fixed seed, evaluates
 the lower percentile bound against -3 points, rejects any candidate critical
@@ -40,7 +42,7 @@ Synthetic unit tests are only checks of this calculation.
 ## Benchmark replay
 
 `python3 -B gate.py paired.csv` evaluates all 90 matched trials offline. Use
-`task,trial,arm,score,usd,accepted,critical` as columns. The optional columns
+`task,trial,arm,score,usd,accepted,critical,tests,revision` as columns. The optional columns
 `seconds,retries` enable p95 latency and first-pass acceptance. When included,
 supply values for every row. Each task and trial needs one hybrid and one opus
 record. A critical regression must score zero and have accepted set to 0.
@@ -48,10 +50,11 @@ Record failures and their costs. This runner does not contact a provider.
 
 For an archive of existing results, use
 `python3 -B gate.py grades.csv --results /path/to/private-results`. Supply
-`task,trial,arm,score,accepted,critical,result_file` and optionally `retries`.
+`task,trial,arm,score,accepted,critical,tests,revision,result_file` and optionally `retries`.
 Each result_file is a distinct JSON filename directly in the specified folder.
 Use one fresh session per arm per trial, with the whole cost including retries.
-The reader uses type (result), session_id, is_error, total_cost_usd and duration_ms.
+The reader uses type (result), session_id, is_error, total_cost_usd, duration_ms and modelUsage. Opus sessions must include an Opus
+model. Team sessions may use only Sonnet and Haiku.
 It does not print prompts or completions. Never commit private session files.
 Do not mix aggregate session totals with separate child sessions. If unable to
 attribute totals reliably, leave the comparison unverified.

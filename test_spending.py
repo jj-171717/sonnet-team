@@ -108,7 +108,9 @@ class SpendTests(unittest.TestCase):
         self.assertEqual(self.plan()['decision'],'budget-stop')
         self.assertEqual(self.plan('--remaining','35000')['decision'],'budget-stop')
         self.assertEqual(self.plan('--mode','performance')['decision'],'budget-stop')
-        self.assertEqual(self.plan(kind='feature')['reserved'],10000)
+        # 10000 tokens left: research plus five workers no longer fits.
+        self.assertEqual(self.plan(kind='feature')['decision'],'budget-stop')
+        self.assertEqual(self.plan('--researched',kind='feature')['reserved'],10000)
 
     def test_preview_cannot_issue_dispatch(self):
         self.seed()

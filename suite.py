@@ -52,6 +52,12 @@ def steps(plan):
     checks.extend((name,command(spec)) for name,spec in extras.items())
     if len({tuple(cmd) for _,cmd in checks})!=len(checks):
         raise ValueError('Specify distinct test commands')
+    return strict_focus(plan['focus'],checks)
+
+
+def strict_focus(spec,checks):
+    if isinstance(spec,dict):
+        checks[0][1].insert(3,'--strict')
     return checks
 
 
@@ -111,12 +117,16 @@ def stage(name,argv,run,unchanged,deadline):
 
 
 def run_units(names):
+    strict = names[:1]==['--strict']
+    names = names[strict:]
     sys.path.insert(0,str(Path.cwd()))
     loader = unittest.TestLoader()
     tests = loader.discover('.') if names==['discover'] else loader.loadTestsFromNames(names)
     result = unittest.TextTestRunner().run(tests)
-    if result.testsRun<=len(result.skipped)+len(result.expectedFailures):
-        raise SystemExit('No passing tests executed')
+    unproven = len(result.skipped)+len(result.expectedFailures)
+    # A skipped focus test would hide that the bug was never reproduced.
+    if result.testsRun<=unproven or (strict and unproven):
+        raise SystemExit('Required tests did not execute')
     return result.wasSuccessful()
 
 

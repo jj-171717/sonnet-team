@@ -68,7 +68,8 @@ def select(waves,risk,mode,stats):
         # Average savings can hide occasional expensive retries.
         if stats['compact_p90_usd']>stats['full_p90_usd']:
             return waves
-        return [['debug'],['tests'],['runner'],['builder'],['runner'],['critical']]
+        research = [wave for wave in waves if wave==['scout']]
+        return research+[['debug'],['tests'],['runner'],['builder'],['runner'],['critical']]
     return waves
 
 

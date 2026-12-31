@@ -8,8 +8,9 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-MODES = {'eco': (2, 12000), 'balanced': (4, 36000), 'performance': (8, 90000)}
+MODES = {'eco': (2, 14000), 'balanced': (4, 36000), 'performance': (8, 90000)}
 CHANGE = ['tests','runner','builder','runner','review']
+RESEARCHED = ('bug','feature','complex','game')
 ROUTES = {
     'trivial': [],
     'lookup': ['scout'],
@@ -21,14 +22,21 @@ ROUTES = {
               'gameplay ux art mobile economy retention monetization','critic critical'],
 }
 
-def plan(kind, mode, failures, remaining=None):
+def plan(kind, mode, failures, remaining=None, researched=False):
     width, default = MODES[mode]
     budget = default if remaining is None else min(default, remaining)
     if failures >= 2 or not ROUTES[kind]:
         return []
-    return split_stages(kind, mode, failures, width, budget)
+    stages = split_stages(kind, mode, failures, budget-research_cost(kind,failures,researched))
+    if research_cost(kind,failures,researched):
+        stages = ['scout', *stages]
+    return pack(stages,width,budget)
 
-def split_stages(kind, mode, failures, width, budget):
+def research_cost(kind,failures,researched):
+    # Each new change task is researched once. Replans reuse those findings.
+    return 2000 if kind in RESEARCHED and not failures and not researched else 0
+
+def split_stages(kind, mode, failures, budget):
     stages = ['debug'] if failures else ROUTES[kind]
     if kind == 'complex' and not failures and mode != 'eco' and budget>=18000:
         stages = ['debug edge','planner','tests','runner','engineer','runner','critical auditor']
@@ -36,7 +44,7 @@ def split_stages(kind, mode, failures, width, budget):
         stages = ['scope coverage','gameplay mobile','critic critical']
     if kind=='game' and not failures and budget<18000:
         stages = ['gameplay', *ROUTES['game'][1:]]
-    return pack(stages,width,budget)
+    return stages
 
 def pack(stages,width,budget):
     waves = []
@@ -68,7 +76,7 @@ def record(args):
     with (folder/'events.jsonl').open('a',encoding='utf8') as log:
         print(json.dumps(event),file=log)
 
-def adaptive(kind,mode,failures,remaining,risk,verified):
+def adaptive(kind,mode,failures,remaining,risk,verified,researched=False):
     if verified or failures>=2:
         return [],'complete' if verified else 'replan'
     if risk=='low' and kind in ('lookup','trivial') and not failures:
@@ -77,19 +85,20 @@ def adaptive(kind,mode,failures,remaining,risk,verified):
         kind='complex'
     if risk=='low' and kind=='audit':
         mode='eco'
-    return budgeted(kind,mode,failures,remaining,risk)
+    return budgeted(kind,mode,failures,remaining,risk,researched)
 
-def budgeted(kind,mode,failures,remaining,risk):
+def budgeted(kind,mode,failures,remaining,risk,researched):
     if risk=='high' and kind=='complex' and not failures and mode!='eco':
-        if remaining is not None and remaining<18000:
+        needed = 18000+research_cost(kind,failures,researched)
+        if remaining is not None and remaining<needed:
             return [],'budget-stop'
-    waves = plan(kind,mode,failures,remaining)
+    waves = plan(kind,mode,failures,remaining,researched)
     if not waves and kind!='trivial':
         return [],'budget-stop'
     return waves,'dispatch' if waves else 'direct'
 
 def candidate(args,remaining):
-    waves,decision = adaptive(args.kind,args.mode,args.failures,remaining,args.risk,args.verified)
+    waves,decision = adaptive(args.kind,args.mode,args.failures,remaining,args.risk,args.verified,args.researched)
     is_complex = ['engineer'] in waves or (['critical'] in waves and ['builder'] in waves)
     stats = routing.history() if is_complex else None
     if stats:
@@ -125,6 +134,7 @@ def configure_route(commands):
     route.add_argument('--remaining',type=int)
     route.add_argument("--risk",choices=["low","normal","high"],default="normal")
     route.add_argument("--verified",action="store_true")
+    route.add_argument('--researched',action='store_true',help='This task was already researched')
     spending.configure(route)
     route.set_defaults(run=show)
 

@@ -42,7 +42,19 @@ def result_file(root,name):
     return record
 
 
+def check_models(record,arm):
+    models = record.get('modelUsage')
+    names = [name.lower() for name in models] if isinstance(models,dict) else []
+    if arm=='opus':
+        valid = any('opus' in name for name in names)
+    else:
+        valid = bool(names) and all('sonnet' in name or 'haiku' in name for name in names)
+    if not valid:
+        raise ValueError('Session models do not match the arm')
+
+
 def session_metrics(record,row):
+    check_models(record,row['arm'])
     if type(record['is_error'])!=bool or (record['is_error'] and int(row['accepted'])):
         raise ValueError('Invalid or accepted error result')
     if record['is_error'] and float(row['score'])!=0:
@@ -66,6 +78,16 @@ def import_sessions(rows,root):
         session_metrics(record,row)
 
 
+def check_evidence(rows):
+    revisions = {}
+    for row in rows:
+        if row.get('tests') not in ('pass','fail') or (int(row['accepted']) and row['tests']!='pass'):
+            raise ValueError('Acceptance requires a passing hidden test result')
+        revision = (row.get('revision') or '').strip()
+        if not revision or revisions.setdefault(row['task'],revision)!=revision:
+            raise ValueError('Freeze one starting revision per task')
+
+
 def check_flags(rows):
     for row in rows:
         if row.get('critical') not in ('0','1'):
@@ -79,6 +101,7 @@ def evaluate(path,results=None):
     if results:
         import_sessions(rows,Path(results))
     check_flags(rows)
+    check_evidence(rows)
     critical = any(r['critical']=='1' for r in rows if r['arm']=='hybrid')
     report = screen(compare.pairs(rows),critical)
     report['arms'] = {arm:compare.performance(rows,arm) for arm in ('hybrid','opus')}

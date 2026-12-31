@@ -1,4 +1,15 @@
-# Sonnet Team 3.9
+# Sonnet Team 4.0.0
+
+## New in 4.0.0
+
+- Each new change task is researched once by st-scout before implementation. Replans
+  pass `team.py plan --researched`. Eco's allowance rose from 12,000 to 14,000 estimated
+  tokens to fit it, and other token thresholds are 2,000 higher for a first plan.
+- A skipped or expected-failure test now fails a `unittest` focus stage. Plain
+  command arrays cannot be inspected this way.
+- `gate.py` rows need `tests` (pass or fail) and `revision`. Archived sessions need
+  `modelUsage` matching their arm.
+- Unmodified 3.9 installs upgrade in place, with `.pre-v4-0-0` backups.
 
 One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.
@@ -76,8 +87,8 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
-No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1, v3.3, v3.4, v3.4.1, v3.5, v3.6 or v3.7 files are upgraded,
-with .pre-v3-8 backups for changed files. Modified files stop preflight. Back up .claude
+No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1, v3.3, v3.4, v3.4.1, v3.5, v3.6, v3.7, v3.8 or v3.9 files are upgraded,
+with .pre-v4-0-0 backups for changed files. Modified files stop preflight. Back up .claude
 first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 

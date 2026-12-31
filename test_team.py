@@ -83,7 +83,7 @@ class Tests(unittest.TestCase):
     def test_bug_reproduces_before_editing(self):
         for mode in team.MODES:
             waves = team.plan('bug',mode,0)
-            self.assertEqual(waves,[['tests'],['runner'],['builder'],['runner'],['review']])
+            self.assertEqual(waves,[['scout'],['tests'],['runner'],['builder'],['runner'],['review']])
             self.assertEqual(team.plan('bug',mode,0,9999),[])
 
     def test_installed_suite(self):

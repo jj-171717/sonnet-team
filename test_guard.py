@@ -65,7 +65,7 @@ class GuardTests(unittest.TestCase):
         waves = team.plan('feature','balanced',0)
         self.assertLess(waves.index(['tests']),waves.index(['builder']))
         self.assertEqual(waves.count(['runner']),2)
-        compact = team.plan('complex','balanced',0,12000)
+        compact = team.plan('complex','balanced',0,14000)
         self.assertIn(['critical'],compact)
         self.assertNotIn(['engineer'],compact)
         self.assertEqual(team.plan('complex','balanced',0,9999),[])

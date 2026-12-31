@@ -20,7 +20,8 @@ class PerformanceTests(unittest.TestCase):
         for n in range(90):
             for arm,cost in [('opus','1'),('hybrid','.4')]:
                 self.rows.append(dict(task=str(n//3),trial=str(n%3),arm=arm,score=95,usd=cost,
-                                      accepted=1,critical=0,seconds=n+1,retries=n%2))
+                                      accepted=1,critical=0,seconds=n+1,retries=n%2,
+                                      tests='pass',revision=f'rev-{n//3}'))
 
     def run_gate(self,*options,code):
         with self.csv.open('w',newline='') as target:
@@ -67,6 +68,7 @@ class PerformanceTests(unittest.TestCase):
             row['result_file'] = f'run-{index}.json'
             data = dict(type='result',session_id=str(index),is_error=False,result='private text',
                         duration_ms=1000*row.pop('seconds'),total_cost_usd=float(row.pop('usd')))
+            data['modelUsage'] = {f"claude-{'opus' if row['arm']=='opus' else 'sonnet'}-x":{}}
             (self.root/row['result_file']).write_text(json.dumps(data))
 
     def test_archive_replay_and_duplicate_prevention(self):

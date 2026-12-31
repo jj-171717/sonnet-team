@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROLES = {
     "low": {
-        "scout": "Locate definitions and callers with exact paths and lines.",
+        "scout": "Research the task once: approach, docs, pitfalls, tests, definitions and callers.",
         "inventory": "Map dependencies, versions and relevant configuration.",
         "logs": "Extract the earliest causal error and remove secrets.",
         "coverage": "Find existing tests and identify uncovered requirements.",
@@ -54,11 +54,19 @@ SKILL = (BASE/'workflow.md').read_text(encoding='utf8')
 
 def permissions(name):
     tools = "Read, Grep, Glob"
+    if name == "scout":
+        tools += ", WebSearch, WebFetch"
     if name in {"engineer", "builder", "tests", "docs"}:
         tools += ", Edit, Write"
     if name == "runner":
         tools += ", Bash"
     return tools
+
+def network_rule(name):
+    if name == "scout":
+        return "installs. Read public docs only and never put private code or data in a query."
+    return "installs and network access."
+
 
 def agent(name, job, effort):
     return f"""---
@@ -71,7 +79,7 @@ tools: {permissions(name)}
 ---
 {job}
 Respect the brief and project rules. Never expand scope or delegate. Edit only assigned
-files if authorized. Avoid destructive operations, secrets, installs and network access.
+files if authorized. Avoid destructive operations, secrets, {network_rule(name)}
 Return task ID, status, evidence with paths or exact command results, changed files,
 uncertainty and next check. Stop if blocked. Keep the handoff under 180 words.
 """
@@ -91,7 +99,7 @@ def files():
     return result
 
 def changes(root):
-    versions = [json.loads((BASE/name).read_text()) for name in ("legacy.json","v2.json","v3.json","v31.json","v32.json","v321.json","v33.json","v34.json","v341.json","v35.json","v36.json","v37.json","v38.json")]
+    versions = [json.loads((BASE/name).read_text()) for name in ("legacy.json","v2.json","v3.json","v31.json","v32.json","v321.json","v33.json","v34.json","v341.json","v35.json","v36.json","v37.json","v38.json","v39.json")]
     for rel, body in files().items():
         path = root / rel
         if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink():
@@ -112,7 +120,7 @@ def install(root, dry):
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
         if path.exists():
-            backup = path.with_suffix(path.suffix+'.pre-v3-9')
+            backup = path.with_suffix(path.suffix+'.pre-v4-0-0')
             with backup.open('xb') as copy:
                 copy.write(path.read_bytes())
         path.write_text(body,encoding='utf8')

@@ -76,6 +76,14 @@ Outside Git omit --run and use a manual ledger. Use eco or performance when requ
 effort if supported. Never change global settings. If scripts cannot run, disclose
 manual routing and use one worker at a time. Never claim a worker ran without evidence.
 
+## Research once
+Every new change task starts with one research stage before implementation: the
+planner puts st-scout first. It returns approach, relevant docs, pitfalls and the
+tests to write, with sources. Claim it with job key research and save verified
+findings with guard.py remember. On every later plan of the same task add
+--researched and pass the findings on instead of searching again. Do not add a
+second research worker. For trivial work the lead checks the facts itself.
+
 ## Execute
 Each inner list is a wave. Prefix names with st- and dispatch fresh Agent calls.
 Skip irrelevant jobs. Wait between waves. Only parallelize independent jobs with
@@ -85,7 +93,7 @@ Count setup and final verification once per planned stage. Do not repeat the sam
 test invocation on the same revision unless verifying a reproducibility issue.
 Give only the goal, check, permitted tools/paths, relevant excerpts and prior evidence.
 Target 2,000 combined brief and response tokens per launch. Deduct reservations from
-the request allowance (eco 12k, balanced 36k, performance 90k). Use --remaining N
+the request allowance (eco 14k, balanced 36k, performance 90k). Use --remaining N
 on replans. These are estimates excluding internal reasoning, tools and context.
 Follow the decision field. Stop on budget-stop or complete. Replan once after two failures without repeating the failed approach.
 
@@ -192,7 +200,7 @@ Do not spend a tool call on an already concise handoff.
 
 ## Evidence-based route selection
 Use the actual waves emitted by team.py plan. In Balanced normal-risk complex work
-the planner may replace the full route with six Haiku calls when local matched
+the planner may replace the full route with six Haiku calls after research when local matched
 evidence qualifies. Keep independent review and both test passes. Never treat a
 budget fallback as evidence of equal quality. For high risk select Balanced or
 Performance unless the user specifically requires Eco. Flag Eco's limited review.
