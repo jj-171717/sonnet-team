@@ -30,12 +30,21 @@ def compact(data,limit):
         result['evidence'].append(item)
         if len(encode(result))>limit:
             result['evidence'].pop()
-            result['omitted'].append(index)
+            omit(result,index,limit)
     return fit_metadata(result,data,limit)
+
+def omit(result,index,limit):
+    if 'omitted_count' in result:
+        result['omitted_count'] += 1
+        return
+    result['omitted'].append(index)
+    if len(encode(result))>limit and len(result['omitted'])>8:
+        result['omitted_count'] = len(result.pop('omitted'))
+
 
 def fit_metadata(result,data,limit):
     while result['evidence'] and len(encode(result))>limit:
-        result['omitted'].insert(0,data['evidence'].index(result['evidence'].pop())+1)
+        omit(result,data['evidence'].index(result['evidence'].pop())+1,limit)
     if len(encode(result))>limit:
         raise ValueError('Required content exceeds limit. Split the task.')
     return result

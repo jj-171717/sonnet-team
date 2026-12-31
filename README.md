@@ -1,4 +1,4 @@
-# Sonnet Team 3.3
+# Sonnet Team 3.4
 
 One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.
@@ -19,8 +19,8 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
-No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2 or v3.2.1 files are upgraded,
-with .pre-v3-3 backups for changed files. Modified files stop preflight. Back up .claude
+No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1 or v3.3 files are upgraded,
+with .pre-v3-4 backups for changed files. Modified files stop preflight. Back up .claude
 first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
@@ -123,3 +123,31 @@ From a project with the skill installed, pipe sanitized JSON into the local form
 It keeps all checks and risks, drops exact evidence duplicates and reports one-based
 source indices for skipped evidence. Keep the original until review. The limit counts
 JSON characters before the final newline. This does not measure tokens or billing.
+
+## 3.4 bounded refinement
+
+In a trusted Git project with the default project-local installation try
+
+    /sonnet-team Iterate on the duplicate purchase bug. Use medium depth. Require a regression test and independent review. Stop if blocked.
+
+The active lead follows the skill. The skill-scoped Stop hook sends one reminder
+per unfinished pass. No timer, external model calls from Python or background
+daemon. Custom install paths require manual controller invocation. Check /hooks
+in Claude Code. The client must support skill hooks and allow local commands.
+Run only trusted checks with permission for local commits. Each check executes
+the supplied command directly, with a five-minute timeout. A test failure is
+recorded in JSON. A zero controller exit alone does not mean acceptance.
+
+The controller supports start, check, status and cancel. See loop.py --help.
+Each session has one current record in the common Git directory, sonnet-loop.db.
+A new start replaces a finished record. Expiry is one hour. Retain the best clean
+passing revision by ID. No automatic revert, merge, or push. Before a new pass,
+inspect the remaining allowance. Two passes without a new high score stop
+refinement. The lead supplies scores, distinct reviewer IDs and estimated usage.
+Python cannot authenticate reviewers, enforce model billing or select a sound
+test suite. Use the existing board separately for dependency and acceptance records.
+Brief compression may report omitted_count in place of a long omitted index list.
+
+For the product-level target, run python3 gate.py paired.csv in this checkout.
+See EVALUATION.md. Passing a development task is separate from matching Opus.
+The first check pins its command arguments. Review changes to test files independently.

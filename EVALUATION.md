@@ -24,3 +24,15 @@ The production workflow uses Sonnet and Haiku only. This is a target, not a resu
 6. On the development set remove planner, engineer and auditor one at a time.
    Keep the cheapest routing that preserves quality. Investigate red tests,
    missed edge cases and reviewer disagreement. Recheck on fresh held-out tasks.
+
+## Numeric screening
+
+Use the paired CSV format in README.md with a critical column (0 or 1) on every
+row. Use hybrid for the candidate version, opus for archived matching results.
+Run python3 gate.py paired.csv on 30 distinct tasks with three matched repetitions
+each. The script resamples task means 10,000 times with a fixed seed, evaluates
+the lower percentile bound against -3 points, rejects any candidate critical
+regression and requires total USD per accepted task below 50% of the reference.
+Include costs of failed runs. Verify blinded grading, provenance, category mix,
+identical conditions and real model identity separately before any parity claim.
+Synthetic unit tests are only checks of this calculation.

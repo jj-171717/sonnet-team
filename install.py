@@ -86,12 +86,12 @@ def files():
         result[f"agents/st-{name}.md"] = agent(name, job, "high")
         roster.append(f"- st-{name} (Sonnet high) {job}")
     result["skills/sonnet-team/SKILL.md"] = SKILL + "\n".join(roster) + "\n"
-    for script in ('team.py','check.py','board.py','guard.py','brief.py'):
+    for script in ('team.py','check.py','board.py','guard.py','brief.py','loop.py'):
         result['skills/sonnet-team/'+script] = (BASE/script).read_text(encoding='utf8')
     return result
 
 def changes(root):
-    versions = [json.loads((BASE/name).read_text()) for name in ("legacy.json","v2.json","v3.json","v31.json","v32.json","v321.json")]
+    versions = [json.loads((BASE/name).read_text()) for name in ("legacy.json","v2.json","v3.json","v31.json","v32.json","v321.json","v33.json")]
     for rel, body in files().items():
         path = root / rel
         if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink():
@@ -112,7 +112,7 @@ def install(root, dry):
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
         if path.exists():
-            backup = path.with_suffix(path.suffix+'.pre-v3-3')
+            backup = path.with_suffix(path.suffix+'.pre-v3-4')
             with backup.open('xb') as copy:
                 copy.write(path.read_bytes())
         path.write_text(body,encoding='utf8')
