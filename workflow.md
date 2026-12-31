@@ -21,8 +21,9 @@ and a trusted check command. Otherwise use the same bounded steps manually.
 Respect user cancellation immediately. Do not start a new loop after a terminal
 decision for the same request. Never change the schedule or start paid services.
 
-1. Freeze acceptance checks, test command, scope and estimated token CAP. Run
-   python3 -B .claude/skills/sonnet-team/loop.py start SID LEVEL CAP AUTHOR
+1. Freeze acceptance checks, test command, scope and estimated token CAP. Plan first using the Plan section.
+   Stop on budget-stop. Set ROUTE to the returned route field and run
+   python3 -B .claude/skills/sonnet-team/loop.py start SID LEVEL CAP AUTHOR --route ROUTE
    once. Choose trivial/easy/medium/hard/extreme for 1/2/3/5/8 total passes.
    Use the least depth adequate. Skip automation for direct answers.
 2. Follow the routing rules below. First try the cheapest valid plan. After
@@ -172,6 +173,8 @@ warning. Never substitute it for actual billing or per-agent measurements.
 Import only measured, independently checked, matched normal-risk complex comparisons
 from this project via routing.py --add PATH. Never generate extra paid trials.
 Include failures. Do not record synthesized pairs or treat unmatched work as paired.
-History is re-evaluated at planning time. Never modify production rules from a score.
+A terminal compact regression suspends this route across worktrees. Never override
+a suspension by switching to Eco or relabeling the route. History is re-evaluated
+at planning time. Never modify production rules from a score.
 
 ## Roster

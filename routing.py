@@ -36,12 +36,12 @@ def forecast(rows,route):
 
 
 def reason(rows,small,full):
-    if len(rows)<12:
-        return 'insufficient pairs'
     if any(r['critical'] or not r['compact_pass'] for r in rows):
         return 'compact regression'
     if any(r['full_score']-r['compact_score']>3 for r in rows):
         return 'quality loss'
+    if len(rows)<12:
+        return 'insufficient pairs'
     if not full['accepted'] or small['cost_per_pass']>Decimal('.8')*full['cost_per_pass']:
         return 'insufficient savings'
     return 'qualified'
@@ -61,6 +61,9 @@ def policy(rows):
 
 
 def select(waves,risk,mode,stats):
+    blocked = stats.get('suspended') or stats['reason'] in ('quality loss','compact regression')
+    if blocked and ['builder'] in waves and ['critical'] in waves:
+        return []
     if risk=='normal' and mode=='balanced' and stats['compact'] and ['engineer'] in waves:
         return [['debug'],['tests'],['runner'],['builder'],['runner'],['critical']]
     return waves
@@ -82,14 +85,37 @@ def store(db,row):
     db.execute('INSERT INTO pairs VALUES(?,?,?,?)',(VERSION,clean['task'],time.time(),json.dumps(clean)))
 
 
+def reset_time(path):
+    if not path.exists():
+        return 0
+    with sqlite3.connect(path) as db:
+        table = db.execute("SELECT 1 FROM sqlite_master WHERE name='compact_reset'").fetchone()
+        if not table:
+            return 0
+        return db.execute('SELECT stamp FROM compact_reset WHERE id=1').fetchone()[0]
+
+
+def recent(path,cutoff):
+    if not path.exists():
+        return []
+    with sqlite3.connect(path) as db:
+        records = db.execute('SELECT data FROM pairs WHERE version=? AND stamp>?',
+                             (VERSION,cutoff))
+        return [json.loads(data) for data, in records]
+
+
 def history():
     path = location()
-    if not path or not path.exists():
+    if not path:
         return policy([])
-    with sqlite3.connect(path) as db:
-        records = db.execute('SELECT data FROM pairs WHERE version=? AND stamp>=?',
-                             (VERSION,time.time()-AGE))
-        return policy([json.loads(data) for data, in records])
+    try:
+        reset = reset_time(path.with_name('sonnet-loop.db'))
+        stats = policy(recent(path,max(reset,time.time()-AGE)))
+        if reset and not stats['compact']:
+            stats.update(suspended=True,reason='fresh qualification required')
+        return stats
+    except (sqlite3.Error,ValueError,TypeError,KeyError,OverflowError):
+        return dict(compact=False,suspended=True,pairs=0,reason='history unavailable')
 
 
 if __name__=='__main__':

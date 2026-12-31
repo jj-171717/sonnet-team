@@ -74,3 +74,55 @@ class RoutingTests(unittest.TestCase):
                 self.populate()
                 with patch.object(routing.time,'time',return_value=10**11):
                     self.assertFalse(routing.history()['compact'])
+
+    def test_failed_live_route(self):
+        import contextlib, tempfile, subprocess, sqlite3
+        with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp):
+            subprocess.run(['git','init','-q'],check=True)
+            self.populate()
+            self.assertTrue(routing.history()['compact'])
+            self.fail_route()
+            self.assertFalse(routing.history()['compact'])
+            self.assertEqual(routing.history()['pairs'],0)
+            with sqlite3.connect(routing.location()) as db:
+                for row in self.rows:
+                    routing.store(db,dict(row,task='fresh'+row['task']))
+            self.assertTrue(routing.history()['compact'])
+
+    def fail_route(self):
+        import loop,sys
+        from argparse import Namespace
+        loop.git('-c','user.name=Test','-c','user.email=test@example.com','commit','--allow-empty','-qm','base')
+        start = Namespace(action='start',level='trivial',cap=2000,author='dev',route='compact')
+        loop.process(start,'session')
+        test = Namespace(action='check',score=50,spent=500,reviewer='qa',
+                         command=[sys.executable,'-c','exit(1)'])
+        result = loop.process(test,'session')
+        self.assertEqual(result['status'],'limit')
+
+    def test_insufficient_budget_after_regression(self):
+        waves = team.plan('complex','balanced',0,12000)
+        evidence = routing.policy(self.rows[:-1]+[dict(self.rows[-1],critical=True)])
+        self.assertFalse(routing.select(waves,'normal','balanced',evidence))
+
+    def test_eco_cannot_override_suspension(self):
+        waves = team.plan('complex','eco',0)
+        stats = dict(compact=False,suspended=True,reason='fresh qualification required')
+        self.assertEqual(routing.select(waves,'normal','eco',stats),[])
+
+    def test_unavailable_history(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'broken.db'
+            path.write_bytes(b'not a database')
+            with patch.object(routing,'location',return_value=path):
+                self.assertTrue(routing.history()['suspended'])
+
+    def test_infrastructure_fault_does_not_suspend(self):
+        import sqlite3,loop
+        state = dict(route='compact',status='limit',history=[dict(error='timeout')])
+        with sqlite3.connect(':memory:') as db:
+            loop.save_regression(db,state)
+            self.assertFalse(db.execute('SELECT name FROM sqlite_master').fetchall())

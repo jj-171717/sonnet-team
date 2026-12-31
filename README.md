@@ -1,4 +1,4 @@
-# Sonnet Team 3.5
+# Sonnet Team 3.6
 
 One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.
@@ -19,8 +19,8 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
-No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1, v3.3, v3.4 or v3.4.1 files are upgraded,
-with .pre-v3-5 backups for changed files. Modified files stop preflight. Back up .claude
+No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1, v3.3, v3.4, v3.4.1 or v3.5 files are upgraded,
+with .pre-v3-6 backups for changed files. Modified files stop preflight. Back up .claude
 first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
@@ -183,3 +183,20 @@ percentile of whole-task USD. This rule compares two internal routes, not Opus.
 High-risk complex Balanced and Performance plans stop below 18,000 estimated
 tokens to retain the Sonnet specialists. Explicit Eco and smaller normal-risk
 budgets still use the existing limited routes. No API calls are made by the planner.
+
+## 3.6 automatic fallback after an unsuccessful task
+
+Use the route field from team.py plan when starting a loop. For example, if
+the planner selected compact, run loop.py start SID medium 12000 builder
+--route compact using the actual session ID and author. The skill instructs
+the lead to supply this flag. Older untagged calls are treated as other.
+
+A tagged compact task ending at its pass limit, budget or stall threshold with
+a failed clean check or incomplete review invalidates earlier qualifying history.
+The planner chooses the full route if it fits. Otherwise it returns budget-stop,
+including in Eco. Fresh qualification requires 12 new qualifying comparisons.
+The reset timestamp is saved in the Git common directory's sonnet-loop.db.
+Version 3.5 comparison rows remain compatible. Unreadable history disables compact
+routing until repaired. A cancelled task, timeout, launch failure, signal or dirty
+candidate cannot by itself invalidate the history. No unmatched task result is
+converted into a paired benchmark. No working files or branches are reverted.

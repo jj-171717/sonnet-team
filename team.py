@@ -88,12 +88,15 @@ def budgeted(kind,mode,failures,remaining,risk):
 
 def show(args):
     waves,decision = adaptive(args.kind,args.mode,args.failures,args.remaining,args.risk,args.verified)
-    stats = routing.history() if ['engineer'] in waves else None
+    stats = routing.history() if ['engineer'] in waves or ['critical'] in waves and ['builder'] in waves else None
     if stats:
         waves = routing.select(waves,args.risk,args.mode,stats)
+    if stats and not waves:
+        decision='budget-stop'
+    label = ('full' if ['engineer'] in waves else 'compact') if stats and waves else 'other'
     count = sum(map(len,waves))
     print(json.dumps(dict(waves=waves, reserved=count*2000,
-                         decision=decision,route_evidence=stats,
+                         decision=decision,route=label,route_evidence=stats,
                          lead_effort='high' if args.failures or args.risk=='high' or args.kind in
                          ('audit','complex','game') else 'medium')))
 

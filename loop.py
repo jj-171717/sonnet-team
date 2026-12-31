@@ -104,7 +104,7 @@ def operate(args,state):
     if args.action=='start':
         if state and state['status']=='continue':
             raise ValueError('Resume active task or explicitly cancel it')
-        return begin(args.level,args.cap,args.author)
+        return dict(begin(args.level,args.cap,args.author),route=getattr(args,'route','other'))
     if not state:
         raise ValueError('No active record')
     if args.action=='cancel':
@@ -120,6 +120,18 @@ def read(db,key):
     return state
 
 
+def save_regression(db,state):
+    if state.get('route')!='compact' or state['status'] not in ('limit','budget','stalled'):
+        return
+    last = state['history'][-1]
+    if last['error'] or not last['unchanged'] or last['exit_code']<0:
+        return
+    if last['passed'] and last['score']==100:
+        return
+    db.execute('CREATE TABLE IF NOT EXISTS compact_reset(id PRIMARY KEY,stamp)')
+    db.execute('INSERT OR REPLACE INTO compact_reset VALUES(1,?)',(time.time(),))
+
+
 def verify_pass(db,key,args):
     state = read(db,key)
     if not state:
@@ -130,6 +142,7 @@ def verify_pass(db,key,args):
                        (json.dumps(state),key,original))
     if not saved.rowcount:
         raise ValueError('State changed during check. Read status before retrying.')
+    save_regression(db,state)
     return state
 
 
@@ -161,6 +174,7 @@ def arguments():
             sub.add_argument('level',choices=DEPTH)
             sub.add_argument('cap',type=int)
             sub.add_argument('author')
+            sub.add_argument('--route',choices=['compact','full','other'],default='other')
         if name=='check':
             check_fields(sub)
     return parser.parse_args()
