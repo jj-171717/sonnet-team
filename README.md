@@ -1,8 +1,23 @@
-# Sonnet Team 3.7
+# Sonnet Team 3.8
 
 One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.
 No dependencies or API keys in the installer.
+
+## Testing in every repair pass
+
+Bug fixes now start with a reproducible failure. For iterative work, give the loop
+a reviewed test plan. It runs the focused test first, then the regression suite,
+then any extra checks. A failed stage blocks acceptance even with a perfect review
+score. The next repair runs the same checks from the beginning. The controller
+records stage names, exit codes, durations and skips without storing test output.
+
+    /sonnet-team Reproduce the duplicate purchase bug. Add a regression test, fix it and run both focused and full checks on every candidate.
+
+See [Testing a repair](TESTING.md) for a working example and the exit codes.
+For the skill itself use [loop-tests.json](loop-tests.json). For archived
+comparisons see [Benchmark replay](EVALUATION.md#benchmark-replay). No benchmark
+model calls or background schedules are started by these tools.
 
 ## Predictive budgeting in 3.7
 
@@ -61,8 +76,8 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
-No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1, v3.3, v3.4, v3.4.1, v3.5 or v3.6 files are upgraded,
-with .pre-v3-7 backups for changed files. Modified files stop preflight. Back up .claude
+No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1, v3.3, v3.4, v3.4.1, v3.5, v3.6 or v3.7 files are upgraded,
+with .pre-v3-8 backups for changed files. Modified files stop preflight. Back up .claude
 first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
@@ -178,8 +193,9 @@ per unfinished pass. No timer, external model calls from Python or background
 daemon. Custom install paths require manual controller invocation. Check /hooks
 in Claude Code. The client must support skill hooks and allow local commands.
 Run only trusted checks with permission for local commits. Each check executes
-the supplied command directly, with a five-minute timeout. A test failure is
-recorded in JSON. A zero controller exit alone does not mean acceptance.
+the supplied commands directly, with a five-minute total test budget. Suite
+checks return 0 only for acceptance. In legacy single-command mode read status
+from JSON even on exit 0.
 
 The controller supports start, check, status and cancel. See loop.py --help.
 Each session has one current record in the common Git directory, sonnet-loop.db.
@@ -193,7 +209,7 @@ Brief compression may report omitted_count in place of a long omitted index list
 
 For the product-level target, run python3 gate.py paired.csv in this checkout.
 See EVALUATION.md. Passing a development task is separate from matching Opus.
-The first check pins its command arguments. Review changes to test files independently.
+Legacy single-command mode pins arguments on first check. Suite mode pins the plan and listed test files at start.
 
 ### 3.4.1 review fixes
 
@@ -231,7 +247,7 @@ budgets still use the existing limited routes. No API calls are made by the plan
 
 Use the route field from team.py plan when starting a loop. For example, if
 the planner selected compact, run loop.py start SID medium 12000 builder
---route compact using the actual session ID and author. The skill instructs
+--route compact --suite loop-tests.json using the actual session ID and author. The skill instructs
 the lead to supply this flag. Older untagged calls are treated as other.
 
 A tagged compact task ending at its pass limit, budget or stall threshold with

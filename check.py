@@ -18,7 +18,10 @@ def issues(path, seen):
 
 if __name__ == '__main__':
     cache = {}
-    warnings = [msg for path in sys.argv[1:] for msg in issues(path,cache)]
+    paths = sorted(Path.cwd().glob('*.py')) if sys.argv[1:]==['--project'] else sys.argv[1:]
+    if not paths:
+        raise SystemExit('Supply Python files or --project in a Python project')
+    warnings = [msg for path in paths for msg in issues(path,cache)]
     for warning in warnings:
         print(warning)
     sys.exit(bool(warnings))

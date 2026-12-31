@@ -9,11 +9,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 MODES = {'eco': (2, 12000), 'balanced': (4, 36000), 'performance': (8, 90000)}
+CHANGE = ['tests','runner','builder','runner','review']
 ROUTES = {
     'trivial': [],
     'lookup': ['scout'],
-    'bug': ['builder','runner','review'],
-    'feature': ['tests','runner','builder','runner','review'],
+    'bug': CHANGE,
+    'feature': CHANGE,
     'complex': ['debug','tests','runner','builder','runner','critical'],
     'game': ['gameplay ux art mobile','tests','runner','unity','runner','review'],
     'audit': ['scope inventory coverage logs compat performance edge architecture',

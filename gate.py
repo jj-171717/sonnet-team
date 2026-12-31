@@ -1,5 +1,8 @@
-"""Offline screening for the predefined paired 30-task benchmark."""
-import csv
+"""Replay paired evidence locally. Exit 0 for pass, 1 for miss, 2 for invalid inputs."""
+import argparse
+from decimal import Decimal, DecimalException
+import json
+from pathlib import Path
 import random
 import sys
 import compare
@@ -14,7 +17,7 @@ def groups(data):
         grouped.setdefault(task,[]).append(delta)
     if len(grouped)!=30 or any(len(scores)!=3 for scores in grouped.values()):
         raise ValueError('Require 30 tasks with three paired trials each')
-    return [sum(scores)/3 for scores in grouped.values()]
+    return [sum(grouped[name])/3 for name in sorted(grouped)]
 
 
 def screen(data,critical):
@@ -23,18 +26,80 @@ def screen(data,critical):
     means = sorted(sum(rng.choices(deltas,k=30))/30 for _ in range(10000))
     report = compare.report(data)
     report.update(lower95=means[249],upper95=means[9749],critical=critical)
-    report['passes_numeric_gates'] = means[249]>=-3 and report['below_half'] and not critical
+    gates = dict(quality=means[249]>=-3,cost=report['below_half'],critical=not critical)
+    report['failed_gates'] = [key for key,passed in gates.items() if not passed]
+    report['passes_numeric_gates'] = all(gates.values())
     return report
 
 
-def evaluate(path):
-    data = compare.load(path)
-    with open(path,newline='',encoding='utf8') as file:
-        rows = list(csv.DictReader(file))
-    if any(row.get('critical') not in ('0','1') for row in rows):
-        raise ValueError('Mark critical regressions with 0 or 1 for every row')
-    return screen(data,any(r['critical']=='1' for r in rows if r['arm']=='hybrid'))
+def result_file(root,name):
+    path = root/name
+    if Path(name).name!=name or path.suffix!='.json' or path.is_symlink() or not path.is_file():
+        raise ValueError('Use a regular JSON file directly in the results directory')
+    record = json.loads(path.read_text(encoding='utf8'),parse_float=Decimal)
+    if not isinstance(record,dict) or record.get('type')!='result':
+        raise ValueError('Expected a final session result')
+    return record
+
+
+def session_metrics(record,row):
+    if type(record['is_error'])!=bool or (record['is_error'] and int(row['accepted'])):
+        raise ValueError('Invalid or accepted error result')
+    if record['is_error'] and float(row['score'])!=0:
+        raise ValueError('Failed sessions must score zero')
+    if any(type(record[key]) not in (int,Decimal) for key in ('total_cost_usd','duration_ms')):
+        raise ValueError('Expected numeric cost and duration')
+    row['usd'] = Decimal(record['total_cost_usd'])
+    row['seconds'] = Decimal(record['duration_ms'])/1000
+
+
+def import_sessions(rows,root):
+    seen = set()
+    for row in rows:
+        if 'usd' in row or 'seconds' in row:
+            raise ValueError('Omit manual costs and durations in archive mode')
+        record = result_file(root,row['result_file'])
+        session = record['session_id']
+        if not isinstance(session,str) or not session.strip() or session.strip() in seen:
+            raise ValueError('Missing or repeated session ID')
+        seen.add(session.strip())
+        session_metrics(record,row)
+
+
+def check_flags(rows):
+    for row in rows:
+        if row.get('critical') not in ('0','1'):
+            raise ValueError('Mark critical regressions with 0 or 1 for every row')
+        if row['critical']=='1' and (int(row['accepted']) or float(row['score'])):
+            raise ValueError('Critical regressions must be rejected and score zero')
+
+
+def evaluate(path,results=None):
+    rows = compare.read_rows(path)
+    if results:
+        import_sessions(rows,Path(results))
+    check_flags(rows)
+    critical = any(r['critical']=='1' for r in rows if r['arm']=='hybrid')
+    report = screen(compare.pairs(rows),critical)
+    report['arms'] = {arm:compare.performance(rows,arm) for arm in ('hybrid','opus')}
+    report['status'] = 'pass' if report['passes_numeric_gates'] else 'fail'
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('path',type=Path)
+    parser.add_argument('--results',type=Path,help='Folder of previously captured session JSON files')
+    args = parser.parse_args()
+    try:
+        report = evaluate(args.path,args.results)
+        print(json.dumps(report,allow_nan=False))
+        return 0 if report['passes_numeric_gates'] else 1
+    except (OSError,ValueError,TypeError,KeyError,DecimalException,OverflowError) as error:
+        print(json.dumps(dict(status='invalid',reason='Check required fields and matched evidence',
+                              error=type(error).__name__)))
+        return 2
 
 
 if __name__=='__main__':
-    print(evaluate(sys.argv[1]))
+    sys.exit(main())

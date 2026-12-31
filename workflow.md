@@ -21,32 +21,45 @@ and a trusted check command. Otherwise use the same bounded steps manually.
 Respect user cancellation immediately. Do not start a new loop after a terminal
 decision for the same request. Never change the schedule or start paid services.
 
-1. Freeze acceptance checks, test command, scope and estimated token CAP. Plan first using the Plan section.
-   Stop on budget-stop. Never dispatch a preview. Set ROUTE to the final route field and run
-   python3 -B .claude/skills/sonnet-team/loop.py start SID LEVEL CAP AUTHOR --route ROUTE
-   once. Choose trivial/easy/medium/hard/extreme for 1/2/3/5/8 total passes.
-   Use the least depth adequate. Skip automation for direct answers.
-2. Follow the routing rules below. First try the cheapest valid plan. After
-   failure send only the changed evidence, first unmet check and best candidate
-   to the next worker. Escalate only if the previous approach failed. Keep one
-   budget across all passes. Never exceed the remaining allowance. If insufficient
-   cancel and report. Never bypass independent checks to save cost.
-3. On a clean committed candidate a fresh reviewer scores the frozen requirements
-   as percent satisfied, rounded down. Never award 100 with an unresolved issue.
-   Run python3 -B .claude/skills/sonnet-team/loop.py check SID SCORE REVIEWER SPENT COMMAND...
-   with the real trusted command as separate arguments. SPENT includes lead and
-   workers for this pass. Read status from JSON, not shell success. For continue,
-   proceed immediately in the same session. Use status SID to resume. After two
-   failed approaches the lead replans within existing limits. No duplicate retries.
-   A timeout or launch error consumes the attempt. Inspect history for error.
-   If the test cannot run, cancel and report the blocker. Failed checks never
-   count as improved evidence. Report budget overruns even if tests pass.
-4. On accepted, stalled, budget, limit, expired or cancelled stop. Report evidence,
-   unresolved issues and best_verified revision. Never reset a checkout. For a
-   blocker or user stop run loop.py cancel SID. Record a proposed lesson only
-   with evidence, test it separately, and require review before adoption.
-   The Stop hook can remind you once per recorded pass, not restart a closed chat.
-   Passing task checks does not prove Opus parity or cost savings.
+1. Freeze scope, acceptance checks and token CAP. Plan first using the Plan section.
+   Stop on budget-stop. Never dispatch a preview. Set ROUTE from the final plan.
+   Have the tests author write the reproduction before production edits. Have the
+   runner demonstrate the original failure. A setup error is not a reproduction.
+   Preserve the test and its inputs. Prepare SUITE using Test plan below.
+2. From the project root start exactly once with the approved test file.
+   python3 -B .claude/skills/sonnet-team/loop.py start SID LEVEL CAP AUTHOR --route ROUTE --suite SUITE
+   Choose trivial/easy/medium/hard/extreme for 1/2/3/5/8 total passes. Skip direct
+   answers. Keep one budget across all passes. Do not retry an identical approach.
+3. For each clean committed candidate require independent review. Score the frozen
+   requirements as percent satisfied, rounded down. Never award 100 with an open
+   issue. SPENT includes the lead and workers for this pass. Run the entire pinned
+   suite on every pass, including after fixes, without supplying another command.
+   python3 -B .claude/skills/sonnet-team/loop.py check SID SCORE REVIEWER SPENT
+4. Read JSON even on exit 1. Inspect the first failed stage in history[-1].tests.
+   On continue, fix the failure and rerun the same suite immediately. The next
+   pass starts with focus again. Send workers only changed evidence, the unmet
+   check and the best verified revision. Replan after two failed approaches.
+   Missing tools, timeouts, changed checks or dirty worktrees block acceptance.
+   Cancel and report if blocked. Never skip or weaken a check to force success.
+5. On accepted, stalled, budget, limit, expired or cancelled stop. Report the
+   revision, checks run, skips and failures, unverified scope and remaining risk.
+   Never reset a checkout. For a blocker or user stop run loop.py cancel SID.
+   The Stop hook can remind you once per recorded pass. It never runs tests.
+   If a suite cannot be armed, run the focused and regression commands manually
+   after every repair and state which automated protections were unavailable.
+
+## Test plan
+Use the repository's reviewed loop-tests.json when developing Sonnet Team itself.
+For other projects read their instructions, inspect and adapt trusted local tests.
+Use an explicitly reviewed project-relative JSON file with focus and regression
+as distinct argv arrays, plus protect listing stable project-relative test files.
+For Python each stage also accepts {"unittest":["test_module.TestClass.test_case"]}
+or {"unittest":["discover"]}. An optional extra object maps stage names to commands.
+No shell expansion. Avoid secrets, external services and automatic paid runs.
+Protect test sources and fixed inputs, never the implementation under repair.
+For an applicable benchmark with real matched trials, add gate.py as an extra
+check and pin the evidence. Without real trials mark Opus comparison unverified.
+Do not use cached tests or review scores as substitutes for current results.
 
 ## Plan
 Read relevant entries in .sonnet-team/events.jsonl if present. Track task ID, goal,
@@ -64,6 +77,8 @@ Each inner list is a wave. Prefix names with st- and dispatch fresh Agent calls.
 Skip irrelevant jobs. Wait between waves. Only parallelize independent jobs with
 disjoint files. For TDD, run tests author first, runner to confirm red, then builder,
 runner to confirm green, then independent review. Account for extra launches.
+Count setup and final verification once per planned stage. Do not repeat the same
+test invocation on the same revision unless verifying a reproducibility issue.
 Give only the goal, check, permitted tools/paths, relevant excerpts and prior evidence.
 Target 2,000 combined brief and response tokens per launch. Deduct reservations from
 the request allowance (eco 12k, balanced 36k, performance 90k). Use --remaining N

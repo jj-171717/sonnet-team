@@ -36,3 +36,39 @@ regression and requires total USD per accepted task below 50% of the reference.
 Include costs of failed runs. Verify blinded grading, provenance, category mix,
 identical conditions and real model identity separately before any parity claim.
 Synthetic unit tests are only checks of this calculation.
+
+## Benchmark replay
+
+`python3 -B gate.py paired.csv` evaluates all 90 matched trials offline. Use
+`task,trial,arm,score,usd,accepted,critical` as columns. The optional columns
+`seconds,retries` enable p95 latency and first-pass acceptance. When included,
+supply values for every row. Each task and trial needs one hybrid and one opus
+record. A critical regression must score zero and have accepted set to 0.
+Record failures and their costs. This runner does not contact a provider.
+
+For an archive of existing results, use
+`python3 -B gate.py grades.csv --results /path/to/private-results`. Supply
+`task,trial,arm,score,accepted,critical,result_file` and optionally `retries`.
+Each result_file is a distinct JSON filename directly in the specified folder.
+Use one fresh session per arm per trial, with the whole cost including retries.
+The reader uses type (result), session_id, is_error, total_cost_usd and duration_ms.
+It does not print prompts or completions. Never commit private session files.
+Do not mix aggregate session totals with separate child sessions. If unable to
+attribute totals reliably, leave the comparison unverified.
+
+- Exit 0 means the supplied numbers met the quality, cost and critical-issue gates.
+- Exit 1 means a measured threshold failed. Inspect failed_gates in the JSON report.
+- Exit 2 means the input could not establish a comparison. Check IDs, pairs,
+  required fields and numeric values. No score is inferred from missing evidence.
+
+The report includes the paired score difference and its bootstrap interval,
+cost ratio, per-arm means and cost per accepted task. It cannot verify grading
+independence, model identity, sample representativeness or subscription usage.
+
+For a **release evaluation** with a complete reviewed dataset, add
+`"extra": {"benchmark": ["python3","-B","gate.py","paired.csv"]}` to your
+project's test plan alongside the other checks. Include paired.csv under protect
+and use only results for the evaluated candidate. A different candidate needs
+fresh evidence and a separately reviewed release evaluation. Never reuse
+scores from the previous revision as evidence for a new one. Without measured
+results run development tests only and make no parity claim.

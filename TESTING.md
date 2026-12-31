@@ -1,0 +1,76 @@
+# Testing a repair
+
+The installed skill uses a **focused test** to check the reported problem and a
+**regression suite** to catch damage elsewhere. Each check starts from the same
+trusted plan. A failing command, timeout or working tree change prevents acceptance.
+
+## For your own project
+
+1. Reproduce the problem with a focused test. Confirm the failure is caused by
+   the bug. Missing tools or an empty test run do not establish a reproduction.
+2. Review the tests and choose a regression command. Keep the tests stable while
+   changing the implementation. Use a disposable checkout if the code is untrusted.
+3. Put a plan like the following in a project-relative file named loop-tests.json.
+   Substitute your actual test names and sources. The example uses Python.
+
+```json
+{
+  "focus": {"unittest": ["test_shop.Shop.test_replay"]},
+  "regression": {"unittest": ["discover"]},
+  "protect": ["test_shop.py"]
+}
+```
+
+For another runner use separate argument arrays, for example
+`["npm","test","--","shop"]` and `["npm","test"]`. The two commands must be
+distinct. Standard input, pipes, shell wildcards and variable expansion are not
+part of the plan format. Choose commands that exit nonzero when no tests run.
+The built-in unittest adapter rejects empty and all-skipped runs.
+
+Use `extra` for named checks after regression, in the order written. See the
+[development plan](loop-tests.json) for a style check. Review all commands and
+file references before use. They run with your local privileges. Never add keys
+or private arguments. Only list stable test files under protect. Hashes detect
+changes to these files and the plan. They cannot detect every change to a test's
+dependencies or prove the test covers the right behavior.
+
+## Run a pass
+
+From the repository root with a local installation, use the actual session ID in
+Claude Code. For a terminal-only experiment use a unique local ID. Save the
+candidate as a clean local commit when authorized. Keep generated logs, outputs
+and caches out of source control. The following illustrates a normal complex route.
+
+```sh
+S=.claude/skills/sonnet-team
+python3 -B "$S/loop.py" start example-01 medium 36000 builder --route full --suite loop-tests.json
+python3 -B "$S/loop.py" check example-01 85 reviewer 3000
+python3 -B "$S/loop.py" status example-01
+```
+
+The example review score of 85 deliberately prevents acceptance. Supply the actual
+independent score, reviewer name and estimated tokens used. Keep the same session ID.
+After a repair commit, run check again. Use `cancel example-01` to stop.
+Never treat a score as a substitute for test evidence.
+
+| Suite check exit | Meaning |
+| --- | --- |
+| 0 | All stages passed and the loop accepted the candidate. |
+| 1 | Pass recorded without acceptance. Read status before retrying. |
+| 2 | Invalid input, changed plan or other precondition failure. Investigate before retrying. |
+
+Read the last history entry's tests array. Later stages are marked skipped after
+the first failure. The stages share a five-minute timeout. A completed check
+uses one pass, regardless of stage count. Each repair starts again at focus.
+Only explicit check runs the tests. The Stop hook can remind the active lead once
+per pass. It never executes project commands. Existing single-command sessions
+can finish using the old API, which has no suite protections.
+
+## For contributors to Sonnet Team
+
+Use the trusted loop-tests.json shipped in this repository. It includes a
+focused set, full unittest discovery and the top-level Python style check.
+The deliberate bug in fixture/shop.py is a negative control. Do not repair it.
+Before publishing, verify a fresh install and an upgrade from the previous release
+in separate temporary folders. Confirm custom files trigger a preflight conflict.
+Use [benchmark replay](EVALUATION.md#benchmark-replay) separately for product claims.

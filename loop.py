@@ -6,6 +6,8 @@ import sqlite3
 import subprocess
 import sys
 import time
+sys.dont_write_bytecode = True
+import suite
 from pathlib import Path
 
 DEPTH = dict(trivial=1,easy=2,medium=3,hard=5,extreme=8)
@@ -77,34 +79,58 @@ def connect():
     return db
 
 
-def run_test(command):
+def run_test(command,timeout=300):
     try:
-        return subprocess.run(command,stdout=sys.stderr,timeout=300).returncode,None
+        return subprocess.run(command,stdout=sys.stderr,timeout=timeout).returncode,None
     except subprocess.TimeoutExpired:
         return None,'timeout'
     except OSError:
         return None,'launch failed'
 
 
-def check(args,state):
-    validate(state,args.score,args.reviewer,args.spent)
-    if not args.command or git('status','--porcelain'):
-        raise ValueError('Need a trusted command and clean locally committed candidate')
+def commands(args,state):
+    if 'suite' in state:
+        if args.command or git('rev-parse','--show-prefix'):
+            raise ValueError('Run the pinned suite from the project root without overrides')
+        return suite.resolve(state['suite'])
+    if not args.command:
+        raise ValueError('Supply a trusted test command')
     fingerprint = hashlib.sha256(json.dumps(args.command).encode()).hexdigest()
     if state.setdefault('command_hash',fingerprint)!=fingerprint:
         raise ValueError('Test command changed. Restore the original command.')
+    return [('single',args.command)]
+
+
+def check(args,state):
+    validate(state,args.score,args.reviewer,args.spent)
+    if git('status','--porcelain'):
+        raise ValueError('Need a clean locally committed candidate')
     revision = git('rev-parse','HEAD')
-    code,error = run_test(args.command)
-    unchanged = revision==git('rev-parse','HEAD') and not git('status','--porcelain')
-    advance(state,args.score,code==0 and unchanged,args.reviewer,revision,args.spent)
-    state['history'][-1].update(exit_code=code,unchanged=unchanged,error=error)
+    def unchanged():
+        clean = revision==git('rev-parse','HEAD') and not git('status','--porcelain')
+        return clean and suite.intact(state.get('suite'))
+    outcome,tests = suite.execute(commands(args,state),run_test,unchanged)
+    passed = outcome['status']=='passed'
+    advance(state,args.score,passed,args.reviewer,revision,args.spent)
+    state['history'][-1].update(exit_code=outcome['exit_code'],unchanged=outcome['unchanged'],
+                                error=outcome['error'],tests=tests)
+
+
+def start(args):
+    state = begin(args.level,args.cap,args.author)
+    state['route'] = getattr(args,'route','other')
+    if getattr(args,'suite',None) is not None:
+        if git('rev-parse','--show-prefix'):
+            raise ValueError('Start from the Git project root')
+        state['suite'] = suite.load(args.suite)[0]
+    return state
 
 
 def operate(args,state):
     if args.action=='start':
         if state and state['status']=='continue':
             raise ValueError('Resume active task or explicitly cancel it')
-        return dict(begin(args.level,args.cap,args.author),route=getattr(args,'route','other'))
+        return start(args)
     if not state:
         raise ValueError('No active record')
     if args.action=='cancel':
@@ -171,13 +197,18 @@ def arguments():
         sub = subs.add_parser(name)
         sub.add_argument('session')
         if name=='start':
-            sub.add_argument('level',choices=DEPTH)
-            sub.add_argument('cap',type=int)
-            sub.add_argument('author')
-            sub.add_argument('--route',choices=['compact','full','other'],default='other')
+            start_fields(sub)
         if name=='check':
             check_fields(sub)
     return parser.parse_args()
+
+
+def start_fields(sub):
+    sub.add_argument('level',choices=DEPTH)
+    sub.add_argument('cap',type=int)
+    sub.add_argument('author')
+    sub.add_argument('--suite',help='Trusted project-relative test manifest')
+    sub.add_argument('--route',choices=['compact','full','other'],default='other')
 
 
 def check_fields(sub):
@@ -191,10 +222,14 @@ def main():
     args = arguments()
     try:
         session = json.load(sys.stdin).get('session_id') if args.action=='stop' else args.session
-        print(json.dumps(process(args,session)))
+        state = process(args,session)
+        print(json.dumps(state))
+        if args.action=='check' and 'suite' in state and state['status']!='accepted':
+            raise SystemExit(1)
     except (ValueError,sqlite3.Error,OSError,subprocess.SubprocessError) as error:
         if args.action!='stop':
-            raise SystemExit(str(error))
+            print(str(error),file=sys.stderr)
+            raise SystemExit(2)
         print('{}')
 
 

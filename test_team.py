@@ -79,3 +79,14 @@ class Tests(unittest.TestCase):
             self.assertEqual(waves[-5:],[['tests'],['runner'],['unity'],['runner'],['review']])
             self.assertLessEqual(sum(map(len,waves))*2000,team.MODES[mode][1])
         self.assertFalse(team.plan('game','balanced',0,11999))
+
+    def test_bug_reproduces_before_editing(self):
+        for mode in team.MODES:
+            waves = team.plan('bug',mode,0)
+            self.assertEqual(waves,[['tests'],['runner'],['builder'],['runner'],['review']])
+            self.assertEqual(team.plan('bug',mode,0,9999),[])
+
+    def test_installed_suite(self):
+        files = install.files()
+        self.assertIn('skills/sonnet-team/suite.py',files.keys())
+        self.assertIn('--suite',files['skills/sonnet-team/SKILL.md'])
