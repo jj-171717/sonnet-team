@@ -50,3 +50,25 @@ set to pass, distinct author and reviewer IDs, and proof with the actual result.
 If checks are missing use open. Finish with files, verified results, risks and next check.
 
 ## Roster
+
+## Checkpoints for multi-stage Git tasks
+For non-eco complex work assign a fresh st-planner as read-only planner to map dependencies,
+failure cases and tests. The lead makes the final decisions. Avoid duplicate planning.
+Use board.py beside this skill via a permitted builder for coordination. Consult
+COORDINATION.md in the source repository. Use status and history first. Add tasks
+with explicit owners, --file and --dep, then start independent writers with --worktree
+when authorized. Send each worker its own printed path. Record brief notes, token
+estimates and links to bugs or decisions. Require check on the clean candidate,
+independent review and approve by a distinct reviewer ID. On failure diagnose,
+repair and repeat up to three attempts. Retest integration. If Git, tool access or
+commit permission is unavailable, use manual notes and report unverified gates.
+
+## Model policy
+Only use Sonnet and the listed Haiku workers. If overrides force Opus, stop before
+dispatch. Check actual model assignments. Eco always uses Haiku workers, with the
+lead planning. Balanced and performance use the extra Sonnet trio only on complex
+tasks. Follow the waves exactly once. Haiku debug and edge investigate in parallel.
+Sonnet planner reconciles evidence. Haiku tests and runner establish the failing case
+before the engineer changes production code. Expected red is diagnostic, not the
+board acceptance check. Haiku runner retests. Haiku critical and Sonnet auditor review
+independently. Resolve disagreements with a runnable counterexample. Count all launches.

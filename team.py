@@ -25,6 +25,8 @@ def plan(kind, mode, failures, remaining=None):
 
 def split_stages(kind, mode, failures, width, budget):
     stages = ['debug'] if failures else ROUTES[kind]
+    if kind == 'complex' and not failures and mode != 'eco':
+        stages = ['debug edge','planner','tests','runner','engineer','runner','critical auditor']
     if kind == 'audit' and mode == 'eco' and not failures:
         stages = ['scope coverage','gameplay mobile','critic critical']
     waves = []

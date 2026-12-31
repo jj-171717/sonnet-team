@@ -5,9 +5,13 @@ import install, team, bench
 class Tests(unittest.TestCase):
     def test_roster(self):
         agents = [v for k,v in install.files().items() if k.startswith('agents/')]
-        self.assertEqual(len(agents),25)
+        self.assertEqual(len(agents),28)
         self.assertEqual(sum("Bash" in a for a in agents),1)
-        self.assertTrue(all('model: claude-haiku-5-5' in a for a in agents))
+        self.assertEqual(sum('model: claude-haiku-5-5' in a for a in agents),25)
+        self.assertEqual(sum('model: sonnet' in a for a in agents),3)
+        waves = team.plan('complex','balanced',0)
+        self.assertEqual(set(install.SONNET).intersection(sum(waves,[])),set(install.SONNET))
+        self.assertFalse(set(install.SONNET).intersection(sum(team.plan('complex','eco',0),[])))
 
     def test_routes(self):
         self.assertFalse(team.plan('trivial','eco',0))

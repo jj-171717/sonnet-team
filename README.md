@@ -1,6 +1,6 @@
-# Sonnet Team 2
+# Sonnet Team 3
 
-One Sonnet lead and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
+One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.
 No dependencies or API keys in the installer.
 
@@ -8,8 +8,8 @@ No dependencies or API keys in the installer.
 Extract the archive. From the project where you want the team, run the following
 with the actual path to the extracted installer. Review the dry run first.
 
-    python3 /path/to/sonnet-team-v2/install.py --dry-run
-    python3 /path/to/sonnet-team-v2/install.py
+    python3 /path/to/sonnet-team/install.py --dry-run
+    python3 /path/to/sonnet-team/install.py
     claude --model sonnet
 
 Restart existing sessions. Check /agents for st-critical and st-builder. Try:
@@ -19,8 +19,8 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
-No default model or global settings are changed. Only matching v1 files are upgraded,
-with .v1 backups for changed files. Modified files stop preflight. Back up .claude
+No default model or global settings are changed. Only matching v1 or v2 files are upgraded,
+with .pre-v3 backups for changed files. Modified files stop preflight. Back up .claude
 first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
@@ -56,3 +56,13 @@ project tasks before choosing a default. USD does not measure subscription quota
 References
 - https://code.claude.com/docs/en/sub-agents
 - https://platform.claude.com/docs/en/build-with-claude/effort
+
+## Project coordination
+
+See [the local board guide](COORDINATION.md) for worktrees, checkpoints, live status and independent acceptance.
+
+## Measuring progress toward Opus
+
+The complex route adds a Sonnet planner, engineer and independent auditor. The
+25 Haiku roles retain low, medium, high and xhigh effort. Eco uses Haiku helpers
+only. Start with python3 team.py plan complex. See [the evaluation plan](EVALUATION.md).

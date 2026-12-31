@@ -44,11 +44,17 @@ ROLES['xhigh'] = {
 }
 LIMIT = dict(low=6, medium=14, high=22, xhigh=28)
 LIMITS = {name: LIMIT[level] for level,roles in ROLES.items() for name in roles}
+SONNET = {
+    'planner': 'Define dependencies, constraints, alternatives and falsifiable acceptance checks.',
+    'engineer': 'Resolve the hardest implementation issue in assigned files and justify the tradeoff.',
+    'auditor': 'Independently challenge the patch with counterexamples and verify the evidence.',
+}
+LIMITS.update(dict.fromkeys(SONNET,22))
 SKILL = (BASE/'workflow.md').read_text(encoding='utf8')
 
 def permissions(name):
     tools = "Read, Grep, Glob"
-    if name in {"builder", "tests", "docs"}:
+    if name in {"engineer", "builder", "tests", "docs"}:
         tools += ", Edit, Write"
     if name == "runner":
         tools += ", Bash"
@@ -58,7 +64,7 @@ def agent(name, job, effort):
     return f"""---
 name: st-{name}
 description: {job}
-model: claude-haiku-5-5
+model: {'sonnet' if name in SONNET else 'claude-haiku-5-5'}
 effort: {effort}
 maxTurns: {LIMIT[effort]}
 tools: {permissions(name)}
@@ -76,13 +82,17 @@ def files():
         for name, job in roles.items():
             result[f"agents/st-{name}.md"] = agent(name, job, effort)
             roster.append(f"- st-{name} ({effort}) {job}")
+    for name,job in SONNET.items():
+        result[f"agents/st-{name}.md"] = agent(name, job, "high")
+        roster.append(f"- st-{name} (Sonnet high) {job}")
     result["skills/sonnet-team/SKILL.md"] = SKILL + "\n".join(roster) + "\n"
-    for script in ('team.py','check.py'):
+    for script in ('team.py','check.py','board.py'):
         result['skills/sonnet-team/'+script] = (BASE/script).read_text(encoding='utf8')
     return result
 
 def changes(root):
     legacy = json.loads((BASE/'legacy.json').read_text())
+    v2 = json.loads((BASE/"v2.json").read_text())
     for rel, body in files().items():
         path = root / rel
         if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink():
@@ -91,7 +101,7 @@ def changes(root):
             old = path.read_text(encoding='utf8')
             if old == body:
                 continue
-            if hashlib.sha256(old.encode()).hexdigest() != legacy.get(rel):
+            if hashlib.sha256(old.encode()).hexdigest() not in (legacy.get(rel), v2.get(rel)):
                 raise SystemExit(f"Conflict, no changes made: {path}")
         yield path,body
 
@@ -103,7 +113,7 @@ def install(root, dry):
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
         if path.exists():
-            backup = path.with_suffix(path.suffix+'.v1')
+            backup = path.with_suffix(path.suffix+'.pre-v3')
             with backup.open('xb') as copy:
                 copy.write(path.read_bytes())
         path.write_text(body,encoding='utf8')
