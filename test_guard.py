@@ -51,3 +51,21 @@ class GuardTests(unittest.TestCase):
         self.assertFalse(compare.report(paired)['below_half'])
         paired[2]['hybrid'] = (90,.1,1)
         self.assertTrue(compare.report(paired)['below_half'])
+
+    def test_unpriced_work(self):
+        claim = lambda key: guard.claim(self.db,'run',key,4000)
+        self.assertEqual(claim('debug'), 'reserved')
+        self.assertEqual(claim('debug'), 'duplicate')
+        self.assertEqual(claim('audit'), 'reserved')
+        self.assertEqual(claim('other'), 'blocked')
+        self.assertEqual(guard.claim(self.db,'run','new',90000),'limit changed')
+
+    def test_tdd_and_budget(self):
+        import team
+        waves = team.plan('feature','balanced',0)
+        self.assertLess(waves.index(['tests']),waves.index(['builder']))
+        self.assertEqual(waves.count(['runner']),2)
+        compact = team.plan('complex','balanced',0,12000)
+        self.assertIn(['critical'],compact)
+        self.assertNotIn(['engineer'],compact)
+        self.assertEqual(team.plan('complex','balanced',0,9999),[])

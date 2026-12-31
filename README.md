@@ -1,4 +1,4 @@
-# Sonnet Team 3.1
+# Sonnet Team 3.2
 
 One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.
@@ -19,8 +19,8 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
-No default model or global settings are changed. Only matching v1, v2 or v3 files are upgraded,
-with .pre-v3-1 backups for changed files. Modified files stop preflight. Back up .claude
+No default model or global settings are changed. Only matching v1, v2, v3 or v3.1 files are upgraded,
+with .pre-v3-2 backups for changed files. Modified files stop preflight. Back up .claude
 first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
@@ -93,3 +93,15 @@ Run python3 compare.py paired.csv for a descriptive check. Use columns
 task,trial,arm,score,usd,accepted with one opus and one hybrid row per task/trial.
 Include failed attempts in USD. Use 0 or 1 for accepted and 0–100 scores.
 This is an offline report, not a significance test. See EVALUATION.md for release gates.
+
+## 3.2 dispatch checks
+
+In a Git checkout run `python3 "$G" claim "shop red test" task-001 36000` before
+launching a worker. Use a unique task ID, a stable job key and the same original
+allowance across retries. Duplicate or over-budget claims exit 2. A claim reserves
+2,000 estimated brief and response tokens, even without pricing. No model invocation
+is intercepted. The lead must follow the workflow. A failed launch retains its claim.
+
+Feature plans sequence failing and passing tests separately. Complex work can fall
+back to six Haiku calls on a smaller allowance. Below 12,000 estimated tokens the
+complex plan stops. Reduced audits cover a sample only. Reinstall after updating.

@@ -9,8 +9,8 @@ ROUTES = {
     'trivial': [],
     'lookup': ['scout'],
     'bug': ['builder','runner','review'],
-    'feature': ['builder tests','runner','review'],
-    'complex': ['debug edge','builder tests','runner','critical'],
+    'feature': ['tests','runner','builder','runner','review'],
+    'complex': ['debug','tests','runner','builder','runner','critical'],
     'game': ['gameplay ux art mobile','unity tests','runner','review'],
     'audit': ['scope inventory coverage logs compat performance edge architecture',
               'gameplay ux art mobile economy retention monetization','critic critical'],
@@ -25,9 +25,9 @@ def plan(kind, mode, failures, remaining=None):
 
 def split_stages(kind, mode, failures, width, budget):
     stages = ['debug'] if failures else ROUTES[kind]
-    if kind == 'complex' and not failures and mode != 'eco':
+    if kind == 'complex' and not failures and mode != 'eco' and budget>=18000:
         stages = ['debug edge','planner','tests','runner','engineer','runner','critical auditor']
-    if kind == 'audit' and mode == 'eco' and not failures:
+    if kind == 'audit' and (mode == 'eco' or budget<34000) and not failures:
         stages = ['scope coverage','gameplay mobile','critic critical']
     waves = []
     for stage in stages:

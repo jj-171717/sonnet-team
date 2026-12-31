@@ -17,6 +17,7 @@ def setup(db):
     db.executescript("""
     CREATE TABLE IF NOT EXISTS usage(session PRIMARY KEY,kind,cost,inputs,outputs,reads,writes,failed);
     CREATE TABLE IF NOT EXISTS holds(run,job,kind,baseline,amount,PRIMARY KEY(run,job));
+    CREATE TABLE IF NOT EXISTS claims(run,job,cap,PRIMARY KEY(run,job));
     CREATE TABLE IF NOT EXISTS memory(key PRIMARY KEY,proof,expires);
     """)
     return db
@@ -64,6 +65,23 @@ def reserve(db,run,job,kind,baseline,amount):
         return 'reserved'
 
 
+def claim(db,run,key,cap):
+    job = digest(' '.join(key.split()))
+    if not key.strip() or not run.strip() or cap<=0:
+        raise ValueError('Supply job, run and positive allowance')
+    with db:
+        db.execute('BEGIN IMMEDIATE')
+        rows = db.execute('SELECT job,cap FROM claims WHERE run=?',(run,)).fetchall()
+        if any(limit!=cap for _,limit in rows):
+            return 'limit changed'
+        if any(previous==job for previous,_ in rows):
+            return 'duplicate'
+        if (len(rows)+1)*2000>cap:
+            return 'blocked'
+        db.execute('INSERT INTO claims VALUES(?,?,?)',(run,job,cap))
+        return 'reserved'
+
+
 def remember(db,key,proof,now):
     if not proof.strip() or len(proof)>800:
         raise ValueError('Supply 1–800 characters of sanitized evidence')
@@ -100,14 +118,28 @@ def execute(db,args):
         record(db,args.kind,json.loads(Path(args.file).read_text(encoding='utf8')))
     if args.action in ('import','stats'):
         return summary(db,args.kind)
+    if args.action=="claim":
+        return claim(db,args.run,args.key,args.cap)
     if args.action=='reserve':
         return reserve(db,args.run,digest(' '.join(args.key.split())),args.kind,args.baseline,args.usd)
     return cache(db,args)
 
 
+def configure_claim(commands):
+    sub = commands.add_parser('claim')
+    sub.add_argument('key')
+    sub.add_argument('run')
+    sub.add_argument('cap',type=int)
+
+
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action',required=True)
+    configure_claim(commands)
+    configure_metrics(commands)
+    return parser.parse_args()
+
+def configure_metrics(commands):
     for action in ('import','stats','reserve','remember','recall'):
         sub = commands.add_parser(action)
         sub.add_argument('kind')
@@ -119,7 +151,6 @@ def arguments():
             sub.add_argument('run')
             for name in ('baseline','usd'):
                 sub.add_argument(name,type=float)
-    return parser.parse_args()
 
 
 if __name__=='__main__':
@@ -128,5 +159,5 @@ if __name__=='__main__':
     with setup(sqlite3.connect(root/'sonnet-metrics.db')) as db:
         result = execute(db,args)
         print(json.dumps(result))
-    if args.action=='reserve' and result!='reserved':
+    if args.action in ('reserve','claim') and result!='reserved':
         raise SystemExit(2)

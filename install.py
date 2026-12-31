@@ -91,9 +91,7 @@ def files():
     return result
 
 def changes(root):
-    legacy = json.loads((BASE/'legacy.json').read_text())
-    v2 = json.loads((BASE/"v2.json").read_text())
-    v3 = json.loads((BASE/"v3.json").read_text())
+    versions = [json.loads((BASE/name).read_text()) for name in ("legacy.json","v2.json","v3.json","v31.json")]
     for rel, body in files().items():
         path = root / rel
         if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink():
@@ -102,7 +100,7 @@ def changes(root):
             old = path.read_text(encoding='utf8')
             if old == body:
                 continue
-            if hashlib.sha256(old.encode()).hexdigest() not in (legacy.get(rel), v2.get(rel), v3.get(rel)):
+            if hashlib.sha256(old.encode()).hexdigest() not in {data.get(rel) for data in versions}:
                 raise SystemExit(f"Conflict, no changes made: {path}")
         yield path,body
 
@@ -114,7 +112,7 @@ def install(root, dry):
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
         if path.exists():
-            backup = path.with_suffix(path.suffix+'.pre-v3-1')
+            backup = path.with_suffix(path.suffix+'.pre-v3-2')
             with backup.open('xb') as copy:
                 copy.write(path.read_bytes())
         path.write_text(body,encoding='utf8')

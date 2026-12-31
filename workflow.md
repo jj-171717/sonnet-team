@@ -49,10 +49,8 @@ automatically. For accepted changes and verified-rule include tests and review b
 set to pass, distinct author and reviewer IDs, and proof with the actual result.
 If checks are missing use open. Finish with files, verified results, risks and next check.
 
-## Roster
-
 ## Checkpoints for multi-stage Git tasks
-For non-eco complex work use the already scheduled a fresh st-planner as read-only planner to map dependencies,
+When the plan lists st-planner, use that worker as read-only planner to map dependencies,
 failure cases and tests. The lead makes the final decisions. Avoid duplicate planning.
 Use board.py beside this skill via a permitted builder for coordination. Consult
 COORDINATION.md in the source repository. Use status and history first. Add tasks
@@ -66,7 +64,7 @@ commit permission is unavailable, use manual notes and report unverified gates.
 ## Model policy
 Only use Sonnet and the listed Haiku workers. If overrides force Opus, stop before
 dispatch. Check actual model assignments. Eco always uses Haiku workers, with the
-lead planning. Balanced and performance use the extra Sonnet trio only on complex
+lead planning. Balanced and performance can use the extra Sonnet trio on complex
 tasks. Follow the waves exactly once. Haiku debug and edge investigate in parallel.
 Sonnet planner reconciles evidence. Haiku tests and runner establish the failing case
 before the engineer changes production code. Expected red is diagnostic, not the
@@ -93,12 +91,23 @@ then reserve each distinct job before dispatch with guard.py reserve KIND KEY RU
 BASELINE_USD ESTIMATE_USD. Use one RUN per task across retries, one stable KEY per
 distinct investigation including input revision. A duplicate means reuse or wait.
 On denial stop, reveal the reason and preserve checks. Include context and tests.
-Without metrics use the token plan and disclose that savings are unknown.
+Before every worker launch also run guard.py claim KEY RUN CAP in Git projects.
+Keep CAP fixed at the initial mode allowance in tokens across retries. Use distinct
+keys for expected failing tests and post-change checks. On duplicate wait or reuse,
+on blocked stop. Each claim accounts for 2000 estimated tokens. Use one RUN per task.
+Without USD metrics use only claims and disclose that dollar savings are unknown.
+If the board is unavailable keep a manual ledger and disclose the limitation.
+Follow only returned waves. On compact complex routes the lead plans, Haiku debug
+diagnoses, tests and runner establish red, builder implements, runner verifies green,
+and critical reviews independently. Compact audits are sampled. State omitted areas
+and never describe partial coverage as complete.
 Use guard.py stats KIND for historical context, never as proof of individual worker cost.
 Import only authorized final results, once per fresh session. Do not start paid runs without authorization.
 
-For complex tasks have debug find a root cause and edge independently try to disprove
+When both are scheduled have debug find a root cause and edge independently try to disprove
 it. Keep the auditor blind to the author's verdict. Capture predicted result and
 observed outcome. Trial new rules separately on held-out examples. Reject changes
 that introduce regressions or raise cost without improving quality. Keep the last
 verified workflow active until new rules pass review. Never edit installed rules silently.
+
+## Roster
