@@ -79,10 +79,14 @@ manual routing and use one worker at a time. Never claim a worker ran without ev
 ## Research once
 Every new change task starts with one research stage before implementation: the
 planner puts st-scout first. It returns approach, relevant docs, pitfalls and the
-tests to write, with sources. Claim it with job key research and save verified
+tests to write, with sources. Claim it with the exact job key research, which stops a --run plan repeating it, and save verified
 findings with guard.py remember. On every later plan of the same task add
 --researched and pass the findings on instead of searching again. Do not add a
 second research worker. For trivial work the lead checks the facts itself.
+If the scout fails or returns nothing, the lead does the research and records that.
+Scale depth to risk. Search this repository before the web. The findings end with
+adopt, extend or build, and name every source that could not be checked. Never
+report nothing found for a search that did not run.
 
 ## Execute
 Each inner list is a wave. Prefix names with st- and dispatch fresh Agent calls.
@@ -94,7 +98,7 @@ test invocation on the same revision unless verifying a reproducibility issue.
 Give only the goal, check, permitted tools/paths, relevant excerpts and prior evidence.
 Target 2,000 combined brief and response tokens per launch. Deduct reservations from
 the request allowance (eco 14k, balanced 36k, performance 90k). Use --remaining N
-on replans. These are estimates excluding internal reasoning, tools and context.
+and --researched on replans. These are estimates excluding internal reasoning, tools and context.
 Follow the decision field. Stop on budget-stop or complete. Replan once after two failures without repeating the failed approach.
 
 ## Quality

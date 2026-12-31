@@ -84,7 +84,7 @@ def check_evidence(rows):
         if row.get('tests') not in ('pass','fail') or (int(row['accepted']) and row['tests']!='pass'):
             raise ValueError('Acceptance requires a passing hidden test result')
         revision = (row.get('revision') or '').strip()
-        if not revision or revisions.setdefault(row['task'],revision)!=revision:
+        if not revision or revisions.setdefault(row['task'].strip(),revision)!=revision:
             raise ValueError('Freeze one starting revision per task')
 
 
@@ -105,8 +105,16 @@ def evaluate(path,results=None):
     critical = any(r['critical']=='1' for r in rows if r['arm']=='hybrid')
     report = screen(compare.pairs(rows),critical)
     report['arms'] = {arm:compare.performance(rows,arm) for arm in ('hybrid','opus')}
-    report['status'] = 'pass' if report['passes_numeric_gates'] else 'fail'
+    # Only archived session files show which models really ran.
+    report['models_verified'] = bool(results)
+    report['status'] = verdict(report)
     return report
+
+
+def verdict(report):
+    if not report['passes_numeric_gates']:
+        return 'fail'
+    return 'pass' if report['models_verified'] else 'unverified'
 
 
 def main():

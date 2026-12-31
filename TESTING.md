@@ -25,7 +25,8 @@ For another runner use separate argument arrays, for example
 `["npm","test","--","shop"]` and `["npm","test"]`. The two commands must be
 distinct. Standard input, pipes, shell wildcards and variable expansion are not
 part of the plan format. Choose commands that exit nonzero when no tests run.
-The built-in unittest adapter rejects empty and all-skipped runs.
+The built-in unittest adapter rejects empty and all-skipped runs, and any skipped
+or expected-failure test in focus. Plain command arrays are not inspected.
 
 Use `extra` for named checks after regression, in the order written. See the
 [development plan](loop-tests.json) for a style check. Review all commands and

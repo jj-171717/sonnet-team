@@ -41,6 +41,11 @@ def token_room(db,args,cap):
     return available if args.remaining is None else min(available,args.remaining)
 
 
+def claimed(db,run,job):
+    query = 'SELECT 1 FROM claims WHERE run=? AND job=?'
+    return bool(db.execute(query,(run,guard.digest(job))).fetchone())
+
+
 def prediction(args,result):
     evidence = result['route_evidence']
     if args.risk!='normal' or not evidence or evidence['pairs']<12:
@@ -76,6 +81,7 @@ def price(db,args,result,account):
 def ledger_plan(db,args,cap,candidate):
     db.execute('BEGIN IMMEDIATE')
     available = token_room(db,args,cap)
+    args.researched = args.researched or claimed(db,args.run_id,'research')
     result = candidate(args,available)
     if result['decision']!='dispatch':
         return result

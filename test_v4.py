@@ -51,6 +51,21 @@ class ResearchTests(unittest.TestCase):
         self.assertNotIn('WebFetch',install.files()['agents/st-review.md'])
 
 
+class LedgerTests(unittest.TestCase):
+    def plan(self,folder):
+        command = [sys.executable,'-B',str(ROOT/'team.py'),'plan','feature','--run','task-1']
+        result = subprocess.run(command,cwd=folder,capture_output=True,text=True,check=True)
+        return flat(json.loads(result.stdout)['waves'])
+
+    def test_claimed_research_is_not_planned_again(self):
+        with tempfile.TemporaryDirectory() as folder:
+            subprocess.run(['git','init','-q'],cwd=folder,check=True)
+            self.assertIn('scout',self.plan(folder))
+            claim = [sys.executable,'-B',str(ROOT/'guard.py'),'claim','research','task-1 ','36000']
+            subprocess.run(claim,cwd=folder,check=True,capture_output=True)
+            self.assertNotIn('scout',self.plan(folder))
+
+
 class FocusTests(unittest.TestCase):
     def run_focus(self,body,strict=True):
         with tempfile.TemporaryDirectory() as folder:
@@ -95,7 +110,7 @@ class BenchmarkTests(unittest.TestCase):
             return gate.evaluate(path)
 
     def test_honest_rows_pass(self):
-        self.assertEqual(self.evaluate()['status'],'pass')
+        self.assertEqual(self.evaluate()['status'],'unverified')
 
     def test_score_never_overrides_failed_test(self):
         with self.assertRaises(ValueError):
@@ -106,6 +121,14 @@ class BenchmarkTests(unittest.TestCase):
             self.evaluate(lambda rows: rows[1].update(revision='other'))
         with self.assertRaises(ValueError):
             self.evaluate(lambda rows: rows[1].update(revision=' '))
+
+    def test_spaced_task_name_cannot_hide_a_second_revision(self):
+        with self.assertRaises(ValueError):
+            self.evaluate(lambda rows: [r.update(task='0 ',revision='other')
+                                        for r in rows[:6:2]])
+
+    def test_manual_rows_are_marked_unverified(self):
+        self.assertFalse(self.evaluate()['models_verified'])
 
     def test_models_match_the_arm(self):
         self.check('opus',['claude-opus-x','claude-haiku-x'])

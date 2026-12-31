@@ -110,8 +110,8 @@ def reserve(db,run,job,kind,baseline,amount):
 
 
 def claim(db,run,key,cap):
-    job = digest(' '.join(key.split()))
-    if not key.strip() or not run.strip() or cap<=0:
+    job,run = digest(' '.join(key.split())),run.strip()
+    if not key.strip() or not run or cap<=0:
         raise ValueError('Supply job, run and positive allowance')
     with db:
         db.execute('BEGIN IMMEDIATE')

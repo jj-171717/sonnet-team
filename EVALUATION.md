@@ -27,7 +27,7 @@ The production workflow uses Sonnet and Haiku only. This is a target, not a resu
 
 ## Numeric screening
 
-Use the paired CSV format in README.md with three more columns on every row:
+Use the paired CSV format in README.md with these columns also on every row:
 critical (0 or 1), tests (pass or fail, from the hidden checks) and revision (the
 frozen starting commit, identical across a task). A row with a failed test cannot
 be accepted, whatever its score. Use hybrid for the candidate version, opus for archived matching results.
@@ -47,6 +47,9 @@ Synthetic unit tests are only checks of this calculation.
 supply values for every row. Each task and trial needs one hybrid and one opus
 record. A critical regression must score zero and have accepted set to 0.
 Record failures and their costs. This runner does not contact a provider.
+
+A parity claim needs models_verified true in the report, which only the archive
+mode below sets. A plain CSV run cannot show which models ran.
 
 For an archive of existing results, use
 `python3 -B gate.py grades.csv --results /path/to/private-results`. Supply
