@@ -1,0 +1,18 @@
+{
+  "agents/st-scout.md": "36a3679735bad371708548f0b9b4d253e99261eaf4002f49859d8471d876d35a",
+  "agents/st-inventory.md": "ac0673f4f3773f356e4b822882aa65ef9f47fee86827f0ad4e1764012b916f13",
+  "agents/st-logs.md": "2cdcc63da7318b4097bb4aa3ded763219c79a69600b030b398c96a9e04c5b239",
+  "agents/st-coverage.md": "45777ada42bf3ac080d0b45e466f88b8fa753e4898222b133e132b4da9804909",
+  "agents/st-scope.md": "9d4ef8ec2a07ae3cdac6a02d8af14f2890d669b54edfb601b4b01edb7150f740",
+  "agents/st-builder.md": "3bd5c06662f4c4ef3e3c37f9a66b1dc54dd3df198fb848a451dbf5f9d261e2a8",
+  "agents/st-tests.md": "17ac90999023d7eb8c68f669201c000e29b03a41a3c8652cc0e332155f879adc",
+  "agents/st-docs.md": "d6c7817ed92966644d0dbd74329508feb760d8f0ea815ea1a8b9c6593ef79192",
+  "agents/st-runner.md": "a924fb36fdc76aaef052da8425c7283193a2149ee3e9d7d96a47ca6e02b1506c",
+  "agents/st-compat.md": "42862a2cd25bcf349f4773a08df3cf9c17195eb83ec9156cf1ecabe27ce8ecd8",
+  "agents/st-debug.md": "d589dafc174e0af7f8f0588a4867b4f1f31a1d4a869762598470ebef975dae8d",
+  "agents/st-review.md": "04d50b3bee5cd277bf4290ea3d8a1afa9beac4d6ea57284acb9adb0beca35cb5",
+  "agents/st-edge.md": "50c18ef2f8133671d6e3037b5e62d9770c000211fcfc8843331e7071a63b1b15",
+  "agents/st-performance.md": "72ccb6db44f3b5c223bc2c60f09f8bf92eb28cfaba47ef306c2d45b4939acd01",
+  "agents/st-architecture.md": "1bb9a4d523e30b610f28af244b491caaaa252d852f8158f25c5cf48b62acff5f",
+  "skills/sonnet-team/SKILL.md": "7de56c16330a1a0f7f3fee6e48eb5551c416fc8f21f08a71992219cbb7337da4"
+}
