@@ -1,4 +1,4 @@
-# Sonnet Team 3.4
+# Sonnet Team 3.4.1
 
 One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.
@@ -19,8 +19,8 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
-No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1 or v3.3 files are upgraded,
-with .pre-v3-4 backups for changed files. Modified files stop preflight. Back up .claude
+No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1, v3.3 or v3.4 files are upgraded,
+with .pre-v3-4-1 backups for changed files. Modified files stop preflight. Back up .claude
 first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
@@ -142,7 +142,7 @@ The controller supports start, check, status and cancel. See loop.py --help.
 Each session has one current record in the common Git directory, sonnet-loop.db.
 A new start replaces a finished record. Expiry is one hour. Retain the best clean
 passing revision by ID. No automatic revert, merge, or push. Before a new pass,
-inspect the remaining allowance. Two passes without a new high score stop
+inspect the remaining allowance. Two passes without an improved test-passing score stop
 refinement. The lead supplies scores, distinct reviewer IDs and estimated usage.
 Python cannot authenticate reviewers, enforce model billing or select a sound
 test suite. Use the existing board separately for dependency and acceptance records.
@@ -151,3 +151,11 @@ Brief compression may report omitted_count in place of a long omitted index list
 For the product-level target, run python3 gate.py paired.csv in this checkout.
 See EVALUATION.md. Passing a development task is separate from matching Opus.
 The first check pins its command arguments. Review changes to test files independently.
+
+### 3.4.1 review fixes
+
+An expired or over-budget pass cannot earn acceptance. A clean passing candidate
+remains available as evidence. Timeouts and command launch errors consume the
+reported usage and a pass. Scores on failed tests cannot extend a stalled loop.
+The paired cost screen compares exact decimal amounts before display rounding.
+Exactly half the reference cost fails the strict target.

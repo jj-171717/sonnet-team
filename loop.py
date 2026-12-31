@@ -29,6 +29,10 @@ def validate(state,score,reviewer,spent):
 
 
 def decision(state,score,passed):
+    if time.time()>=state['expires']:
+        return 'expired'
+    if state['remaining']<0:
+        return 'budget'
     if passed and score==100:
         return 'accepted'
     if state['remaining']<=0:
@@ -45,10 +49,11 @@ def advance(state,score,passed,reviewer,revision,spent):
     entry = dict(score=score,passed=passed,reviewer=reviewer,revision=revision,spent=spent)
     state['history'].append(entry)
     state['remaining'] -= spent
-    state['stale'] = 0 if score>state['best_score'] else state['stale']+1
+    improved = passed and (not state['best_verified'] or score>state['best_verified']['score'])
+    if len(state['history'])>1:
+        state['stale'] = 0 if improved else state['stale']+1
     state['best_score'] = max(state['best_score'],score)
-    best = state['best_verified']
-    if passed and (best is None or score>best['score']):
+    if improved:
         state['best_verified'] = entry
     state['status'] = decision(state,score,passed)
 
@@ -72,6 +77,15 @@ def connect():
     return db
 
 
+def run_test(command):
+    try:
+        return subprocess.run(command,stdout=sys.stderr,timeout=300).returncode,None
+    except subprocess.TimeoutExpired:
+        return None,'timeout'
+    except OSError:
+        return None,'launch failed'
+
+
 def check(args,state):
     validate(state,args.score,args.reviewer,args.spent)
     if not args.command or git('status','--porcelain'):
@@ -80,10 +94,10 @@ def check(args,state):
     if state.setdefault('command_hash',fingerprint)!=fingerprint:
         raise ValueError('Test command changed. Restore the original command.')
     revision = git('rev-parse','HEAD')
-    code = subprocess.run(args.command,stdout=sys.stderr,timeout=300).returncode
+    code,error = run_test(args.command)
     unchanged = revision==git('rev-parse','HEAD') and not git('status','--porcelain')
     advance(state,args.score,code==0 and unchanged,args.reviewer,revision,args.spent)
-    state['history'][-1].update(exit_code=code,unchanged=unchanged)
+    state['history'][-1].update(exit_code=code,unchanged=unchanged,error=error)
 
 
 def operate(args,state):

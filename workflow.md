@@ -37,6 +37,9 @@ decision for the same request. Never change the schedule or start paid services.
    workers for this pass. Read status from JSON, not shell success. For continue,
    proceed immediately in the same session. Use status SID to resume. After two
    failed approaches the lead replans within existing limits. No duplicate retries.
+   A timeout or launch error consumes the attempt. Inspect history for error.
+   If the test cannot run, cancel and report the blocker. Failed checks never
+   count as improved evidence. Report budget overruns even if tests pass.
 4. On accepted, stalled, budget, limit, expired or cancelled stop. Report evidence,
    unresolved issues and best_verified revision. Never reset a checkout. For a
    blocker or user stop run loop.py cancel SID. Record a proposed lesson only

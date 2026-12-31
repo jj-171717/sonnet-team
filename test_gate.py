@@ -16,3 +16,9 @@ class GateTests(unittest.TestCase):
     def test_incomplete(self):
         with self.assertRaises(ValueError):
             gate.screen({},False)
+
+    def test_exact_half_is_not_a_pass(self):
+        import compare
+        paired = {1:{'opus':(100,.07,1),'hybrid':(100,.01,1)},
+                  2:{'opus':(100,.07,1),'hybrid':(100,.06,1)}}
+        self.assertFalse(compare.report(paired)['below_half'])

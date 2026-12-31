@@ -78,3 +78,28 @@ class LoopTests(unittest.TestCase):
         loop.git('add','fix')
         loop.git('-c','user.name=Test','-c','user.email=test@example.com',
                  'commit','-qm','repair')
+
+    def test_over_budget_success(self):
+        self.state = loop.begin('medium',1999,'builder')
+        self.assertEqual(self.step(100,True),'budget')
+        self.assertEqual(self.state['best_verified']['score'],100)
+
+    def test_timeout_charges_attempt(self):
+        from unittest.mock import patch
+        from argparse import Namespace
+        args = Namespace(score=100,reviewer='qa',spent=2000,command=['dummy'])
+        with patch.object(loop,'git',return_value=''), patch.object(loop.subprocess,'run',
+                side_effect=loop.subprocess.TimeoutExpired('dummy',300)):
+            loop.check(args,self.state)
+        self.assertEqual(self.state['remaining'],10000)
+        self.assertEqual(self.state['history'][0]['error'],'timeout')
+        self.assertIsNone(self.state['best_verified'])
+
+    def test_failed_checks_cannot_inflate_progress(self):
+        for score in [70,80,90]:
+            self.step(score,False)
+        self.assertEqual(self.state['status'],'stalled')
+
+    def test_expiry_during_check(self):
+        self.state['expires']=0
+        self.assertEqual(self.step(100,True),'expired')
