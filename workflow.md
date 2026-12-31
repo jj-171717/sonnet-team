@@ -160,4 +160,18 @@ Keep the original locally. Inspect omitted indices or return to the original for
 essential evidence or split the task if required fields exceed the allowance.
 Do not spend a tool call on an already concise handoff.
 
+## Evidence-based route selection
+Use the actual waves emitted by team.py plan. In Balanced normal-risk complex work
+the planner may replace the full route with six Haiku calls when local matched
+evidence qualifies. Keep independent review and both test passes. Never treat a
+budget fallback as evidence of equal quality. For high risk select Balanced or
+Performance unless the user specifically requires Eco. Flag Eco's limited review.
+Stop on budget-stop. Do not remove mandatory checks to fit the budget.
+If route_evidence has P90 costs, use the relevant whole-route figure as a planning
+warning. Never substitute it for actual billing or per-agent measurements.
+Import only measured, independently checked, matched normal-risk complex comparisons
+from this project via routing.py --add PATH. Never generate extra paid trials.
+Include failures. Do not record synthesized pairs or treat unmatched work as paired.
+History is re-evaluated at planning time. Never modify production rules from a score.
+
 ## Roster

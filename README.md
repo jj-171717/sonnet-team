@@ -1,4 +1,4 @@
-# Sonnet Team 3.4.1
+# Sonnet Team 3.5
 
 One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.
@@ -19,8 +19,8 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
-No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1, v3.3 or v3.4 files are upgraded,
-with .pre-v3-4-1 backups for changed files. Modified files stop preflight. Back up .claude
+No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1, v3.3, v3.4 or v3.4.1 files are upgraded,
+with .pre-v3-5 backups for changed files. Modified files stop preflight. Back up .claude
 first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
@@ -159,3 +159,27 @@ remains available as evidence. Timeouts and command launch errors consume the
 reported usage and a pass. Scores on failed tests cannot extend a stalled loop.
 The paired cost screen compares exact decimal amounts before display rounding.
 Exactly half the reference cost fails the strict target.
+
+## 3.5 measured routing
+
+Run python3 .claude/skills/sonnet-team/routing.py --add PATH in the target Git
+project to import a single trusted comparison JSON. Run without --add to inspect
+the decision. Required fields are task (unique string), compact_score and full_score
+(0–100), compact_usd and full_usd (positive total costs including retries),
+compact_pass and full_pass (booleans), and critical (boolean for a compact critical
+regression). Use only matched, independently graded normal-risk complex tasks from
+the same revision and environment per pair. Import all outcomes promptly.
+No prompts or code are saved. The Git common directory stores hashed task IDs
+and metrics in sonnet-routes.db. Duplicate IDs are rejected within a version.
+
+When the full route fits, Balanced can choose six Haiku launches instead of nine
+mixed launches. This requires at least 12 distinct comparisons imported within
+30 days, all compact checks passing, no critical regression, no score loss above
+three points on any pair, and at least 20% lower cost per accepted task.
+The planner recalculates on every eligible request. Disqualifying evidence or
+too few fresh pairs returns it to the full route. P90 is the historical 90th
+percentile of whole-task USD. This rule compares two internal routes, not Opus.
+
+High-risk complex Balanced and Performance plans stop below 18,000 estimated
+tokens to retain the Sonnet specialists. Explicit Eco and smaller normal-risk
+budgets still use the existing limited routes. No API calls are made by the planner.

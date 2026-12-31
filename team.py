@@ -1,4 +1,7 @@
 """Plan worker waves and keep a local, append-only evidence log."""
+import sys
+sys.dont_write_bytecode = True
+import routing
 import argparse
 import json
 from datetime import datetime, timezone
@@ -72,6 +75,12 @@ def adaptive(kind,mode,failures,remaining,risk,verified):
         kind='complex'
     if risk=='low' and kind=='audit':
         mode='eco'
+    return budgeted(kind,mode,failures,remaining,risk)
+
+def budgeted(kind,mode,failures,remaining,risk):
+    if risk=='high' and kind=='complex' and not failures and mode!='eco':
+        if remaining is not None and remaining<18000:
+            return [],'budget-stop'
     waves = plan(kind,mode,failures,remaining)
     if not waves and kind!='trivial':
         return [],'budget-stop'
@@ -79,9 +88,12 @@ def adaptive(kind,mode,failures,remaining,risk,verified):
 
 def show(args):
     waves,decision = adaptive(args.kind,args.mode,args.failures,args.remaining,args.risk,args.verified)
+    stats = routing.history() if ['engineer'] in waves else None
+    if stats:
+        waves = routing.select(waves,args.risk,args.mode,stats)
     count = sum(map(len,waves))
     print(json.dumps(dict(waves=waves, reserved=count*2000,
-                         decision=decision,
+                         decision=decision,route_evidence=stats,
                          lead_effort='high' if args.failures or args.risk=='high' or args.kind in
                          ('audit','complex','game') else 'medium')))
 
