@@ -41,7 +41,11 @@ decision for the same request. Never change the schedule or start paid services.
    check and the best verified revision. Replan after two failed approaches.
    Missing tools, timeouts, changed checks or dirty worktrees block acceptance.
    Cancel and report if blocked. Never skip or weaken a check to force success.
-5. On accepted, stalled, budget, limit, expired or cancelled stop. Report the
+5. For a pinned retry, require a new clean revision addressing the failed check.
+   Never rescore unchanged code. At delivery run loop.py verify SID from the root.
+   Require exit 0 before reporting this checkout as verified. Status shows history.
+   After a merge test the combined revision separately. Never reuse a previous pass.
+   On accepted, stalled, budget, limit, expired or cancelled stop. Report the
    revision, checks run, skips and failures, unverified scope and remaining risk.
    Never reset a checkout. For a blocker or user stop run loop.py cancel SID.
    The Stop hook can remind you once per recorded pass. It never runs tests.

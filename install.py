@@ -91,7 +91,7 @@ def files():
     return result
 
 def changes(root):
-    versions = [json.loads((BASE/name).read_text()) for name in ("legacy.json","v2.json","v3.json","v31.json","v32.json","v321.json","v33.json","v34.json","v341.json","v35.json","v36.json","v37.json")]
+    versions = [json.loads((BASE/name).read_text()) for name in ("legacy.json","v2.json","v3.json","v31.json","v32.json","v321.json","v33.json","v34.json","v341.json","v35.json","v36.json","v37.json","v38.json")]
     for rel, body in files().items():
         path = root / rel
         if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink():
@@ -112,7 +112,7 @@ def install(root, dry):
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
         if path.exists():
-            backup = path.with_suffix(path.suffix+'.pre-v3-8')
+            backup = path.with_suffix(path.suffix+'.pre-v3-9')
             with backup.open('xb') as copy:
                 copy.write(path.read_bytes())
         path.write_text(body,encoding='utf8')

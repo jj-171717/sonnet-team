@@ -106,6 +106,8 @@ def check(args,state):
     if git('status','--porcelain'):
         raise ValueError('Need a clean locally committed candidate')
     revision = git('rev-parse','HEAD')
+    if 'suite' in state and any(item['revision']==revision for item in state['history']):
+        raise ValueError('A pinned repair needs a new revision. Inspect the prior failure.')
     def unchanged():
         clean = revision==git('rev-parse','HEAD') and not git('status','--porcelain')
         return clean and suite.intact(state.get('suite'))
@@ -172,6 +174,19 @@ def verify_pass(db,key,args):
     return state
 
 
+def verify(state):
+    if not state or git('rev-parse','--show-prefix'):
+        raise ValueError('Use an existing session from its project root')
+    latest = state['history'][-1] if state['history'] else {}
+    current = git('rev-parse','HEAD')
+    clean = not git('status','--porcelain')
+    pinned = 'suite' in state and suite.intact(state['suite'])
+    valid = (state['status']=='accepted' and pinned and clean and latest.get('passed')
+             and latest.get('revision')==current and latest.get('score')==100)
+    return dict(verified=bool(valid),status=state['status'],tested_revision=latest.get('revision'),
+                current_revision=current,clean=clean,pinned=pinned)
+
+
 def process(args,session):
     if not session or session.startswith('${'):
         raise ValueError('Missing session ID')
@@ -179,21 +194,27 @@ def process(args,session):
     with connect() as db:
         if args.action=='check':
             return verify_pass(db,key,args)
-        db.execute('BEGIN IMMEDIATE')
-        state = read(db,key)
-        if args.action=='stop':
-            result = hook(state) if state else {}
-        else:
-            result = state = operate(args,state)
-        if state: db.execute('INSERT OR REPLACE INTO loops VALUES(?,?)',(key,json.dumps(state)))
-        return result
+        if args.action=='verify':
+            return verify(read(db,key))
+        return transition(db,key,args)
+
+
+def transition(db,key,args):
+    db.execute('BEGIN IMMEDIATE')
+    state = read(db,key)
+    if args.action=='stop':
+        result = hook(state) if state else {}
+    else:
+        result = state = operate(args,state)
+    if state: db.execute('INSERT OR REPLACE INTO loops VALUES(?,?)',(key,json.dumps(state)))
+    return result
 
 
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest='action',required=True)
     subs.add_parser('stop')
-    for name in ('start','check','status','cancel'):
+    for name in ('start','check','status','cancel','verify'):
         sub = subs.add_parser(name)
         sub.add_argument('session')
         if name=='start':
@@ -224,6 +245,8 @@ def main():
         session = json.load(sys.stdin).get('session_id') if args.action=='stop' else args.session
         state = process(args,session)
         print(json.dumps(state))
+        if args.action=='verify' and not state['verified']:
+            raise SystemExit(1)
         if args.action=='check' and 'suite' in state and state['status']!='accepted':
             raise SystemExit(1)
     except (ValueError,sqlite3.Error,OSError,subprocess.SubprocessError) as error:

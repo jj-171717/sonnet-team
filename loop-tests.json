@@ -1,6 +1,7 @@
 {
   "focus": {
     "unittest": [
+      "test_revision.RevisionTests.test_stale_after_commit",
       "test_team.Tests.test_bug_reproduces_before_editing",
       "test_suite.SuiteTests.test_red_regression_then_green",
       "test_performance.PerformanceTests.test_quality_miss_is_not_a_successful_test"
@@ -30,6 +31,7 @@
     "test_spending.py",
     "test_suite.py",
     "test_team.py",
-    "fixture/shop.py"
+    "fixture/shop.py",
+    "test_revision.py"
   ]
 }

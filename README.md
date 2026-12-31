@@ -1,4 +1,4 @@
-# Sonnet Team 3.8
+# Sonnet Team 3.9
 
 One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.

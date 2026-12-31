@@ -50,7 +50,12 @@ python3 -B "$S/loop.py" status example-01
 
 The example review score of 85 deliberately prevents acceptance. Supply the actual
 independent score, reviewer name and estimated tokens used. Keep the same session ID.
-After a repair commit, run check again. Use `cancel example-01` to stop.
+After a repair commit, run check again. Each pinned attempt needs a new revision.
+Use `cancel example-01` to stop. Just before delivery run
+`python3 -B "$S/loop.py" verify example-01`. It exits 0 only for the accepted,
+clean, pinned revision. It exits 1 for stale or unaccepted evidence and 2 for
+invalid inputs. This read-only check never executes project tests. A historical
+`status` entry alone cannot qualify a different checkout.
 Never treat a score as a substitute for test evidence.
 
 | Suite check exit | Meaning |
