@@ -1,4 +1,4 @@
-# Sonnet Team 3.2
+# Sonnet Team 3.2.1
 
 One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.
@@ -19,8 +19,8 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
-No default model or global settings are changed. Only matching v1, v2, v3 or v3.1 files are upgraded,
-with .pre-v3-2 backups for changed files. Modified files stop preflight. Back up .claude
+No default model or global settings are changed. Only matching v1, v2, v3, v3.1 or v3.2 files are upgraded,
+with .pre-v3-2-1 backups for changed files. Modified files stop preflight. Back up .claude
 first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
@@ -105,3 +105,11 @@ is intercepted. The lead must follow the workflow. A failed launch retains its c
 Feature plans sequence failing and passing tests separately. Complex work can fall
 back to six Haiku calls on a smaller allowance. Below 12,000 estimated tokens the
 complex plan stops. Reduced audits cover a sample only. Reinstall after updating.
+
+### 3.2.1 game routing
+
+Unity work now follows a failing regression test and precedes a second test run
+and independent review. At 12,000–17,999 remaining estimated tokens only gameplay
+discovery runs before this sequence. UX, art and mobile reviews are omitted.
+Below 12,000 the planner stops. A missing Unity runtime is a blocker for live
+verification and does not count as a failing regression test.

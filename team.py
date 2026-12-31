@@ -11,7 +11,7 @@ ROUTES = {
     'bug': ['builder','runner','review'],
     'feature': ['tests','runner','builder','runner','review'],
     'complex': ['debug','tests','runner','builder','runner','critical'],
-    'game': ['gameplay ux art mobile','unity tests','runner','review'],
+    'game': ['gameplay ux art mobile','tests','runner','unity','runner','review'],
     'audit': ['scope inventory coverage logs compat performance edge architecture',
               'gameplay ux art mobile economy retention monetization','critic critical'],
 }
@@ -29,6 +29,11 @@ def split_stages(kind, mode, failures, width, budget):
         stages = ['debug edge','planner','tests','runner','engineer','runner','critical auditor']
     if kind == 'audit' and (mode == 'eco' or budget<34000) and not failures:
         stages = ['scope coverage','gameplay mobile','critic critical']
+    if kind=='game' and not failures and budget<18000:
+        stages = ['gameplay', *ROUTES['game'][1:]]
+    return pack(stages,width,budget)
+
+def pack(stages,width,budget):
     waves = []
     for stage in stages:
         roles = stage.split()

@@ -72,3 +72,10 @@ class Tests(unittest.TestCase):
         broken=runpy.run_path(str(Path(__file__).parent/'fixture/shop.py'))
         with self.assertRaises(ValueError):
             verify_shop.verify(broken['purchase'])
+
+    def test_game_first_reproduces_failure(self):
+        for mode in team.MODES:
+            waves = team.plan('game',mode,0)
+            self.assertEqual(waves[-5:],[['tests'],['runner'],['unity'],['runner'],['review']])
+            self.assertLessEqual(sum(map(len,waves))*2000,team.MODES[mode][1])
+        self.assertFalse(team.plan('game','balanced',0,11999))
