@@ -5,12 +5,12 @@ import json
 import sqlite3
 import statistics
 import time
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 import subprocess
 
 def git(*args):
-    return subprocess.check_output(["git", *args], text=True).strip()
+    return subprocess.check_output(["git", *args], text=True,stderr=subprocess.PIPE).strip()
 
 
 def setup(db):
@@ -50,19 +50,63 @@ def record(db,kind,row):
     db.execute('INSERT OR IGNORE INTO usage VALUES(?,?,?,?,?,?,?,?)',data)
 
 
+def money(value):
+    try:
+        amount = Decimal(str(value))
+    except InvalidOperation as error:
+        raise ValueError('Invalid USD amount') from error
+    if not amount.is_finite() or amount<=0:
+        raise ValueError('USD amounts must be positive finite numbers')
+    if amount.adjusted()>8 or amount.as_tuple().exponent < -12:
+        raise ValueError('Use USD amounts under 1 billion with up to 12 decimal places')
+    return amount
+
+
+class BaselineChanged(ValueError):
+    """The task already has a different reference cost."""
+
+
+def balances(db,run,baseline):
+    rows = db.execute('SELECT job,baseline,amount FROM holds WHERE run=?',(run,)).fetchall()
+    if rows and baseline is None:
+        baseline = rows[0][1]
+    reference = money(baseline) if baseline is not None else None
+    if any(money(base)!=reference for _,base,_ in rows):
+        raise BaselineChanged('baseline changed')
+    spent = sum((money(amount) for _,_,amount in rows),Decimal(0))
+    return reference,spent,{job for job,_,_ in rows}
+
+
+def limit(reference):
+    return reference*Decimal('0.49')
+
+
+def hold(db,run,job,kind,account,amount,commit=True):
+    # The caller locks the ledger before reading the balance.
+    reference,spent,keys = account
+    if job in keys:
+        return 'duplicate'
+    if amount is None:
+        return 'estimate required'
+    if not reference or not amount or spent+money(amount)>limit(reference):
+        return 'blocked'
+    if not commit:
+        return 'preview'
+    values = (run,job,kind,str(reference),str(amount))
+    db.execute('INSERT INTO holds VALUES(?,?,?,?,?)',values)
+    return 'reserved'
+
+
 def reserve(db,run,job,kind,baseline,amount):
     with db:
         db.execute('BEGIN IMMEDIATE')
-        rows = db.execute('SELECT job,baseline,amount FROM holds WHERE run=?',(run,)).fetchall()
-        if any(key==job for key,_,_ in rows):
-            return 'duplicate'
-        if any(base!=baseline for _,base,_ in rows):
-            return 'baseline changed'
-        total = sum(Decimal(str(v)) for _,_,v in rows)+Decimal(str(number(amount)))
-        if not amount or total>Decimal(str(number(baseline)))*Decimal('0.49'):
+        if not baseline or not amount:
             return 'blocked'
-        db.execute('INSERT INTO holds VALUES(?,?,?,?,?)',(run,job,kind,baseline,amount))
-        return 'reserved'
+        try:
+            account = balances(db,run,baseline)
+        except BaselineChanged:
+            return 'baseline changed'
+        return hold(db,run,job,kind,account,amount)
 
 
 def claim(db,run,key,cap):
@@ -150,7 +194,7 @@ def configure_metrics(commands):
         if action=='reserve':
             sub.add_argument('run')
             for name in ('baseline','usd'):
-                sub.add_argument(name,type=float)
+                sub.add_argument(name,type=money)
 
 
 if __name__=='__main__':

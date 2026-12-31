@@ -2,6 +2,7 @@
 import sys
 sys.dont_write_bytecode = True
 import routing
+import spending
 import argparse
 import json
 from datetime import datetime, timezone
@@ -86,19 +87,24 @@ def budgeted(kind,mode,failures,remaining,risk):
         return [],'budget-stop'
     return waves,'dispatch' if waves else 'direct'
 
-def show(args):
-    waves,decision = adaptive(args.kind,args.mode,args.failures,args.remaining,args.risk,args.verified)
-    stats = routing.history() if ['engineer'] in waves or ['critical'] in waves and ['builder'] in waves else None
+def candidate(args,remaining):
+    waves,decision = adaptive(args.kind,args.mode,args.failures,remaining,args.risk,args.verified)
+    is_complex = ['engineer'] in waves or (['critical'] in waves and ['builder'] in waves)
+    stats = routing.history() if is_complex else None
     if stats:
         waves = routing.select(waves,args.risk,args.mode,stats)
     if stats and not waves:
         decision='budget-stop'
     label = ('full' if ['engineer'] in waves else 'compact') if stats and waves else 'other'
-    count = sum(map(len,waves))
-    print(json.dumps(dict(waves=waves, reserved=count*2000,
-                         decision=decision,route=label,route_evidence=stats,
-                         lead_effort='high' if args.failures or args.risk=='high' or args.kind in
-                         ('audit','complex','game') else 'medium')))
+    high = args.failures or args.risk=='high' or args.kind in ('audit','complex','game')
+    return dict(waves=waves,reserved=sum(map(len,waves))*2000,decision=decision,
+                route=label,route_evidence=stats,lead_effort='high' if high else 'medium')
+
+
+def show(args):
+    result = spending.plan(args,MODES[args.mode][1],candidate)
+    print(json.dumps(result))
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -118,6 +124,7 @@ def configure_route(commands):
     route.add_argument('--remaining',type=int)
     route.add_argument("--risk",choices=["low","normal","high"],default="normal")
     route.add_argument("--verified",action="store_true")
+    spending.configure(route)
     route.set_defaults(run=show)
 
 if __name__ == '__main__':

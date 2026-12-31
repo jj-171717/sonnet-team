@@ -22,7 +22,7 @@ Respect user cancellation immediately. Do not start a new loop after a terminal
 decision for the same request. Never change the schedule or start paid services.
 
 1. Freeze acceptance checks, test command, scope and estimated token CAP. Plan first using the Plan section.
-   Stop on budget-stop. Set ROUTE to the returned route field and run
+   Stop on budget-stop. Never dispatch a preview. Set ROUTE to the final route field and run
    python3 -B .claude/skills/sonnet-team/loop.py start SID LEVEL CAP AUTHOR --route ROUTE
    once. Choose trivial/easy/medium/hard/extreme for 1/2/3/5/8 total passes.
    Use the least depth adequate. Skip automation for direct answers.
@@ -52,8 +52,10 @@ decision for the same request. Never change the schedule or start paid services.
 Read relevant entries in .sonnet-team/events.jsonl if present. Track task ID, goal,
 acceptance test, dependencies, owner and allowed paths. Classify as trivial, lookup,
 bug, feature, complex, game (Unity feature), or audit (read-only game audit).
-Run python3 .claude/skills/sonnet-team/team.py plan KIND --mode balanced --risk LEVEL
-from the project root. Use eco or performance when requested. Use suggested lead
+In Git, choose one stable RUN for the task across passes and worktrees. Run
+python3 -B .claude/skills/sonnet-team/team.py plan KIND --mode balanced --risk LEVEL --run RUN
+from the project root. Add the cost flags below on the FIRST plan when priced.
+Outside Git omit --run and use a manual ledger. Use eco or performance when requested. Use suggested lead
 effort if supported. Never change global settings. If scripts cannot run, disclose
 manual routing and use one worker at a time. Never claim a worker ran without evidence.
 
@@ -93,7 +95,7 @@ If checks are missing use open. Finish with files, verified results, risks and n
 ## Checkpoints for multi-stage Git tasks
 When the plan lists st-planner, use that worker as read-only planner to map dependencies,
 failure cases and tests. The lead makes the final decisions. Avoid duplicate planning.
-Use board.py beside this skill via a permitted builder for coordination. Consult
+Use board.py beside this skill via a permitted shell for coordination. Consult
 COORDINATION.md in the source repository. Use status and history first. Add tasks
 with explicit owners, --file and --dep, then start independent writers with --worktree
 when authorized. Send each worker its own printed path. Record brief notes, token
@@ -127,11 +129,19 @@ current tasks, and verified rules for procedures. Keep routine reports near 100 
 implementation near 250, hard diagnosis near 500 and active summaries near 2000.
 Preserve critical evidence even when longer.
 
-If comparable Opus USD and credible estimates exist, reserve director overhead first,
-then reserve each distinct job before dispatch with guard.py reserve KIND KEY RUN
-BASELINE_USD ESTIMATE_USD. Use one RUN per task across retries, one stable KEY per
-distinct investigation including input revision. A duplicate means reuse or wait.
-On denial stop, reveal the reason and preserve checks. Include context and tests.
+With a matched archived Opus reference, add --opus-usd BASELINE to preview the
+whole pass. Use only a verified USD amount for comparable work. Never start Opus.
+The planner uses the selected route's historical 90th percentile for normal-risk
+complex work with 12+ fresh pairs. Add --estimate-usd AMOUNT for any higher estimate
+or when required. Include the lead, context, workers and verification. If unavailable
+report the uncertainty and stop priced dispatch. Do not ignore a denial or invent a cost.
+
+Preview is advisory. To dispatch the plan rerun with the same flags and --book KEY.
+Use one stable key per distinct pass. Inspect the returned waves again. Require
+decision dispatch and spend.status reserved. Do not also use guard.py reserve for
+the same work. Duplicate means reuse the previous work or wait. All other denials
+stop dispatch. Keep the same RUN and mode on retries and include --remaining N.
+If no comparable reference exists use unpriced token planning and disclose it.
 Before every worker launch also run guard.py claim KEY RUN CAP in Git projects.
 Keep CAP fixed at the initial mode allowance in tokens across retries. Use distinct
 keys for expected failing tests and post-change checks. On duplicate wait or reuse,
@@ -168,8 +178,9 @@ evidence qualifies. Keep independent review and both test passes. Never treat a
 budget fallback as evidence of equal quality. For high risk select Balanced or
 Performance unless the user specifically requires Eco. Flag Eco's limited review.
 Stop on budget-stop. Do not remove mandatory checks to fit the budget.
-If route_evidence has P90 costs, use the relevant whole-route figure as a planning
-warning. Never substitute it for actual billing or per-agent measurements.
+When compact has higher P90 cost than full and both fit the token allowance,
+the normal Balanced plan keeps the full route. Never remove review to fit a USD cap.
+Report forecasts as estimates only. No provider billing limit is enforced.
 Import only measured, independently checked, matched normal-risk complex comparisons
 from this project via routing.py --add PATH. Never generate extra paid trials.
 Include failures. Do not record synthesized pairs or treat unmatched work as paired.

@@ -1,8 +1,50 @@
-# Sonnet Team 3.6
+# Sonnet Team 3.7
 
 One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.
 No dependencies or API keys in the installer.
+
+## Predictive budgeting in 3.7
+
+The planner checks existing reservations before suggesting another pass. Use
+one run ID for a task, including its retries. From a Git project after installing:
+
+    S=.claude/skills/sonnet-team
+    python3 -B "$S/team.py" plan complex --run shop-17
+
+Without a reference cost, a new run uses token estimates only. When you have a
+matched Opus result, start with the following form instead. These amounts are
+illustrative. No command here contacts a model.
+
+    python3 -B "$S/team.py" plan complex --run shop-18 --opus-usd 2.00 --estimate-usd 0.72
+    python3 -B "$S/team.py" plan complex --run shop-18 --opus-usd 2.00 --estimate-usd 0.72 --book pass-1
+
+The first command previews. The second rechecks the budget and reserves the
+whole pass under a database lock. For a $2.00 baseline the planned ceiling is
+$0.98. A $0.72 reservation leaves $0.26 for retries. A $0.30 retry would stop
+before dispatch. Use a distinct key only for genuinely new work. A repeated key
+cannot reserve twice. Dollar reservations persist even if a launch fails.
+
+- **Forecast.** For normal-risk complex work with at least 12 fresh matched pairs,
+  the planner uses the larger of the selected route's 90th-percentile whole-task
+  cost and your all-in estimate. It needs an explicit estimate if no suitable
+  forecast exists. A whole-task forecast on a retry is intentionally conservative.
+- **Quality.** When both routes fit, Balanced keeps full review if compact has a
+  higher 90th percentile, even when compact saves money on average. A dollar
+  shortfall stops the plan. It never removes required checks.
+- **Decisions.** A priced preview returns preview. Dispatch only a booked plan
+  with spend.status reserved. A denial returns budget-stop and no worker waves.
+  Read JSON decisions even on exit code zero. The top-level reserved field is a
+  token estimate. Dollar figures in spend are decimal strings.
+- **Accounting.** Keep --run, mode and the original baseline stable. Existing
+  holds, including older guard.py reservations, count against the same ceiling.
+  Do not reserve individual jobs again for a booked pass. Use guard.py claim
+  before each worker as usual. The planner uses the lower of --remaining and
+  the mode allowance left after claims. Plans without --run skip ledger checks.
+
+These forecasts estimate workload cost. They cannot limit actual Claude billing,
+measure subscription quota or establish parity with Opus. See [the benchmark
+criteria](EVALUATION.md) for the separate performance target.
 
 ## Start
 Extract the archive. From the project where you want the team, run the following
@@ -19,8 +61,8 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
-No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1, v3.3, v3.4, v3.4.1 or v3.5 files are upgraded,
-with .pre-v3-6 backups for changed files. Modified files stop preflight. Back up .claude
+No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1, v3.3, v3.4, v3.4.1, v3.5 or v3.6 files are upgraded,
+with .pre-v3-7 backups for changed files. Modified files stop preflight. Back up .claude
 first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
@@ -79,7 +121,8 @@ Run from a Git checkout. G points at the installed guard.py.
     python3 "$G" remember lookup "shop API linux" "Verified entry point shop.py"
     python3 "$G" recall lookup "shop API linux"
 
-The dollar amounts are illustrative. Reservations use the same baseline per run and
+These older manual reservations are an alternative to pass booking. Values are
+illustrative. Reservations use the same baseline per run and
 cap the sum of estimates at 49%. A denial exits 2. Holds are permanent for that run.
 They cannot intercept calls or meter a subscription. Supply a single final Claude
 result JSON object with session_id, is_error, total_cost_usd and usage input/output

@@ -65,6 +65,9 @@ def select(waves,risk,mode,stats):
     if blocked and ['builder'] in waves and ['critical'] in waves:
         return []
     if risk=='normal' and mode=='balanced' and stats['compact'] and ['engineer'] in waves:
+        # Average savings can hide occasional expensive retries.
+        if stats['compact_p90_usd']>stats['full_p90_usd']:
+            return waves
         return [['debug'],['tests'],['runner'],['builder'],['runner'],['critical']]
     return waves
 
