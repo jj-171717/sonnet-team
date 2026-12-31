@@ -1,0 +1,116 @@
+"""Install a project-local Claude Code team without changing global defaults."""
+import argparse
+from pathlib import Path
+
+ROLES = {
+    "low": {
+        "scout": "Locate definitions and callers with exact paths and lines.",
+        "inventory": "Map dependencies, versions and relevant configuration.",
+        "logs": "Extract the earliest causal error and remove secrets.",
+        "coverage": "Find existing tests and identify uncovered requirements.",
+        "scope": "Turn the request into observable acceptance checks and exclusions.",
+    },
+    "medium": {
+        "builder": "Implement the smallest change in assigned source files.",
+        "tests": "Write deterministic regression tests in assigned test files.",
+        "docs": "Update assigned documentation with verified examples.",
+        "runner": "Run only the lead-approved local test commands and report exit codes.",
+        "compat": "Trace callers for breaking changes and missing migration steps.",
+    },
+    "high": {
+        "debug": "Rank causes, trace the failing path and propose a discriminating check.",
+        "review": "Independently inspect the patch against acceptance checks and cite defects.",
+        "edge": "Construct counterexamples involving empty inputs, retries and state changes.",
+        "performance": "Identify repeated work, estimate scaling and propose a benchmark.",
+        "architecture": "Compare two designs against actual project constraints and failure modes.",
+    },
+}
+import json
+import hashlib
+BASE = Path(__file__).resolve().parent
+ROLES['medium']['unity'] = 'Implement scoped Unity changes. Respect serialization, prefab references and lifecycle.'
+ROLES['high'].update({
+    'mobile':'Check safe areas, input targets, allocations and frame spikes. Identify needed device tests.',
+    'gameplay':'Trace first action, feedback, failure recovery and end conditions.',
+    'ux':'Trace touch and keyboard flows, accessibility and ambiguous affordances.',
+    'art':'Review visual hierarchy, lighting and consistency against supplied references.',
+    'economy':'Calculate resource sources, sinks and progression bottlenecks from actual values.',
+    'retention':'Identify reasons to return and likely early exits. Mark behavioral predictions as hypotheses.',
+    'monetization':'Inspect purchase clarity, free progression and duplicate grants. Never make purchases.',
+})
+ROLES['xhigh'] = {
+    'critic':'Evaluate the player journey independently. Rank three fixes using observable evidence.',
+    'critical':'Challenge the design with failure scenarios and check each requirement against the diff.',
+}
+LIMIT = dict(low=6, medium=14, high=22, xhigh=28)
+LIMITS = {name: LIMIT[level] for level,roles in ROLES.items() for name in roles}
+SKILL = (BASE/'workflow.md').read_text(encoding='utf8')
+
+def permissions(name):
+    tools = "Read, Grep, Glob"
+    if name in {"builder", "tests", "docs"}:
+        tools += ", Edit, Write"
+    if name == "runner":
+        tools += ", Bash"
+    return tools
+
+def agent(name, job, effort):
+    return f"""---
+name: st-{name}
+description: {job}
+model: claude-haiku-5-5
+effort: {effort}
+maxTurns: {LIMIT[effort]}
+tools: {permissions(name)}
+---
+{job}
+Respect the brief and project rules. Never expand scope or delegate. Edit only assigned
+files if authorized. Avoid destructive operations, secrets, installs and network access.
+Return task ID, status, evidence with paths or exact command results, changed files,
+uncertainty and next check. Stop if blocked. Keep the handoff under 180 words.
+"""
+
+def files():
+    result, roster = {}, []
+    for effort, roles in ROLES.items():
+        for name, job in roles.items():
+            result[f"agents/st-{name}.md"] = agent(name, job, effort)
+            roster.append(f"- st-{name} ({effort}) {job}")
+    result["skills/sonnet-team/SKILL.md"] = SKILL + "\n".join(roster) + "\n"
+    for script in ('team.py','check.py'):
+        result['skills/sonnet-team/'+script] = (BASE/script).read_text(encoding='utf8')
+    return result
+
+def changes(root):
+    legacy = json.loads((BASE/'legacy.json').read_text())
+    for rel, body in files().items():
+        path = root / rel
+        if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink():
+            raise SystemExit(f"Unsafe destination: {path}")
+        if path.exists():
+            old = path.read_text(encoding='utf8')
+            if old == body:
+                continue
+            if hashlib.sha256(old.encode()).hexdigest() != legacy.get(rel):
+                raise SystemExit(f"Conflict, no changes made: {path}")
+        yield path,body
+
+def install(root, dry):
+    pending = list(changes(root))
+    for path, body in pending:
+        print(path)
+        if dry:
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.exists():
+            backup = path.with_suffix(path.suffix+'.v1')
+            with backup.open('xb') as copy:
+                copy.write(path.read_bytes())
+        path.write_text(body,encoding='utf8')
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--claude-dir", type=Path, default=Path(".claude"))
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    install(args.claude_dir, args.dry_run)
