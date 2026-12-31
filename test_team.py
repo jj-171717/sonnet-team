@@ -1,0 +1,70 @@
+import unittest, tempfile, contextlib, io
+from pathlib import Path
+import install, team, bench
+
+class Tests(unittest.TestCase):
+    def test_roster(self):
+        agents = [v for k,v in install.files().items() if k.startswith('agents/')]
+        self.assertEqual(len(agents),25)
+        self.assertEqual(sum("Bash" in a for a in agents),1)
+        self.assertTrue(all('model: claude-haiku-5-5' in a for a in agents))
+
+    def test_routes(self):
+        self.assertFalse(team.plan('trivial','eco',0))
+        for mode,limit in zip(team.MODES,[2,4,8]):
+            waves=team.plan('audit',mode,0)
+            self.assertLessEqual(max(map(len,waves)),limit)
+            self.assertTrue(all(role in install.LIMITS for w in waves for role in w))
+        self.assertEqual(team.plan('bug','eco',1),[['debug']])
+        self.assertFalse(team.plan('bug','eco',2))
+
+    def test_budget(self):
+        self.assertFalse(team.plan('feature','balanced',0,1))
+        self.assertEqual(team.plan('feature','balanced',0)[-1],['review'])
+
+    def test_gate(self):
+        self.assertFalse(team.accept({'tests':'pass'}))
+        evidence=dict(tests='pass',review='pass',proof='pytest 4 passed',author='builder',reviewer='review')
+        self.assertTrue(team.accept(evidence))
+        self.assertFalse(team.accept(dict(evidence,reviewer='builder')))
+
+    def test_install(self):
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            root=Path(d)
+            install.install(root,True)
+            self.assertFalse(list(root.iterdir()))
+            install.install(root,False)
+            install.install(root,False)
+            target=root/'agents/st-builder.md'
+            target.write_text('custom')
+            with self.assertRaises(SystemExit):
+                install.install(root,False)
+            self.assertEqual(target.read_text(),'custom')
+
+    def test_bench(self):
+        for case in bench.CASES:
+            self.assertFalse(bench.grade(case,'wrong'))
+            self.assertTrue(bench.grade(case,bench.CASES[case][1]))
+
+    def test_log(self):
+        import argparse
+        with tempfile.TemporaryDirectory() as d, contextlib.chdir(d):
+            args=argparse.Namespace(event='{"task":"1","kind":"accepted"}')
+            with self.assertRaises(SystemExit):
+                team.record(args)
+            args.event='{"task":"1","kind":"open"}'
+            team.record(args)
+            self.assertIn('open',Path('.sonnet-team/events.jsonl').read_text())
+
+    def test_checker(self):
+        import check
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'test.py'
+            path.write_text('def large():\n'+'    pass\n'*16)
+            self.assertTrue(list(check.issues(path,{})))
+
+    def test_shop_oracle(self):
+        import verify_shop, runpy
+        broken=runpy.run_path(str(Path(__file__).parent/'fixture/shop.py'))
+        with self.assertRaises(ValueError):
+            verify_shop.verify(broken['purchase'])
