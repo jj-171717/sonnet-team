@@ -127,6 +127,18 @@ decision dispatch and spend.status reserved. Do not also use guard.py reserve fo
 the same work. Duplicate means reuse the previous work or wait. All other denials
 stop dispatch. Keep the same RUN and mode on retries and include --remaining N.
 If no comparable reference exists use unpriced token planning and disclose it.
+
+Before booking the next pass, reconcile each available measured pass cost.
+Use the exact RUN and --book key. Supply the entire cost for that pass alone,
+including failures, lead, tools and worker costs once. Never submit cumulative
+session totals as individual pass costs. If only estimates exist, leave the
+hold intact, disclose uncertainty and stop if a remaining budget is unclear.
+
+    python3 -B .claude/skills/sonnet-team/guard.py actual RUN BOOK_KEY PASS_USD
+
+The ledger keeps the higher of the previous hold and the reported cost.
+It persists overruns even if the ceiling was crossed. A nonzero exit blocks
+further dispatch until resolved. This is local planning, with no billing API.
 Before every worker launch also run guard.py claim KEY RUN CAP in Git projects.
 Keep CAP fixed at the initial mode allowance in tokens across retries. Use distinct
 keys for expected failing tests and post-change checks. On duplicate wait or reuse,

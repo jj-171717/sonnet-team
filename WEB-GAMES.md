@@ -68,6 +68,48 @@ Also record test failures, time and cost. Reject a broken build. If the pilot
 loses on preference, preserve the current default and isolate one variable for
 the next comparison. A small rematch cannot establish general model superiority.
 
+## Local playtest
+
+For a review, keep the same guide, lead model, effort, budget, assets and
+starting files across each pair. Use the original brief, a variation and a
+held-out brief. Collect two fresh builds per brief. Keep a separate private
+log of actual models, time and spend. Archive failures, even if they prevent
+the comparison. Never replace a failed session with an unreported rerun.
+
+Use six distinct trusted UTF-8 single-file games. Each must work in an
+isolated frame with inline scripts and embedded assets, without storage,
+external libraries or network access. Remove identifying labels from the
+games first. Check each game in isolation before asking a player to judge it.
+If the frame itself breaks a game, stop and use the manual comparison above.
+
+1. Outside Git, create folders `trials/1`, `trials/2` and `trials/3`. Each
+   contains `solo.html` and `team.html` from the same brief.
+2. Run the following with S pointing to the installed skill directory and
+   a new output folder.
+
+       python3 -B "$S/rematch.py" prepare trials blind
+
+3. Open only `blind/play.html` on the test device. It contains all six games.
+   Keep `blind/key.json` private until the ballot is saved. The page shuffles
+   A and B, ensuring each arm goes first at least once. Switching games resets
+   the run. Play each equally, record any major problem, choose A, B or tie,
+   explain why, then save `ballot.json`. Reloading clears unsaved answers.
+4. To check the agreed budget, record actual all-in USD per build in pair
+   order in `costs.json`. An illustrative file follows.
+
+       {"limit":"0.50","solo":["0.40","0.38","0.45"],"team":["0.36","0.39","0.44"]}
+
+5. Score with the same private key. Omit `--costs costs.json` if unknown.
+
+       python3 -B "$S/rematch.py" score blind/key.json ballot.json --costs costs.json
+
+A pilot win requires at least two team preferences, no critical team
+playability failures and all six runs within the agreed per-build budget.
+Ties stay ties. Unknown costs cannot earn a win. The tool records personal
+preference and relies on the operator for matched inputs, real model use
+and cost attribution. Keep the page, builds, key and responses private.
+Use the separate Opus evaluation for quality and cost per accepted task.
+
 ## Why test this
 
 - [Anthropic on agent coordination](https://www.anthropic.com/research/multi-agent-research-system)

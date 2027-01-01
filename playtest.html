@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; frame-src 'self' blob: data:">
+<title>Blind arcade · Playtest</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--acid:#d4fc62;--ink:#131718;--line:#3a4242;--paper:#f1f3ea}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.45 system-ui,sans-serif}
+main{width:min(1200px,100%);height:100dvh;margin:auto;display:flex;flex-direction:column;padding:0 clamp(10px,2.5vw,36px)}
+header,nav,footer,.group{display:flex;align-items:center;gap:8px}
+header{height:68px;flex-shrink:0;gap:13px}
+.flag{width:32px;height:24px;transform:skew(-12deg);background:repeating-conic-gradient(var(--acid) 0 25%,transparent 0 50%) 0 0/16px 16px}
+strong,h1{font-weight:850;letter-spacing:-.04em}
+header strong{font-size:21px}
+small,.counter{font:650 12px/1.2 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--acid)}
+.counter,.push{margin-left:auto}
+nav,footer{padding:10px 0}
+nav{border-top:1px solid var(--line)}
+footer{color:#bac2bc;font-size:14px;min-height:60px}
+button,input,textarea{font:inherit}
+button,label{cursor:pointer;min-height:44px;background:#242a2a;border:1px solid var(--line);border-radius:8px;padding:10px 16px;font-weight:650;font-size:15px;color:inherit}
+button:hover,label:hover{border-color:var(--paper)}
+button:focus-visible,label:focus-within,textarea:focus-visible{outline:2px solid white;outline-offset:3px}
+button[aria-pressed=true],label:has(:checked){background:#354126;border-color:var(--acid);color:var(--acid)}
+.primary{background:var(--acid);color:var(--ink);border-color:transparent}
+button:disabled{opacity:.42;cursor:default}
+section{flex:1;min-height:120px;background:#090c0d;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+iframe{border:0;width:100%;height:100%;display:block}
+dialog{background:#1b2020;color:var(--paper);border:1px solid #49504c;border-radius:18px;padding:clamp(18px,4vw,36px);width:min(500px,95vw);max-height:94dvh}
+dialog::backdrop{background:#060809db}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.04;margin:12px 0}
+p{color:#c1cac4;margin:8px 0 18px;font-size:15px}
+fieldset{border:0;margin:16px 0;padding:0}
+legend{font-size:15px;margin-bottom:8px}
+label{text-align:center;flex:1;padding:10px 5px}
+input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+textarea{background:#121616;border-radius:8px;padding:10px;width:100%;color:white;border:1px solid var(--line);resize:vertical;margin:5px 0 16px}
+[hidden]{display:none!important}
+@media(max-width:600px){header{height:54px}button{padding:9px 11px;font-size:14px}nav,footer{gap:6px}footer{font-size:12px}nav .wide{display:none}}
+@media(max-height:500px){header{display:none}nav,footer{padding:4px 0;min-height:44px}button{min-height:36px;padding:6px 12px}}
+</style>
+<main>
+<header><i class="flag"></i><strong>Blind arcade</strong><span class="counter"></span></header>
+<nav aria-label="Compare games">
+<button id="a">Game A</button><button id="b">Game B</button>
+<button id="reset" class="push">Restart</button><button id="expand"><span class="wide">Full </span>screen</button>
+</nav>
+<section id="stage"></section>
+<footer><span id="hint" aria-live="polite"></span><button class="push primary" id="vote" disabled>Compare</button></footer>
+</main>
+<dialog id="welcome">
+<small>Blind arcade &nbsp; / &nbsp; 03 pairs</small>
+<h1>Which game would you play again?</h1>
+<p>Try both games for the same amount of time. Check movement, failure and restart. Switching games resets the current run.</p>
+<p>Record a choice after each pair, even if a game breaks. Stay on this page until you save your answers.</p>
+<button class="primary" id="start">Play the first pair →</button>
+</dialog>
+<dialog id="compare">
+<form>
+<small class="counter"></small>
+<h1>Which would you replay?</h1>
+<div id="questions"></div>
+<span id="reason">What made the difference?</span>
+<textarea required aria-labelledby="reason" rows="2" maxlength="400" placeholder="Mention a specific moment or problem."></textarea>
+<div class="group"><button type="button" id="back">Play more</button><button class="primary push" id="next">Save &amp; continue →</button></div>
+</form>
+</dialog>
+<dialog id="done">
+<small>03 / 03 &nbsp; complete</small>
+<h1>Your picks are ready.</h1>
+<p>Save the ballot and give it to the person running the comparison. Your notes stay in the downloaded file.</p>
+<button class="primary" id="save">Save ballot</button>
+</dialog>
+<script>
+'use strict'
+const data=@@DATA@@
+const get=id=>document.getElementById(id)
+const form=document.querySelector('form')
+const notes=document.querySelector('textarea')
+const votes=[]
+let current=0, seen=new Set()
+function question(name,title,choices){
+  const field=document.createElement('fieldset')
+  field.innerHTML='<legend>'+title+'</legend><div class="group"></div>'
+  for(const [value,text] of choices){
+    const label=document.createElement('label')
+    label.innerHTML='<input required type="radio" name="'+name+'" value="'+value+'">'+text
+    field.lastChild.append(label)
+  }
+  get('questions').append(field)
+}
+function play(index){
+  current=index
+  seen.add(index)
+  const frame=document.createElement('iframe')
+  frame.setAttribute('sandbox','allow-scripts')
+  frame.title=index?'Game B':'Game A'
+  frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(data.pairs[votes.length][index]),c=>c.charCodeAt(0)))
+  get('stage').replaceChildren(frame)
+  for(const [i,id] of ['a','b'].entries()) get(id).setAttribute('aria-pressed',String(i===index))
+  get('vote').disabled=seen.size<2
+  get('hint').textContent=seen.size<2?'Try both games to compare.':'Check controls, failure and restart.'
+  frame.focus()
+}
+function begin(){
+  seen.clear()
+  form.reset()
+  for(const c of document.querySelectorAll('.counter')) c.textContent='Pair 0'+(votes.length+1)+' / 03'
+  get('next').textContent=votes.length===2?'Finish →':'Save & continue →'
+  play(0)
+}
+function submit(event){
+  event.preventDefault()
+  const why=notes.value.trim()
+  if(!why){notes.focus();return}
+  const choice=new FormData(form)
+  votes.push({pick:choice.get('pick'),why,a:choice.get('a')==='yes',b:choice.get('b')==='yes'})
+  get('compare').close()
+  if(votes.length<3) return begin()
+  get('stage').replaceChildren()
+  get('done').showModal()
+}
+function download(){
+  const url=URL.createObjectURL(new Blob([JSON.stringify({id:data.id,votes})],{type:'application/json'}))
+  const link=document.createElement('a')
+  link.href=url
+  link.download='ballot.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+question('pick','Choose a favorite or call a tie.',[['A','Game A'],['B','Game B'],['tie','Tie']])
+for(const id of ['a','b']) question(id,'Could you start, play and restart '+id.toUpperCase()+' without a major issue?',[['yes','Yes'],['no','No']])
+for(const id of ['welcome','done']) get(id).oncancel=e=>e.preventDefault()
+get('start').onclick=()=>{get('welcome').close();begin()}
+get('a').onclick=()=>play(0)
+get('b').onclick=()=>play(1)
+get('reset').onclick=()=>play(current)
+get('expand').hidden=!document.fullscreenEnabled
+get('expand').onclick=()=>get('stage').requestFullscreen()
+get('vote').onclick=()=>get('compare').showModal()
+get('back').onclick=()=>get('compare').close()
+form.onsubmit=submit
+get('save').onclick=download
+get('welcome').showModal()
+</script>
+</html>

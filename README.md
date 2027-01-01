@@ -1,4 +1,4 @@
-# Sonnet Team 4.0.1
+# Sonnet Team 4.0.2
 
 **One Sonnet lead, 28 on-demand Haiku 5.5 profiles, zero Opus calls.** The same
 lead sets direction and accepts the work. Every worker, including the planner,
@@ -14,7 +14,15 @@ the baseline, one Haiku engineer writes the whole playable slice, the runner
 tests it and a fresh Haiku reviewer checks the evidence. A blinded rematch
 against solo Sonnet is still needed.
 
-## What changed in 4.0.1
+## What changed in 4.0.2
+
+- [Build a blind playtest](WEB-GAMES.md#local-playtest) from three matched
+  pairs. The offline page hides the team labels and records each preference,
+  tie, reason and playability check. Keep the private key separate.
+- Apply measured pass costs to the 49% planning ceiling before the next
+  booking. Report an overrun even if the pass failed.
+
+## One lead since 4.0.1
 
 Full complex work used to allow three more Sonnet workers. Now every task
 keeps one Sonnet session through repairs and review. Before booking, the
@@ -79,6 +87,17 @@ $0.98. A $0.72 reservation with no earlier holds leaves $0.26. A $0.30 retry wou
 before dispatch. Use a distinct key only for genuinely new work. A repeated key
 cannot reserve twice. Dollar reservations persist even if a launch fails.
 
+When the measured total for pass-1 comes to $0.86, record that total before
+the next booking. This reduces the remaining allowance to $0.12.
+
+    python3 -B "$S/guard.py" actual shop-18 pass-1 0.86
+
+Each update keeps the higher of the existing reservation and the reported
+pass total. Repeating the same report never double counts. A missing booking
+or cost above the ceiling returns exit 2. Overruns persist. Report only
+the all-in cost of this specific pass. A cumulative session total belongs in
+the final evaluation. This command never measures provider charges itself.
+
 - **Forecast.** For normal-risk complex work with at least 12 fresh matched pairs,
   the planner uses the larger of the selected route's 90th-percentile whole-task
   cost and your all-in estimate. It needs an explicit estimate if no suitable
@@ -125,7 +144,7 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
 The installer leaves global settings alone. It upgrades recognized unmodified
-files through v4.0.0, backing up changes with .pre-v4-0-1. Modified files
+files through v4.0.1, backing up changes with .pre-v4-0-2. Modified files
 stop preflight. Back up .claude first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 

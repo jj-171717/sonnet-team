@@ -6,13 +6,13 @@ from collections import Counter
 from pathlib import Path
 
 TEAM = 'sonnet'
-VERSION = '4.0.1'
+VERSION = '4.0.2'
 WORKER_MODEL = 'claude-haiku-5-5'
 PREFIX = 'st-'
 WRITERS = {'engineer','builder','tests','unity','docs'}
 RUNTIME = ('team.py','check.py','board.py','guard.py','brief.py','loop.py',
            'routing.py','spending.py','suite.py','roster.py','research.py','compare.py','gate.py',
-           'WEB-GAMES.md','RUNBOOK.md','RESEARCH.md')
+           'rematch.py','playtest.html','WEB-GAMES.md','RUNBOOK.md','RESEARCH.md')
 
 ROLES = {
     "low": {

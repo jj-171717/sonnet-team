@@ -41,6 +41,9 @@ pass the literal placeholder. Keep the task RUN stable across retries.
    planning ceiling. Without comparable pricing report cost as unknown.
    Only dispatch on decision=dispatch with spend.status reserved or unpriced.
    Never launch a preview. On budget-stop report what cannot fit.
+   Before another priced pass, use guard.py actual RUN BOOK_KEY PASS_USD
+   for each reliable all-in pass total, including failed attempts. Stop on
+   any denial. Keep unknown costs explicit. See RUNBOOK.md.
 4. Before each launch run python3 -B "$S/guard.py" claim KEY RUN CAP. CAP stays
    fixed at 14000 for eco, 36000 for balanced or 90000 for performance. Each
    claim reserves an estimated 2000 worker tokens. Account separately for real

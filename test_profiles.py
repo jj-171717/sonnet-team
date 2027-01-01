@@ -22,7 +22,7 @@ class ProfileTests(unittest.TestCase):
 
     def test_native_dispatch(self):
         plan = self.plan('complex')
-        self.assertEqual(plan['version'],'4.0.1')
+        self.assertEqual(plan['version'],'4.0.2')
         self.assertEqual(plan['decision'],'dispatch')
         self.assertEqual(plan['waves'],[[job['role'] for job in wave] for wave in plan['jobs']])
         jobs = {job['role']:job for wave in plan['jobs'] for job in wave}

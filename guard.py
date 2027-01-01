@@ -157,6 +157,22 @@ def cache(db,args):
     return recall(db,key,time.time())
 
 
+def reconcile(db,run,key,amount):
+    # Raise this pass's hold once. A cheaper pass never frees an estimated reserve.
+    job = digest(' '.join(key.split()))
+    with db:
+        db.execute('BEGIN IMMEDIATE')
+        row = db.execute('SELECT amount FROM holds WHERE run=? AND job=?',(run,job)).fetchone()
+        if not row:
+            return dict(status='unknown booking')
+        held = max(money(row[0]),money(amount))
+        db.execute('UPDATE holds SET amount=? WHERE run=? AND job=?',(str(held),run,job))
+        reference,spent,_ = balances(db,run,None)
+        room = limit(reference)-spent
+        return dict(status='recorded' if room>=0 else 'over budget',held_usd=str(held),
+                    remaining_usd=str(max(0,room)),over_usd=str(max(0,-room)))
+
+
 def execute(db,args):
     if args.action=='import':
         record(db,args.kind,json.loads(Path(args.file).read_text(encoding='utf8')))
@@ -164,6 +180,8 @@ def execute(db,args):
         return summary(db,args.kind)
     if args.action=="claim":
         return claim(db,args.run,args.key,args.cap)
+    if args.action=='actual':
+        return reconcile(db,args.run.strip(),args.key,args.usd)
     if args.action=='reserve':
         return reserve(db,args.run,digest(' '.join(args.key.split())),args.kind,args.baseline,args.usd)
     return cache(db,args)
@@ -179,6 +197,10 @@ def configure_claim(commands):
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action',required=True)
+    actual = commands.add_parser('actual')
+    actual.add_argument('run')
+    actual.add_argument('key')
+    actual.add_argument('usd',type=money)
     configure_claim(commands)
     configure_metrics(commands)
     return parser.parse_args()
@@ -204,4 +226,6 @@ if __name__=='__main__':
         result = execute(db,args)
         print(json.dumps(result))
     if args.action in ('reserve','claim') and result!='reserved':
+        raise SystemExit(2)
+    if args.action=='actual' and result['status']!='recorded':
         raise SystemExit(2)

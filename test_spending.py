@@ -151,3 +151,26 @@ class SpendTests(unittest.TestCase):
     def test_fresh_task_has_no_invented_baseline(self):
         self.assertEqual(self.plan('--book','task')['spend']['status'],'baseline required')
         self.assertEqual(self.plan()['spend']['status'],'unpriced')
+
+    def actual(self,key,cost,code=0):
+        cmd = [sys.executable,'-B',str(PLANNER.with_name('guard.py')),'actual','run1',key,cost]
+        result = subprocess.run(cmd,cwd=self.root,capture_output=True,text=True)
+        self.assertEqual(result.returncode,code,result.stderr)
+        return json.loads(result.stdout)
+
+    def test_overrun_reduces_retry_room(self):
+        self.plan('--opus-usd','1','--estimate-usd','.2','--book','pass one')
+        self.assertEqual(self.actual('pass   one','.39')['remaining_usd'],'0.10')
+        for amount in ('.39','.1'):
+            self.assertEqual(self.actual('pass one',amount)['remaining_usd'],'0.10')
+        retry = self.plan('--estimate-usd','.11','--book','extra','--failures','1')
+        self.assertEqual(retry['decision'],'budget-stop')
+        self.assertEqual(retry['spend']['prior_usd'],'0.39')
+        self.assertEqual(self.plan('--estimate-usd','.10','--book','last')['decision'],'dispatch')
+        self.assertEqual(self.actual('last','.13',2)['over_usd'],'0.03')
+        self.assertEqual(self.plan('--estimate-usd','.01')['decision'],'budget-stop')
+
+    def test_unmatched_cost_cannot_release_budget(self):
+        self.plan('--opus-usd','1','--estimate-usd','.2','--book','pass')
+        self.assertEqual(self.actual('bad','.1',2)['status'],'unknown booking')
+        self.assertEqual(self.actual('pass','.1')['remaining_usd'],'0.29')
