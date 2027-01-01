@@ -1,10 +1,14 @@
-# Sonnet Team 4.2.0-rc3
+# Sonnet Team 4.3.0-rc1
 
 **One Sonnet lead, 28 on-demand Haiku 5.5 profiles, zero Opus calls.** The same
 lead sets direction and accepts the work. Every worker, including the planner,
 engineer and auditor, runs on Haiku in every mode. Only launch the small subset
 selected for each task. Requires Python 3.11+ and Claude Code with access to
 these models and effort settings. The installer uses no API keys.
+
+## What changed in 4.3.0-rc1
+
+[Lean audits and effort comparisons](RUNBOOK.md#effort-and-assignment-experiments) are opt-in. The repair loop identifies the first failed stage. No production effort default changed.
 
 ## What changed in 4.2.0-rc3
 
@@ -212,7 +216,7 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
 The installer leaves global settings alone. It upgrades recognized unmodified
-files through v4.2.0-rc2, backing up changes with .pre-v4-2-0-rc3. Modified files
+files through v4.2.0-rc3, backing up changes with .pre-v4-3-0-rc1. Modified files
 stop preflight. Back up .claude first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 

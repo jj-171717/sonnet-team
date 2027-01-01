@@ -232,3 +232,22 @@ Include failures. Do not record synthesized pairs or treat unmatched work as pai
 A terminal compact regression suspends this route across worktrees. Never override
 a suspension by switching to Eco or relabeling the route. History is re-evaluated
 at planning time. Never modify production rules from a score.
+
+## Effort and assignment experiments
+On a narrowly defined audit use --lean-audit with explicit --focus roles. The
+planner retains mandatory coverage and high-risk checks, lists omissions and
+stops on a shortfall. Never combine lean and full audits. Never present a
+sample as a comprehensive review. The default audit still includes extras.
+
+Run python3 -B "$S/efficiency.py" private.csv on already collected observations.
+The CSV header is task,setup,role,effort,score,checks,accepted,usd,critical.
+Each unique development task needs two rows with the same setup identifier.
+Compare one xhigh role (engineer, critic or critical) at high and xhigh.
+Freeze the starting revision, model, tools, turn cap, other roles, checks
+and grader. Check actual effort in the host. Include all task costs, including
+failures. Supply a 0 to 100 score, pass or fail for checks and 0 or 1 flags.
+
+A cheaper high setting advances to fresh confirmation only when every high
+trial is accepted without a score loss on any pair. The report never edits
+the roster or grants release approval. Keep the existing effort for production
+until fresh trials confirm it. Do not infer savings from fewer planned jobs.

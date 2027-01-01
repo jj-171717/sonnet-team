@@ -96,3 +96,21 @@ then loop.py check on each clean candidate. Follow RUNBOOK.md. On continue
 repair the first unmet check, retest and review immediately within limits.
 Never rescore unchanged code. Run loop.py verify SID before reporting a pinned
 revision as verified. Report the actual result, skipped checks and open risk.
+
+## Development loop toward v5
+For each authorized iteration, use one scout and freeze the task, acceptance
+checks, model assignments and allowance. Choose one change. For an explicitly
+narrow audit, add --lean-audit and list every required --focus. Keep normal
+coverage when uncertain. Never reduce risk checks or downshift workers based
+on a cost estimate alone. Compare effort on matched development records using
+efficiency.py as described in RUNBOOK.md. Do not edit the installed profiles
+to run an experiment during a production task.
+
+After each candidate, reproduce the top defect, repair it with the original
+writer and rerun focused, regression and style checks. Obtain a fresh review
+of that revision from a separate reviewer, then record the evidence. Reuse
+the research note when valid. On continue, inspect status and fix the first
+failed stage before new scope. Check allowance before booking and keep enough
+for testing and review. A stop or stale record requires reassessment. Keep
+pending live evaluations separate from local fixture results. Verify the
+candidate and report the next step before advancing to another version.

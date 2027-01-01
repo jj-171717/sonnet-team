@@ -60,12 +60,23 @@ def advance(state,score,passed,reviewer,revision,spent):
     state['status'] = decision(state,score,passed)
 
 
+def next_check(state):
+    if not state['history']:
+        return 'Research once and pin the acceptance checks.'
+    tests = state['history'][-1].get('tests',[])
+    failed = next((t['name'] for t in tests if t['status']=='failed'),None)
+    if failed:
+        return f'Reproduce the failed check {failed} and repair its cause.'
+    return 'Review the highest impact unmet requirement with independent evidence.'
+
+
 def hook(state):
     if state['status']!='continue' or state['nudged']==len(state['history']):
         return {}
     state['nudged'] = len(state['history'])
-    return dict(decision='block',reason='Sonnet Team has an unfinished pass. Inspect loop status. '
-                'Address the first unmet check, retest and record once. If blocked, cancel and report.')
+    return dict(decision='block',reason=next_check(state)+
+                ' Check remaining budget before work. Preserve ownership, rerun the pinned suite, '
+                'obtain fresh independent review and record once. If blocked, cancel and report.')
 
 
 def git(*args):

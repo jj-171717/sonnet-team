@@ -129,3 +129,13 @@ class StructureTests(unittest.TestCase):
         with self.assertRaises(subprocess.CalledProcessError):
             self.command('guard.py','observe','t','writer','10')
         self.assertEqual(self.plan('web-game')['decision'],'dispatch')
+
+    def test_lean_preserves_focus_and_required_roles(self):
+        normal=self.plan('audit')
+        lean=self.plan('audit','--lean-audit','--focus','art')
+        roles=sum(lean['waves'],[])
+        self.assertEqual(set(roles),{'scope','coverage','gameplay','mobile','critic','critical','art'})
+        self.assertLess(lean['reserved'],normal['reserved'])
+        self.assertFalse(self.plan('audit','--lean-audit','--remaining','11999')['waves'])
+        risky=self.plan('audit','--lean-audit','--risk','high')
+        self.assertTrue({'economy','monetization','architecture'}<=set(sum(risky['waves'],[])))

@@ -163,7 +163,7 @@ def audit_delivery(args,remaining):
     width,cap = MODES[args.mode]
     budget = cap if remaining is None else min(cap,remaining)
     stages = assignments.audit_roles(args.mode,args.risk,budget,args.focus,
-              research.shared_job(args),args.full_audit,getattr(args,'estimates',{}))
+              research.shared_job(args),args.full_audit,getattr(args,'estimates',{}),args.lean_audit)
     waves = pack(stages,width,budget)
     return waves,'dispatch' if waves else 'budget-stop'
 
@@ -249,6 +249,7 @@ def configure_route(commands):
 
 def configure_specialists(route):
     route.add_argument('--focus',action='append',default=[],choices=assignments.FOCUS)
+    route.add_argument('--lean-audit',action='store_true',help='Only required and requested audit roles')
     route.add_argument('--full-audit',action='store_true')
     route.add_argument('--owner',choices=['builder','engineer'])
     route.add_argument('--red-proof',help='Scout-cited JSON reproduction for a low-risk change')

@@ -15,14 +15,14 @@ NEXT = {
 }
 
 
-def audit_roles(mode,risk,budget,focus=(),shared=None,full=False,estimates=None):
+def audit_roles(mode,risk,budget,focus=(),shared=None,full=False,estimates=None,lean=False):
     required = ['scope','coverage','gameplay','mobile','critic','critical',*focus]
     if risk=='high' or {'economy','monetization'} & set(focus):
         required.extend(['economy','monetization','architecture'])
     chosen = set(AUDIT if full else required)-{shared}
     limit = 6 if mode=='eco' or risk=='low' else 11
     for role in AUDIT:
-        if len(chosen)>=limit:
+        if lean or len(chosen)>=limit:
             break
         if role!=shared and allowance.total([chosen|{role}],estimates or {})<=budget:
             chosen.add(role)
@@ -56,6 +56,8 @@ def specialists(args,waves):
 
 
 def validate(args):
+    if getattr(args,'lean_audit',False) and (args.kind!='audit' or args.full_audit):
+        raise ValueError('Lean coverage requires an audit without --full-audit')
     if {'economy','monetization'} & set(args.focus):
         args.risk = 'high'
     if args.full_audit and args.kind!='audit':
