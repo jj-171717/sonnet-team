@@ -117,7 +117,7 @@ class ResearchTests(unittest.TestCase):
             self.assertEqual(result['waves'],[['runner'],['engineer'],['runner'],['review']])
             self.assertEqual(result['code_owner'],'st-engineer')
             self.assertEqual(result['creative_owner'],result['team'])
-            self.assertEqual(result['before_review'],['build','play','inspect','refine','retest'])
+            self.assertEqual(result['before_review'],['build','play'])
             self.assertFalse(result['jobs'][-1][0]['write'])
         self.assertIn(['unity'],team.plan('game','balanced',0))
 
@@ -132,6 +132,6 @@ class ResearchTests(unittest.TestCase):
     def test_browser_game_repair_does_not_assign_a_second_builder(self):
         self.assertIn('web-game',team.ROUTES)
         ready(self.root,'job','web-game')
-        self.assertEqual(self.plan('web-game','--failures','1')['waves'],[['engineer'],['runner'],['review']])
+        self.assertFalse(self.plan('web-game','--failures','1')['waves'])
         self.assertEqual(self.plan('web-game','--failures','2')['decision'],'replan')
-        self.assertEqual(self.plan('web-game','--verified')['decision'],'complete')
+        self.assertEqual(self.plan('web-game','--verified')['decision'],'budget-stop')

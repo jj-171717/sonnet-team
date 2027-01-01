@@ -6,11 +6,11 @@ from collections import Counter
 from pathlib import Path
 
 TEAM = 'sonnet'
-VERSION = '4.8.0-rc1'
+VERSION = '4.9.0-rc1'
 WORKER_MODEL = 'claude-haiku-5-5'
 PREFIX = 'st-'
 WRITERS = {'engineer','builder','tests','unity','docs'}
-RUNTIME = ('proof.py','lessons.py','replay.py','team.py','assignments.py','allowance.py','check.py','board.py','hub.py','COORDINATION.md','guard.py','brief.py','packets.py','loop.py',
+RUNTIME = ('webcheck.py','proof.py','lessons.py','replay.py','team.py','assignments.py','allowance.py','check.py','board.py','hub.py','COORDINATION.md','guard.py','brief.py','packets.py','loop.py',
            'routing.py','spending.py','suite.py','roster.py','research.py',
            'rematch.py','playtest.html','WEB-GAMES.md','RUNBOOK.md','RESEARCH.md')
 

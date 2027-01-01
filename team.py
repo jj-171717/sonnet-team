@@ -135,7 +135,7 @@ def task_plan(args,remaining):
     result = implement(args,remaining,entry)
     if args.kind=='web-game' and result['decision']=='dispatch':
         result.update(creative_owner=roster.TEAM,code_owner=roster.profile('engineer')['agent'],
-                      before_review=['build','play','inspect','refine','retest'])
+                      before_review=['build','play'],after_review=['batch-repair','retest','fresh-review'])
     if args.kind=='lookup' and not args.failures and not args.verified:
         result.update(waves=[],decision='direct',reserved=0)
     return dict(result,division='delivery',research=dict(new_entry=entry,agent=note['agent'],check=note['check'],
@@ -248,6 +248,8 @@ def configure_route(commands):
 
 
 def configure_specialists(route):
+    route.add_argument('--game-minutes',type=int)
+    route.add_argument('--play-report')
     route.add_argument('--focus',action='append',default=[],choices=assignments.FOCUS)
     route.add_argument('--lean-audit',action='store_true',help='Only required and requested audit roles')
     route.add_argument('--full-audit',action='store_true')

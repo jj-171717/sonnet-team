@@ -1,4 +1,4 @@
-# Sonnet Team
+# Sonnet Team 4.9.0-rc1
 
 One Sonnet lead owns decisions and acceptance. The planner selects only the needed workers from 28 on-demand Haiku 5.5 profiles. No other Sonnet or Opus workers run.
 
@@ -38,4 +38,5 @@ Budget reservations are local estimates, not a billing cap. The target is compar
 | Checkpoints and file ownership | [Coordination](COORDINATION.md) |
 | Regression tests and installation checks | [Testing](TESTING.md) |
 | Browser games and blind playtests | [Web games](WEB-GAMES.md) |
+| Claude Code retest prompt | [Copy the prompt](CLAUDE-TEST.md) |
 | Matched benchmarks and cost evidence | [Evaluation](EVALUATION.md) |

@@ -121,3 +121,26 @@ leave the comparison unverified. Never drop it or fill in invented costs.
 Validate real receipts, missing sessions, tool charges, reviewer independence
 and the actual lead count externally. The gate cannot verify those from
 aggregate model names. Local checks make no claim about live savings.
+
+## Independent audit
+
+From the repository checkout add a category column to the private paired
+archive. Use bug, feature, mobile, economy and regression with six distinct
+tasks each. Keep three trials per task on both sides. Freeze the original
+records before selection. Use an Opus Team baseline only.
+
+    python3 -B audit.py prepare grades.csv sessions private-audit
+    python3 -B audit.py verify grades.csv sessions private-audit
+
+Prepare returns 3 for a pending review. Keep key.json private. Supply the
+reviewer with review.json and separately sanitized artifacts, replay steps,
+checks and claims labeled only by the generated IDs. Do not send raw session
+logs. Inspect every rejection, retry and critical failure plus one clean
+success per available category and arm. Record the separate reviewer ID and
+one decision (agree or dispute) with specific evidence for every item.
+
+Verify returns 0 for a recorded review with a passing numeric screen, 1 for
+disputes or failed completed screens, 2 for invalid data and 3 for pending
+review. Check both numeric and review status. Never use these exit codes as
+release authorization. The private key and evidence provenance require an
+independent custodian. Model labels alone cannot prove reviewer independence.

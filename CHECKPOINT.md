@@ -1,4 +1,4 @@
-# 4.8.0-rc1 engineering checkpoint
+# 4.9.0-rc1 engineering checkpoint
 
 One Sonnet lead and 28 Haiku profiles across five divisions. The original
 scout remains the only research entry. See RUNBOOK.md for assignment,
@@ -8,6 +8,12 @@ The evaluation now requires a named reference and first-pass reliability.
 The game pilot has a separate ten-pair confirmation. All local fixtures are
 synthetic. Live browser interaction, model assignments, preference, actual
 cost per accepted task and the measured quality interval remain open.
+
+## Browser-game acceptance
+The first build goes directly to testing and independent review. Late or
+unreviewed work remains incomplete. The separate audit tool creates a
+private review queue from authorized session archives. Live confirmation
+and external reviewer verification remain pending.
 
 ## Optional coordination pilot
 See the [matched board trial](BOARD-TRIAL.md) for the stronger single-read

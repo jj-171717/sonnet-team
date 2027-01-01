@@ -8,6 +8,41 @@ Reuse the scout's findings for any active art guide.
 Budget the lead, all launches, context, tools, review and any repairs together.
 For visual work add --focus art on each plan. That adds one Haiku to challenge
 the brief before implementation. Request one change at most and one visual test.
+
+## First playable deadline
+
+Use one RUN throughout. In the first plan set --game-minutes to the agreed
+whole-minute limit (default 60). The planner stores Unix timestamps in the
+local Git ledger. It cannot interrupt running workers. The lead must enforce
+the cutoffs, keep workers in the foreground and check host wait limits.
+
+| Share of time elapsed | 60-minute case | Required action |
+|---|---:|---|
+| 30% | 18 min | Save a playable file. Drop optional features first. |
+| 55% | 33 min | Finish runner checks and a fresh independent review. |
+| 75% | 45 min | Freeze edits after at most one consolidated repair. |
+| 100% | 60 min | Finish retest and fresh review or report incomplete. |
+
+Before the first write, start the pinned loop when trusted tests are available.
+Require an early runnable checkpoint on disk. Give the engineer one short brief.
+Send the first playable directly to the runner and reviewer before tuning.
+Avoid piecemeal follow-ups. For racing, hold gas from rest on the road and
+shoulder, check recovery after impact and drive a hard bend both ways.
+Confirm the road visibly turns before steering becomes necessary. Compare
+actual motion and distance with the speed display. Record start, apex, edge
+and restart on desktop and a phone viewport. Label emulation honestly.
+
+Use --play-report PATH for both --failures 1 and --verified. Keep reports
+outside the checkout. Use run, entry (project-relative HTML path), sha256
+of that file, writer, runner and reviewer (three actual worker session IDs).
+For a repair include decision set to repair and issues containing the one
+consolidated reviewer request. For final acceptance use decision set to
+approve and checks containing primary_input, hard_case, restart, desktop,
+touch. Each needs {"passed":true,"evidence":"specific observed result"}.
+Recompute the digest after edits. Never invent IDs, observations or approval.
+If evidence is missing, report incomplete. The planner checks consistency,
+not identity or truth. Firmware, browser or device limits must be disclosed.
+A repeat planner call does not kill a running job or constitute a new deadline.
 The engineer keeps sole writing responsibility.
 
 ## One brief and one code owner

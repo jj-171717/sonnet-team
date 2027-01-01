@@ -7,6 +7,7 @@ from pathlib import Path
 
 import guard
 import allowance
+import webcheck
 
 
 def dollars(text):
@@ -85,6 +86,7 @@ def ledger_plan(db,args,cap,candidate):
     available = token_room(db,args,cap)
     args.researched = args.researched or claimed(db,args.run_id,'research')
     result = candidate(args,available)
+    webcheck.enforce(db,args,result)
     if result['decision']!='dispatch':
         return result
     account = guard.balances(db,args.run_id,args.opus_usd)

@@ -53,7 +53,9 @@ findings across guides and repairs. Record the note and replan.
     python3 -B "$S/research.py" RUN KIND --source PATH --finding FACT --approach PLAN --check TEST
 
 See RESEARCH.md for refreshes. Outside Git use the same sequence manually.
-For web-game read WEB-GAMES.md before research. Keep one creative lead and
+For web-game read WEB-GAMES.md before research. Set --game-minutes at the first plan.
+Save a playable slice by 30%, then run st-runner and st-review before tuning.
+Require --play-report for repairs and acceptance. Keep one creative lead and
 one engineer. Use COORDINATION.md only for requested hub work. Wait between
 waves. One writer per file. Use packets.py for dependent handoffs.
 

@@ -82,9 +82,14 @@ class EmptyProjectTests(unittest.TestCase):
         self.handoff('arcade/start.html')
         (self.root/'arcade').mkdir()
         (self.root/'arcade/start.html').write_text('first attempt')
-        self.assertEqual(self.plan('--failures','1')['waves'],BUILD)
+        self.assertFalse(self.plan('--failures','1')['waves'])
+        import hashlib
+        report=dict(run='trial',entry='arcade/start.html',sha256=hashlib.sha256(b'first attempt').hexdigest(),
+                    writer='a',runner='b',reviewer='c',decision='repair',issues='Input missed')
+        (self.root/'repair.json').write_text(json.dumps(report))
+        self.assertEqual(self.plan('--failures','1','--play-report','repair.json')['waves'],BUILD)
         self.assertEqual(self.plan('--failures','2')['decision'],'replan')
-        self.assertEqual(self.plan('--verified')['decision'],'complete')
+        self.assertEqual(self.plan('--verified')['decision'],'budget-stop')
 
     def test_new_game_does_not_override_source_requirements(self):
         (self.root/'brief.md').write_text('no drift')
@@ -110,3 +115,32 @@ class EmptyProjectTests(unittest.TestCase):
             self.command('research.py','trial',kind,'--finding','empty','--approach','build',
                          '--check','test',ok=False)
         self.assertEqual(self.plan()['division'],'research')
+
+    def test_deadline_survives_replanning(self):
+        plan=self.plan('--game-minutes','60')
+        t=plan['game_clock_unix']
+        self.assertEqual(t['first_playable']-t['now'],1080)
+        self.assertEqual(self.plan('--game-minutes','61')['decision'],'budget-stop')
+        self.handoff()
+        with sqlite3.connect(self.root/'.git/sonnet-metrics.db') as db:
+            db.execute('UPDATE game_clock SET started=started-1100')
+        late=self.plan()
+        self.assertEqual(late['decision'],'budget-stop')
+        self.assertFalse(late['waves'])
+
+    def test_play_proof(self):
+        import hashlib
+        self.handoff()
+        (self.root/'index.html').write_bytes(b'<canvas></canvas>')
+        row=dict(run='trial',entry='index.html',sha256=hashlib.sha256(b'<canvas></canvas>').hexdigest(),
+                 writer='a',runner='b',reviewer='c',decision='approve')
+        row['checks']={k:dict(passed=True,evidence=k) for k in 'primary_input hard_case restart desktop touch'.split()}
+        self.assertEqual(self.verify_row(row),'complete')
+        self.assertEqual(self.verify_row(dict(row,reviewer='b')),'budget-stop')
+        self.assertEqual(self.verify_row(dict(row,sha256='stale')),'budget-stop')
+        row['checks']['hard_case']['passed']=False
+        self.assertEqual(self.verify_row(row),'budget-stop')
+
+    def verify_row(self,row):
+        (self.root/'report.json').write_text(json.dumps(row))
+        return self.plan('--verified','--play-report','report.json')['decision']

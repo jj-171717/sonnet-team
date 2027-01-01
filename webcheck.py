@@ -1,0 +1,79 @@
+"""Plan first-playable milestones and validate local, build-specific play evidence."""
+import hashlib
+import json
+from pathlib import Path
+import time
+import suite
+
+
+def clock(db,args):
+    db.execute('CREATE TABLE IF NOT EXISTS game_clock(run PRIMARY KEY,started,minutes)')
+    now=int(time.time())
+    minutes=args.game_minutes
+    if minutes is not None and not 1<=minutes<=1440:
+        raise ValueError('Specify a game budget of 1 to 1440 minutes')
+    db.execute('INSERT OR IGNORE INTO game_clock VALUES(?,?,?)',(args.run_id,now,minutes or 60))
+    start,total=db.execute('SELECT started,minutes FROM game_clock WHERE run=?',(args.run_id,)).fetchone()
+    if now<start or minutes is not None and minutes!=total:
+        raise ValueError('Game clock changed')
+    return dict(first_playable=start+total*18,review_by=start+total*33,
+                freeze=start+total*45,deadline=start+total*60,now=now)
+
+
+def enforce(db,args,result):
+    if args.kind!='web-game':
+        return
+    times=clock(db,args)
+    result['game_clock_unix']=times
+    if result['decision']=='dispatch':
+        cutoff='freeze' if args.failures else 'first_playable'
+        if times['now']>=times[cutoff]:
+            result.update(decision='budget-stop',waves=[],reserved=0,worker_tokens={},
+                          next='Stop editing. Preserve the build and report missing checks.')
+    if result['decision']=='complete' or (args.failures and result['decision']=='dispatch'):
+        validate(args,result,times)
+
+
+def validate(args,result,times):
+    if not args.play_report or times['now']>=times['deadline']:
+        raise ValueError('Need a current play report before deadline')
+    report=json.loads(Path(args.play_report).read_text(),object_pairs_hook=suite.unique_fields)
+    if not isinstance(report,dict) or report.get('run')!=args.run_id:
+        raise ValueError('Wrong play report')
+    entry=result['research']['new_entry'] or report.get('entry')
+    if not isinstance(entry,str) or entry!=report.get('entry'):
+        raise ValueError('Wrong HTML entry')
+    page=suite.project_file(entry)
+    if page.suffix.lower() not in ('.html','.htm') or not page.stat().st_size:
+        raise ValueError('Expected a nonempty HTML build')
+    if hashlib.sha256(page.read_bytes()).hexdigest()!=report.get('sha256'):
+        raise ValueError('Build changed after playtest')
+    evidence(report,result['decision']=='complete')
+
+
+def evidence(report,final):
+    identities=[report.get(k) for k in ('writer','runner','reviewer')]
+    if any(not isinstance(i,str) or not i.strip() for i in identities):
+        raise ValueError('Need three worker session IDs')
+    if len({i.strip().casefold() for i in identities})!=3:
+        raise ValueError('Need separate writer, runner and approving reviewer')
+    if not final:
+        issues=report.get('issues')
+        if report.get('decision')!='repair' or not isinstance(issues,str) or not issues.strip():
+            raise ValueError('Require a consolidated reviewer repair request')
+        return
+    passing_checks(report)
+
+
+def passing_checks(report):
+    if report.get('decision')!='approve':
+        raise ValueError('Final reviewer approval required')
+    checks=report.get('checks')
+    required=('primary_input','hard_case','restart','desktop','touch')
+    if not isinstance(checks,dict) or any(not observed(checks.get(k)) for k in required):
+        raise ValueError('Provide passing observations for all five play checks')
+
+
+def observed(item):
+    return (isinstance(item,dict) and item.get('passed') is True
+            and isinstance(item.get('evidence'),str) and bool(item['evidence'].strip()))
