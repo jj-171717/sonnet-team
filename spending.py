@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import guard
+import allowance
 
 
 def dollars(text):
@@ -37,7 +38,8 @@ def token_room(db,args,cap):
     rows = db.execute('SELECT cap FROM claims WHERE run=?',(args.run_id,)).fetchall()
     if any(previous!=cap for previous, in rows):
         raise ValueError('limit changed')
-    available = max(0,cap-2000*len(rows))
+    args.estimates = allowance.estimates(db)
+    available = max(0,cap-allowance.used(db,args.run_id))
     return available if args.remaining is None else min(available,args.remaining)
 
 
@@ -48,7 +50,7 @@ def claimed(db,run,job):
 
 def prediction(args,result):
     evidence = result['route_evidence']
-    if args.risk!='normal' or not evidence or evidence['pairs']<12:
+    if args.focus or args.risk!='normal' or not evidence or evidence['pairs']<12:
         return None
     return guard.money(evidence[result['route']+'_p90_usd'])
 

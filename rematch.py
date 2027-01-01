@@ -1,4 +1,4 @@
-"""Make a local blind playtest from six trusted, self-contained HTML builds."""
+"""Make a local blind playtest from trusted, self-contained HTML builds."""
 import argparse
 import base64
 import hashlib
@@ -17,29 +17,40 @@ def build(path,seen):
         raise ValueError(f'Empty build at {path}')
     stamp = hashlib.sha256(data).hexdigest()
     if stamp in seen:
-        raise ValueError('Repeated build. Supply six distinct trials.')
+        raise ValueError('Repeated build. Supply distinct trials.')
     seen.add(stamp)
     return dict(html=base64.b64encode(data).decode('ascii'),sha256=stamp)
 
 
-def shuffled_pairs(source):
-    labels = ['A','B',secrets.choice('AB')]
+def pilot_hashes(pilot):
+    if pilot is None:
+        return set()
+    if not pilot['id'] or len(pilot['team'])!=3 or len(pilot['builds'])!=3:
+        raise ValueError('Provide the original three-pair key')
+    hashes = {stamp for pair in pilot['builds'] for stamp in pair}
+    if len(hashes)!=6 or any(len(stamp)!=64 for stamp in hashes):
+        raise ValueError('Invalid pilot build hashes')
+    return hashes
+
+
+def shuffled_pairs(source,pilot):
+    seen,pairs = pilot_hashes(pilot),[]
+    labels = list('AB'*5) if pilot else ['A','B',secrets.choice('AB')]
     secrets.SystemRandom().shuffle(labels)
-    seen,pairs = set(),[]
     for number,label in enumerate(labels,1):
         order = ('team','solo') if label=='A' else ('solo','team')
         pairs.append([build(source/str(number)/(arm+'.html'),seen) for arm in order])
     return labels,pairs
 
 
-def prepare(source,out):
-    labels,pairs = shuffled_pairs(source)
+def prepare(source,out,pilot=None):
+    labels,pairs = shuffled_pairs(source,pilot)
     trial = secrets.token_hex(16)
     hashes = [[game['sha256'] for game in pair] for pair in pairs]
-    key = dict(id=trial,team=labels,builds=hashes)
+    key = dict(id=trial,team=labels,builds=hashes,pilot_id=pilot and pilot["id"])
     payload = dict(id=trial,pairs=[[game['html'] for game in pair] for pair in pairs])
     template = Path(__file__).with_name('playtest.html').read_text(encoding='utf8')
-    page = template.replace('@@DATA@@',json.dumps(payload))
+    page = template.replace('@@DATA@@',json.dumps(payload)).replace('@@COUNT@@',str(len(pairs)).zfill(2))
     out.mkdir(mode=0o700)
     (out/'key.json').write_text(json.dumps(key,indent=2),encoding='utf8')
     (out/'play.html').write_text(page,encoding='utf8')
@@ -49,8 +60,9 @@ def validate(key,ballot):
     if not key['id'] or key['id']!=ballot['id']:
         raise ValueError('Wrong playtest ID')
     labels,rows = key['team'],ballot['votes']
-    if type(labels)!=list or type(rows)!=list or len(labels)!=3 or len(rows)!=3:
-        raise ValueError('Need three pairs')
+    count = 10 if key.get('pilot_id') else 3
+    if type(labels)!=list or type(rows)!=list or len(labels)!=count or len(rows)!=count:
+        raise ValueError('Supply one ballot row per matched pair')
     for label,row in zip(labels,rows):
         if label not in ('A','B') or row['pick'] not in ('A','B','tie'):
             raise ValueError('Invalid label or choice')
@@ -60,33 +72,42 @@ def validate(key,ballot):
             raise ValueError('Give a reason for each choice')
 
 
-def budget(costs):
+def budget(costs,key):
     if costs is None:
-        return 'cost unknown'
+        return dict(budget='cost unknown')
+    size = len(key['team'])
+    if (size==10 or 'id' in costs) and costs.get('id')!=key['id']:
+        raise ValueError('Cost file must match this playtest ID')
     cap = guard.money(costs['limit'])
     for arm in ('team','solo'):
-        values = costs[arm]
-        if type(values)!=list or len(values)!=3:
-            raise ValueError('Supply costs for all three pairs')
-    amounts = [guard.money(value) for arm in ('team','solo') for value in costs[arm]]
-    return 'budget exceeded' if max(amounts)>cap else 'within budget'
+        if type(costs[arm])!=list or len(costs[arm])!=size:
+            raise ValueError('Supply costs for every pair')
+    team,solo = [[guard.money(value) for value in costs[arm]] for arm in ('team','solo')]
+    status = 'budget exceeded' if max(team+solo)>cap else 'within budget'
+    return dict(budget=status,team_usd=str(sum(team)),solo_usd=str(sum(solo)),
+                team_minus_solo_usd=str(sum(team)-sum(solo)))
+
+
+def verdict(count,wins,failed,price):
+    name,minimum = ('confirmation',7) if count==10 else ('pilot',2)
+    if failed:
+        return 'playability failed'
+    if wins<minimum:
+        return 'no '+name+' win'
+    return name+' win' if price=='within budget' else price
 
 
 def evaluate(key,ballot,costs):
     validate(key,ballot)
-    price = budget(costs)
+    price = budget(costs,key)
     trials = list(zip(key['team'],ballot['votes']))
     wins = sum(row['pick']==label for label,row in trials)
     ties = sum(row['pick']=='tie' for _,row in trials)
     failed = [i for i,(label,row) in enumerate(trials,1) if not row[label.lower()]]
     solo = [i for i,(label,row) in enumerate(trials,1) if not row['b' if label=='A' else 'a']]
-    status = 'pilot win' if price=='within budget' else price
-    if wins<2:
-        status = 'no pilot win'
-    if failed:
-        status = 'playability failed'
-    return dict(status=status,team_wins=wins,ties=ties,solo_wins=3-wins-ties,
-                failed_team_pairs=failed,failed_solo_pairs=solo,budget=price,team_labels=key['team'])
+    status = verdict(len(trials),wins,failed,price['budget'])
+    return dict(status=status,team_wins=wins,ties=ties,solo_wins=len(trials)-wins-ties,
+                failed_team_pairs=failed,failed_solo_pairs=solo,team_labels=key['team'],**price)
 
 
 def read(path):
@@ -97,6 +118,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action',required=True)
     pack = commands.add_parser('prepare')
+    pack.add_argument('--confirm',type=Path,help='Prior pilot key for ten fresh pairs')
     pack.add_argument('source',type=Path)
     pack.add_argument('destination',type=Path)
     score = commands.add_parser('score')
@@ -111,7 +133,7 @@ def main():
 
 def run(args):
     if args.action=='prepare':
-        prepare(args.source,args.destination)
+        prepare(args.source,args.destination,read(args.confirm) if args.confirm else None)
         print('Give the tester play.html only. Keep key.json private.')
     else:
         costs = read(args.costs) if args.costs else None

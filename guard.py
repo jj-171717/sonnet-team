@@ -1,5 +1,7 @@
 """Local session metrics, scoped evidence and planned cost reservations."""
 import argparse
+import allowance
+import roster
 import hashlib
 import json
 import sqlite3
@@ -14,6 +16,7 @@ def git(*args):
 
 
 def setup(db):
+    allowance.setup(db)
     db.executescript("""
     CREATE TABLE IF NOT EXISTS usage(session PRIMARY KEY,kind,cost,inputs,outputs,reads,writes,failed);
     CREATE TABLE IF NOT EXISTS holds(run,job,kind,baseline,amount,PRIMARY KEY(run,job));
@@ -109,20 +112,29 @@ def reserve(db,run,job,kind,baseline,amount):
         return hold(db,run,job,kind,account,amount)
 
 
-def claim(db,run,key,cap):
+def claim_status(db,run,job,cap):
+    rows = db.execute('SELECT job,cap FROM claims WHERE run=?',(run,)).fetchall()
+    if any(limit!=cap for _,limit in rows):
+        return 'limit changed'
+    if any(previous==job for previous,_ in rows):
+        return 'duplicate'
+    return None
+
+
+def claim(db,run,key,cap,role=None):
     job,run = digest(' '.join(key.split())),run.strip()
     if not key.strip() or not run or cap<=0:
         raise ValueError('Supply job, run and positive allowance')
     with db:
         db.execute('BEGIN IMMEDIATE')
-        rows = db.execute('SELECT job,cap FROM claims WHERE run=?',(run,)).fetchall()
-        if any(limit!=cap for _,limit in rows):
-            return 'limit changed'
-        if any(previous==job for previous,_ in rows):
-            return 'duplicate'
-        if (len(rows)+1)*2000>cap:
+        status = claim_status(db,run,job,cap)
+        if status:
+            return status
+        estimate = allowance.estimates(db).get(role,2000)
+        if allowance.used(db,run)+estimate>cap:
             return 'blocked'
         db.execute('INSERT INTO claims VALUES(?,?,?)',(run,job,cap))
+        allowance.record(db,run,job,role,estimate)
         return 'reserved'
 
 
@@ -179,7 +191,9 @@ def execute(db,args):
     if args.action in ('import','stats'):
         return summary(db,args.kind)
     if args.action=="claim":
-        return claim(db,args.run,args.key,args.cap)
+        return claim(db,args.run,args.key,args.cap,args.role)
+    if args.action=='observe':
+        return allowance.observe(db,args.run.strip(),digest(' '.join(args.key.split())),args.tokens)
     if args.action=='actual':
         return reconcile(db,args.run.strip(),args.key,args.usd)
     if args.action=='reserve':
@@ -192,6 +206,11 @@ def configure_claim(commands):
     sub.add_argument('key')
     sub.add_argument('run')
     sub.add_argument('cap',type=int)
+    sub.add_argument('--role',choices=roster.JOBS)
+    observed = commands.add_parser('observe')
+    observed.add_argument('run')
+    observed.add_argument('key')
+    observed.add_argument('tokens',type=int)
 
 
 def arguments():
@@ -226,6 +245,8 @@ if __name__=='__main__':
         result = execute(db,args)
         print(json.dumps(result))
     if args.action in ('reserve','claim') and result!='reserved':
+        raise SystemExit(2)
+    if args.action=='observe' and result!='recorded':
         raise SystemExit(2)
     if args.action=='actual' and result['status']!='recorded':
         raise SystemExit(2)

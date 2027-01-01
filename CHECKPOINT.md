@@ -1,12 +1,19 @@
-# 4.0.3 engineering checkpoint
+# 4.1.0-rc1 engineering checkpoint
 
-One Sonnet lead, 28 Haiku profiles and a single scout. A confirmed fresh
-standalone web game can now go from scout to engineer, runner and independent
-reviewer. An existing game or high-risk project retains the baseline runner.
-Recheck the target before booking and before editing. Include all actual
-pass costs and any retries in the same allowance.
+One Sonnet lead and 28 Haiku profiles across five divisions. The original
+scout remains the only research entry. See RUNBOOK.md for assignment,
+required focus, measurements, repairs and coverage reporting.
 
-The offline suite exercises the installed planner with temporary Git projects.
-See TESTING.md for the separate Chromium check. Live play, real user preference,
-model performance and spend require their own evidence. See WEB-GAMES.md and
-EVALUATION.md for the two comparisons.
+The evaluation now requires a named reference and first-pass reliability.
+The game pilot has a separate ten-pair confirmation. All local fixtures are
+synthetic. Live browser interaction, model assignments, preference, actual
+cost per accepted task and the measured quality interval remain open.
+
+## Next steps
+
+1. Run verify_playtest.py on a host with Chromium and confirm the configured models.
+2. Inventory compatible archived Opus Team trials. Keep baseline identities separate.
+3. With authorization and a fixed budget, compare three pairs of original games
+   using identical briefs, tools, art guidance and time limits. Record actual costs.
+4. Address the leading observed weakness. Hold ten fresh confirmation briefs
+   and the final 30-task comparison apart from development.

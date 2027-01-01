@@ -56,7 +56,8 @@ class SpendTests(unittest.TestCase):
         result = self.plan('--opus-usd','1.10')
         self.assertTrue(result['route_evidence']['compact'])
         self.assertEqual(result['route'],'full')
-        self.assertIn(['critical','auditor'],result['waves'])
+        self.assertIn(['critical'],result['waves'])
+        self.assertIn(['engineer'],result['waves'])
         self.assertEqual(result['spend']['projected_usd'],'0.5')
 
     def test_prior_reservation_and_exact_limit(self):

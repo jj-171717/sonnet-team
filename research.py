@@ -117,6 +117,23 @@ def status(args):
     return lookup(root,args.run_id,args.kind,args.current)
 
 
+def verify_red(args,note):
+    if not args.red_proof or args.verified or args.failures:
+        return
+    path = Path(args.red_proof)
+    if str(path) not in note['sources'] or path.is_symlink() or path.suffix!='.json':
+        raise ValueError('Require a scout-cited local JSON reproduction')
+    proof = json.loads(path.read_text(encoding='utf8'))
+    if not isinstance(proof,dict) or proof.get('run')!=args.run_id:
+        raise ValueError('Reproduction must match this run')
+    if proof.get('revision')!=guard.git('rev-parse','HEAD') or proof.get('outcome')!='test-failure':
+        raise ValueError('Need a test failure on the starting revision')
+    for key in ('check','expected','observed'):
+        label(proof.get(key))
+    if proof['expected'].strip()==proof['observed'].strip():
+        raise ValueError('Expected and observed must differ')
+
+
 def shared_job(args):
     if args.mode!='eco' or args.risk=='high':
         return None

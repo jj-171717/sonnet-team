@@ -57,8 +57,20 @@ def check_models(record,arm):
         raise ValueError('Session models do not match the arm')
 
 
+def reference_models(record,row):
+    if row['arm']!='opus':
+        return
+    baseline = (row.get('baseline') or '').strip()
+    families = {model_family(model) for model in record['modelUsage']}
+    if baseline.startswith('solo-opus@') and families!={'opus'}:
+        raise ValueError('Unexpected helper in solo reference')
+    if baseline.startswith('opus-team@') and (None in families or len(families)<2):
+        raise ValueError('Team reference needs evidence of a recognized worker')
+
+
 def session_metrics(record,row):
     check_models(record,row['arm'])
+    reference_models(record,row)
     if type(record['is_error'])!=bool or (record['is_error'] and int(row['accepted'])):
         raise ValueError('Invalid or accepted error result')
     if record['is_error'] and float(row['score'])!=0:
@@ -111,14 +123,30 @@ def evaluate(path,results=None):
     report['arms'] = {arm:compare.performance(rows,arm) for arm in ('hybrid','opus')}
     # Only archived session files show which models really ran.
     report['models_verified'] = bool(results)
+    release_checks(report,rows)
     report['status'] = verdict(report)
     return report
+
+
+def release_checks(report,rows):
+    rate = report['arms']['hybrid'].get('first_pass_rate')
+    references = {(row.get('baseline') or '').strip() for row in rows}
+    if len(references)>1:
+        raise ValueError('Mixed reference configurations')
+    baseline = references.pop()
+    report['baseline_identified'] = any(baseline.startswith(prefix) and baseline[len(prefix):].strip()
+                                        for prefix in ('opus-team@','solo-opus@'))
+    report['retries_verified'] = rate is not None
+    if rate is not None and rate<.9:
+        report['failed_gates'].append('first_pass')
+        report['passes_numeric_gates'] = False
 
 
 def verdict(report):
     if not report['passes_numeric_gates']:
         return 'fail'
-    return 'pass' if report['models_verified'] else 'unverified'
+    fields = ('models_verified','retries_verified','baseline_identified')
+    return 'pass' if all(report[key] for key in fields) else 'unverified'
 
 
 def main():
@@ -129,7 +157,7 @@ def main():
     try:
         report = evaluate(args.path,args.results)
         print(json.dumps(report,allow_nan=False))
-        return 0 if report['passes_numeric_gates'] else 1
+        return {'pass':0,'fail':1,'unverified':3}[report['status']]
     except (OSError,ValueError,TypeError,KeyError,DecimalException,OverflowError) as error:
         print(json.dumps(dict(status='invalid',reason='Check required fields and matched evidence',
                               error=type(error).__name__)))

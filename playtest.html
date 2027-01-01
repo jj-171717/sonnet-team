@@ -51,7 +51,7 @@ textarea{background:#121616;border-radius:8px;padding:10px;width:100%;color:whit
 <footer><span id="hint" aria-live="polite"></span><button class="push primary" id="vote" disabled>Compare</button></footer>
 </main>
 <dialog id="welcome">
-<small>Blind arcade &nbsp; / &nbsp; 03 pairs</small>
+<small>Blind arcade &nbsp; / &nbsp; @@COUNT@@ pairs</small>
 <h1>Which game would you play again?</h1>
 <p>Try both games for the same amount of time. Check movement, failure and restart. Switching games resets the current run.</p>
 <p>Record a choice after each pair, even if a game breaks. Stay on this page until you save your answers.</p>
@@ -68,7 +68,7 @@ textarea{background:#121616;border-radius:8px;padding:10px;width:100%;color:whit
 </form>
 </dialog>
 <dialog id="done">
-<small>03 / 03 &nbsp; complete</small>
+<small>@@COUNT@@ / @@COUNT@@ &nbsp; complete</small>
 <h1>Your picks are ready.</h1>
 <p>Save the ballot and give it to the person running the comparison. Your notes stay in the downloaded file.</p>
 <button class="primary" id="save">Save ballot</button>
@@ -107,8 +107,8 @@ function play(index){
 function begin(){
   seen.clear()
   form.reset()
-  for(const c of document.querySelectorAll('.counter')) c.textContent='Pair 0'+(votes.length+1)+' / 03'
-  get('next').textContent=votes.length===2?'Finish →':'Save & continue →'
+  for(const c of document.querySelectorAll('.counter')) c.textContent='Pair '+String(votes.length+1).padStart(2,'0')+' / @@COUNT@@'
+  get('next').textContent=votes.length===data.pairs.length-1?'Finish →':'Save & continue →'
   play(0)
 }
 function submit(event){
@@ -118,7 +118,7 @@ function submit(event){
   const choice=new FormData(form)
   votes.push({pick:choice.get('pick'),why,a:choice.get('a')==='yes',b:choice.get('b')==='yes'})
   get('compare').close()
-  if(votes.length<3) return begin()
+  if(votes.length<data.pairs.length) return begin()
   get('stage').replaceChildren()
   get('done').showModal()
 }

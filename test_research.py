@@ -51,7 +51,7 @@ class ResearchTests(unittest.TestCase):
         ready(self.root,'job','lookup','bug')
         self.assertEqual(self.plan('lookup')['decision'],'direct')
         self.assertEqual(self.plan()['waves'],team.plan('bug','balanced',0,researched=True))
-        self.assertEqual(self.plan('bug','--failures','1')['waves'],[['debug']])
+        self.assertEqual(self.plan('bug','--failures','1')['waves'],[['builder'],['runner'],['review']])
         self.assertEqual(self.plan('feature')['division'],'research')
         self.assertEqual(self.plan(run='different')['division'],'research')
 

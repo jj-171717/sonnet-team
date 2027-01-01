@@ -20,7 +20,8 @@ class PerformanceTests(unittest.TestCase):
         for n in range(90):
             for arm,cost in [('opus','1'),('hybrid','.4')]:
                 self.rows.append(dict(task=str(n//3),trial=str(n%3),arm=arm,score=95,usd=cost,
-                                      accepted=1,critical=0,seconds=n+1,retries=n%2,
+                                      accepted=1,critical=0,seconds=n+1,retries=n%2 if arm=='opus' else 0,
+                                      baseline='opus-team@fixture',
                                       tests='pass',revision=f'rev-{n//3}'))
 
     def run_gate(self,*options,code):
@@ -49,7 +50,7 @@ class PerformanceTests(unittest.TestCase):
         self.assertIn('critical',report['failed_gates'])
 
     def test_complete_comparison(self):
-        report = self.run_gate(code=0)
+        report = self.run_gate(code=3)
         self.assertEqual(report['pairs'],90)
         self.assertEqual(report['arms']['hybrid']['p95_seconds'],86)
         self.assertEqual(report['arms']['opus']['first_pass_rate'],.5)
@@ -68,7 +69,7 @@ class PerformanceTests(unittest.TestCase):
             row['result_file'] = f'run-{index}.json'
             data = dict(type='result',session_id=str(index),is_error=False,result='private text',
                         duration_ms=1000*row.pop('seconds'),total_cost_usd=float(row.pop('usd')))
-            models = ['claude-opus-x'] if row['arm']=='opus' else ['claude-sonnet-x','claude-haiku-5-5']
+            models = ['claude-opus-x','claude-haiku-5-5'] if row['arm']=='opus' else ['claude-sonnet-x','claude-haiku-5-5']
             data['modelUsage'] = dict.fromkeys(models,{})
             (self.root/row['result_file']).write_text(json.dumps(data))
 
@@ -122,3 +123,37 @@ class PerformanceTests(unittest.TestCase):
         result = self.run_gate(code=1)
         self.assertEqual(result['arms']['hybrid']['accepted'],89)
         self.assertGreater(result['cost_ratio'],.5)
+
+    def test_first_pass_release_boundary(self):
+        self.archive()
+        for passes,code in [(80,1),(81,0),(0,1)]:
+            for n,row in enumerate(self.rows[1::2]):
+                row['retries'] = int(n>=passes)
+            result = self.run_gate('--results',str(self.root),code=code)
+            self.assertEqual(result['status'],'pass' if passes>=81 else 'fail')
+            self.assertEqual('first_pass' in result['failed_gates'],passes<81)
+
+    def test_missing_retry_data_cannot_pass(self):
+        self.archive()
+        for row in self.rows:
+            del row['retries']
+        result = self.run_gate('--results',str(self.root),code=3)
+        self.assertEqual(result['status'],'unverified')
+
+    def test_reference_must_be_named_and_consistent(self):
+        self.archive()
+        for row in self.rows:
+            row.pop('baseline')
+        self.assertEqual(self.run_gate('--results',str(self.root),code=3)['status'],'unverified')
+        for row in self.rows:
+            row['baseline']='opus-team@frozen'
+        self.rows[0]['baseline']='solo-opus@other'
+        self.run_gate('--results',str(self.root),code=2)
+
+    def test_solo_reference_cannot_be_called_opus_team(self):
+        self.archive()
+        path = self.root/self.rows[0]['result_file']
+        record = json.loads(path.read_text())
+        record['modelUsage']={'claude-opus-x':{}}
+        path.write_text(json.dumps(record))
+        self.run_gate('--results',str(self.root),code=2)

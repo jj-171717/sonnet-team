@@ -1,10 +1,45 @@
-# Sonnet Team 4.0.3
+# Sonnet Team 4.1.0-rc1
 
 **One Sonnet lead, 28 on-demand Haiku 5.5 profiles, zero Opus calls.** The same
 lead sets direction and accepts the work. Every worker, including the planner,
 engineer and auditor, runs on Haiku in every mode. Only launch the small subset
 selected for each task. Requires Python 3.11+ and Claude Code with access to
 these models and effort settings. The installer uses no API keys.
+
+## What changed in 4.1.0-rc1
+
+The [team map and operating instructions](RUNBOOK.md#assignment-and-ownership)
+group the same workers into research, creative, engineering, analysis and
+testing. One Sonnet session sets direction and accepts results. Every update
+ends with the next action. This release candidate still needs live benchmarks.
+
+| First pass | Planned Haiku launches including research |
+|---|---:|
+| Lookup or trivial | 1 |
+| Low-risk change with verified existing failure evidence | 4 |
+| Ordinary bug or feature | 6 |
+| Documentation | 4 |
+| Fresh standalone web game, with optional art review | 4 or 5 |
+| Balanced complex change or Unity work | 8 |
+| High-risk complex work | 10 |
+| Balanced sampled audit with standard estimates | 12 |
+| Explicit exhaustive audit | 18 |
+
+Counts assume available budget, no additional focus, and no qualified compact
+history unless stated. A worker launch estimate does not establish spend.
+Request relevant specialists with repeatable `--focus` flags. A new task
+still reaches one research scout before the delivery plan.
+
+    python3 -B team.py plan web-game --run racer-1 --focus art --details
+    python3 -B team.py plan audit --run shop-1 --risk high --focus monetization --details
+    python3 -B team.py plan docs --run manual-1 --details
+
+Audits now report coverage and omissions. Use `--full-audit` to require all
+specialists. High-risk audits keep economy, monetization and architecture
+or stop. Repair routes assign the writer, tests and fresh review together.
+Record measured worker counts using [the runbook](RUNBOOK.md#routing-and-usage-controls).
+See [benchmark requirements](EVALUATION.md) for the new first-pass threshold
+and [game instructions](WEB-GAMES.md) for ten fresh confirmation pairs.
 
 ## Simple web games
 
@@ -161,7 +196,7 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
 The installer leaves global settings alone. It upgrades recognized unmodified
-files through v4.0.2, backing up changes with .pre-v4-0-3. Modified files
+files through v4.0.3, backing up changes with .pre-v4-1-0-rc1. Modified files
 stop preflight. Back up .claude first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
@@ -240,10 +275,10 @@ This is an offline report, not a significance test. See EVALUATION.md for releas
 
 ## 3.2 dispatch checks
 
-In a Git checkout run `python3 "$G" claim "shop red test" task-001 36000` before
+In a Git checkout run `python3 "$G" claim "shop red test" task-001 36000 --role runner` before
 launching a worker. Use a unique task ID, a stable job key and the same original
 allowance across retries. Duplicate or over-budget claims exit 2. A claim reserves
-2,000 estimated brief and response tokens, even without pricing. No model invocation
+a minimum of 2,000 tokens, even without pricing. No model invocation
 is intercepted. The lead must follow the workflow. A failed launch retains its claim.
 
 Feature plans sequence failing and passing tests separately. Complex work can fall
@@ -253,11 +288,10 @@ the complex route needs 12,000 tokens after research. Reduced audits cover a sam
 
 ### 3.2.1 game routing
 
-Unity work now follows a failing regression test and precedes a second test run
-and independent review. At 12,000–17,999 remaining estimated tokens only gameplay
-discovery runs before this sequence. UX, art and mobile reviews are omitted.
-Below 12,000 the planner stops. A missing Unity runtime is a blocker for live
-verification and does not count as a failing regression test.
+Unity work retains the failing test, implementation, replay and independent
+review. Balanced normally includes gameplay and mobile checks. Performance
+or high risk also includes UX and art. Use --focus for a required discipline.
+Missing Unity runtime makes live verification unavailable.
 
 ### 3.3 compact handoffs
 
@@ -318,7 +352,7 @@ the same revision and environment per pair. Import all outcomes promptly.
 No prompts or code are saved. The Git common directory stores hashed task IDs
 and metrics in sonnet-routes.db. Duplicate IDs are rejected within a version.
 
-When the full route fits, Balanced can choose six Haiku launches instead of nine
+When the full route fits, Balanced can choose six Haiku launches instead of seven
 Haiku launches. This requires at least 12 distinct comparisons imported within
 30 days, all compact checks passing, no critical regression, no score loss above
 three points on any pair, and at least 20% lower cost per accepted task.
@@ -326,8 +360,8 @@ The planner recalculates on every eligible request. Disqualifying evidence or
 too few fresh pairs returns it to the full route. P90 is the historical 90th
 percentile of whole-task USD. This rule compares two internal routes, not Opus.
 
-High-risk complex Balanced and Performance plans stop below 18,000 estimated
-tokens to retain the full Haiku review. Explicit Eco and smaller normal-risk
+All high-risk complex plans stop below 18,000 estimated
+tokens to retain the full Haiku review. For normal risk, Eco and smaller
 budgets still use the existing limited routes. No API calls are made by the planner.
 
 ## 3.6 automatic fallback after an unsuccessful task

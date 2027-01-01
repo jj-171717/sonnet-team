@@ -12,7 +12,7 @@ rest of the task. For paid estimates, preview and book the research wave before
 dispatch using a distinct key, then do the same for the subsequent work.
 No command in this guide starts an agent, fetches a source or spends money.
 
-    python3 -B "$S/guard.py" claim research order-12 36000
+    python3 -B "$S/guard.py" claim research order-12 36000 --role scout
 
 Send a fresh scout the goal and only the relevant information. In Eco mode,
 include the discovery job in the plan's includes field if present. It replaces

@@ -42,19 +42,25 @@ Synthetic unit tests are only checks of this calculation.
 
 ## Benchmark replay
 
-`python3 -B gate.py paired.csv` evaluates all 90 matched trials offline. Use
-`task,trial,arm,score,usd,accepted,critical,tests,revision` as columns. The optional columns
-`seconds,retries` enable p95 latency and first-pass acceptance. When included,
-supply values for every row. Each task and trial needs one hybrid and one opus
-record. A critical regression must score zero and have accepted set to 0.
-Record failures and their costs. This runner does not contact a provider.
+Use `python3 -B gate.py grades.csv --results /path/to/private-results`.
+Provide task, trial, arm, score, accepted, critical, tests, revision, baseline,
+retries and result_file. Use one fixed baseline value on all 180 rows, such as
+`opus-team@frozen-commit` with the actual team revision. For a separate single
+Opus study use `solo-opus@model-id`. Never pool them. Only the Opus Team
+reference counts toward the original team goal. Verify conditions and
+assignment records independently. A label cannot establish provenance.
 
-A parity claim needs models_verified true in the report, which only the archive
-mode below sets. A plain CSV run cannot show which models ran.
+Require at least 81 of 90 hybrid trials accepted with zero retries. A repair
+after a failed submitted candidate counts as a retry. A planned reproduction
+before implementation does not. Count unsuccessful runs in the denominator.
+Missing candidate counts leave the first-pass threshold unverified. Name the
+reference on every row. Team references require Opus and evidence of a helper.
+Solo Opus results cannot contain helpers.
 
-For an archive of existing results, use
-`python3 -B gate.py grades.csv --results /path/to/private-results`. Supply
-`task,trial,arm,score,accepted,critical,tests,revision,result_file` and optionally `retries`.
+For numeric diagnostics only, use `python3 -B gate.py paired.csv`. Replace
+result_file with usd and optional seconds. A CSV-only comparison cannot
+qualify for a release.
+
 Each result_file is a distinct JSON filename directly in the specified folder.
 Use one fresh session per arm per trial, with the whole cost including retries.
 The reader uses type (result), session_id, is_error, total_cost_usd, duration_ms and modelUsage. Opus sessions must include an Opus
@@ -69,7 +75,8 @@ It does not print prompts or completions. Never commit private session files.
 Do not mix aggregate session totals with separate child sessions. If unable to
 attribute totals reliably, leave the comparison unverified.
 
-- Exit 0 means the supplied numbers met the quality, cost and critical-issue gates.
+- Exit 0 means the supplied archive passed the measured checks, including first-pass reliability.
+- Exit 3 means the comparison is unverified. Check the baseline, retry counts and archive.
 - Exit 1 means a measured threshold failed. Inspect failed_gates in the JSON report.
 - Exit 2 means the input could not establish a comparison. Check IDs, pairs,
   required fields and numeric values. No score is inferred from missing evidence.
@@ -79,8 +86,8 @@ cost ratio, per-arm means and cost per accepted task. It cannot verify grading
 independence, model identity, sample representativeness or subscription usage.
 
 For a **release evaluation** with a complete reviewed dataset, add
-`"extra": {"benchmark": ["python3","-B","gate.py","paired.csv"]}` to your
-project's test plan alongside the other checks. Include paired.csv under protect
+`"extra": {"benchmark": ["python3","-B","gate.py","grades.csv","--results","private-results"]}` to your
+project's test plan alongside the other checks. Include grades.csv and each reviewed private input under protect
 and use only results for the evaluated candidate. A different candidate needs
 fresh evidence and a separately reviewed release evaluation. Never reuse
 scores from the previous revision as evidence for a new one. Without measured

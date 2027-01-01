@@ -9,7 +9,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(sum("Bash" in a for a in agents),1)
         self.assertEqual(sum('model: claude-haiku-5-5' in a for a in agents),28)
         specialists = {'planner','engineer','auditor'}
-        waves = team.plan('complex','balanced',0)
+        waves = team.plan('complex','balanced',0,risk='high')
         self.assertEqual(specialists.intersection(sum(waves,[])),specialists)
         self.assertFalse(specialists.intersection(sum(team.plan('complex','eco',0),[])))
 
@@ -19,7 +19,7 @@ class Tests(unittest.TestCase):
             waves=team.plan('audit',mode,0)
             self.assertLessEqual(max(map(len,waves)),limit)
             self.assertTrue(all(role in roster.LIMITS for w in waves for role in w))
-        self.assertEqual(team.plan('bug','eco',1),[['debug']])
+        self.assertEqual(team.plan('bug','eco',1),[['builder'],['runner'],['review']])
         self.assertFalse(team.plan('bug','eco',2))
 
     def test_budget(self):

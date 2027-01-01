@@ -92,3 +92,34 @@ class BlindTests(unittest.TestCase):
         source.unlink()
         with self.assertRaises(FileNotFoundError):
             rematch.prepare(self.root,self.root/'missing')
+
+    def confirmation(self):
+        for i in range(1,11):
+            folder = self.root/'fresh'/str(i)
+            folder.mkdir(parents=True)
+            for name in ('solo','team'):
+                (folder/(name+'.html')).write_text(f'<p>New {name} {i}</p>')
+        dest = self.root/'ten'
+        rematch.prepare(self.root/'fresh',dest,self.key)
+        key = rematch.read(dest/'key.json')
+        self.assertEqual(key['team'].count('A'),5)
+        rows = [dict(pick=label,a=True,b=True,why='controls') for label in key['team']]
+        costs = dict(id=key['id'],limit='1',solo=['.25']*10,team=['.49']*10)
+        return key,dict(id=key['id'],votes=rows),costs
+
+    def test_ten_fresh_pairs_and_all_costs(self):
+        key,ballot,costs = self.confirmation()
+        for row in ballot['votes'][:3]:
+            row['pick']='tie'
+        result = rematch.evaluate(key,ballot,costs)
+        self.assertEqual(result['status'],'confirmation win')
+        self.assertEqual(result['team_minus_solo_usd'],'2.40')
+        ballot['votes'][3]['pick']='tie'
+        self.assertEqual(rematch.evaluate(key,ballot,costs)['status'],'no confirmation win')
+        costs['id']='other'
+        with self.assertRaises(ValueError):
+            rematch.evaluate(key,ballot,costs)
+
+    def test_no_pilot_reuse(self):
+        with self.assertRaises(ValueError):
+            rematch.prepare(self.root,self.root/'wrong',self.key)

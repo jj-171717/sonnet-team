@@ -92,7 +92,7 @@ class InstalledTests(unittest.TestCase):
         return json.loads(subprocess.check_output(command,cwd=self.root,text=True))
 
     def test_installed_route_summaries(self):
-        for kind,count in [('complex',9),('web-game',4),('feature',1)]:
+        for kind,count in [('complex',7),('web-game',4),('feature',1)]:
             plan = self.request(kind)
             self.assertEqual(plan['lead_model'],'sonnet')
             self.assertEqual(plan['worker_calls'],{HAIKU:count})

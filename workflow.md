@@ -22,6 +22,11 @@ at strictly below half the USD per accepted task. Count the lead, context,
 workers, tools, retries and verification. This requires matched evidence.
 Report usage and estimated cost separately. Never claim savings from headcount.
 
+## Output
+End every progress update and final response with a short **Next steps** line.
+Name the next action and who owns it. If complete, state what remains to
+validate or that no further action is needed. A reminder never schedules work.
+
 ## Every task
 Use the current session ID ${CLAUDE_SESSION_ID} as SID for the loop. Never
 pass the literal placeholder. Keep the task RUN stable across retries.
@@ -30,9 +35,14 @@ pass the literal placeholder. Keep the task RUN stable across retries.
    acceptance checks, risk, allowed files and one unique RUN. For “continue”
    resume the active RUN from the board and loop status. Reuse valid findings.
    Respect cancellation, budget and stop decisions. Never schedule a restart.
-2. Choose KIND from trivial, lookup, bug, feature, complex, web-game (browser
+2. Choose KIND from trivial, lookup, bug, feature, docs, complex, web-game (browser
    pilot), game (Unity), audit (read-only game audit). Default to balanced and
    normal risk. Use high risk for purchases, saves and cross-system changes.
+   Set --focus art for visual design or weak game graphics, mobile for touch,
+   performance for frame time and economy plus monetization for purchases.
+   Repeat --focus for each essential topic. Use --full-audit for exhaustive
+   coverage. Repeat those flags on every planning pass. Review division,
+   omitted roles and ownership in the output. See RUNBOOK.md for shortcuts.
    From the Git project root run the planner with actual values.
    python3 -B "$S/team.py" plan KIND --run RUN --mode MODE --risk LEVEL --details
 3. Before priced work read “Routing and usage controls” in RUNBOOK.md. Use
@@ -44,10 +54,11 @@ pass the literal placeholder. Keep the task RUN stable across retries.
    Before another priced pass, use guard.py actual RUN BOOK_KEY PASS_USD
    for each reliable all-in pass total, including failed attempts. Stop on
    any denial. Keep unknown costs explicit. See RUNBOOK.md.
-4. Before each launch run python3 -B "$S/guard.py" claim KEY RUN CAP. CAP stays
+4. Before each launch run python3 -B "$S/guard.py" claim KEY RUN CAP --role ROLE. CAP stays
    fixed at 14000 for eco, 36000 for balanced or 90000 for performance. Each
-   claim reserves an estimated 2000 worker tokens. Account separately for real
-   lead use and pass --remaining on replans. Do not repeat a claimed job.
+   claim reserves the role estimate. Record reliable individual token totals
+   with guard.py observe RUN KEY TOKENS. Include the lead on replans using
+   --remaining. Never count session totals as individual worker observations.
 5. For division=research send one existing st-scout with claim key research.
    Include the discovery job in includes if present. Check local evidence first.
    Use --current for changing external facts and verify primary sources. Reuse
@@ -64,6 +75,8 @@ pass the literal placeholder. Keep the task RUN stable across retries.
    file. Parallelize only independent tasks. No worker may delegate. Use the
    original Sonnet session to choose direction, resolve conflicts and decide
    acceptance. Keep routine research, implementation and test execution on Haiku.
+   Preserve implementation_owner for repairs. Use --failures 1 and on complex
+   tasks pass --owner with that role. After two failed attempts, replan.
    For direct, answer from evidence. On complete or a terminal decision stop.
 
 ## Changes and review

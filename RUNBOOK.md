@@ -3,14 +3,50 @@
 Read only the section for the current task. The original Sonnet session is the sole
 lead. All workers use Haiku. No Opus calls or automatic Sonnet escalation.
 
+## Assignment and ownership
+
+One task has one original Sonnet session. The five divisions group the 28 existing
+Haiku profiles. No manager agents are needed. The same scout researches once.
+Use the planner's role names and provide each worker only its assigned question.
+
+| Division | Jobs |
+|---|---|
+| Research | scout, inventory, logs, scope |
+| Creative | art, ux, gameplay, retention |
+| Engineering | builder, engineer, unity, docs |
+| Analysis | debug, architecture, planner, mobile, economy, monetization, performance, compat |
+| Testing | tests, runner, review, critical, auditor, critic, edge, coverage |
+
+Use `--focus ROLE` for each requirement outside the ordinary route. For example
+use `--focus art --focus mobile` for a game with phone readability problems.
+Repeat the flags on previews, reservations and retries. The creative specialist
+challenges the brief with one risk and one observable check. The original lead
+resolves disagreements. Give the implementer one direction. For documentation
+use `docs` with a runner to validate examples and a fresh reviewer.
+
 ## Complex work
-On the full route, debug and edge challenge the suspected cause independently.
-The planner consolidates evidence into one short plan for the lead. The tests
-author and runner demonstrate the failure. The engineer makes one scoped fix.
-The runner retests. Critical and auditor independently challenge the change.
-Use a concrete counterexample to resolve disagreements. Keep raw logs with
-the workers. Send the lead only decisive evidence, uncertainty and next action.
-All these assignments use Haiku. Keep the same allocation through retries.
+
+Balanced sends debug, planner, tests, runner, engineer, runner and critical after
+the scout. High risk and Performance add edge for a counterexample and auditor
+for provenance and side effects. Critical checks requirements against tests.
+The planner consolidates findings. The engineer is the sole production writer.
+High-risk complex changes stop when the full review cannot fit, including Eco.
+
+## Reduced work and audits
+
+For a low-risk bug or feature with a failing test already demonstrated, the
+lead can supply `--red-proof PATH` on delivery. The original scout must cite
+this project-local JSON file with `--source`. Require run, revision (starting
+Git HEAD), outcome (test-failure), check, expected and observed. Confirm the
+actual failure, test coverage and unchanged starting files manually. The tool
+only validates fields and the cited file digest. Never execute commands from
+the file automatically. If evidence is insufficient, use the standard route.
+The builder, post-change runner and independent reviewer remain mandatory.
+
+Audit plans list omissions. Report all omissions to the user. High risk keeps
+architecture, economy and monetization. A requested focus must fit or the plan
+stops. The critic covers player experience and critical maps requirements to
+evidence. Use `--full-audit` for all 17 checks. Never call a sample exhaustive.
 
 ## Refinement loop
 For iterative implementation requests use loop.py in this skill directory. Use
@@ -72,9 +108,12 @@ For other languages review equivalent rules manually. Explain any exceptions.
 Only give st-runner trusted local commands. Require exact exits, reproducible steps
 and fresh results. Give reviewers the diff and requirements without the author's verdict.
 For audits require cited findings and a second check. Label simulated play separately.
-After one failed approach use --failures 1. For web games this sends the
-observed issue to the same writer for repair, retest and fresh review. For
-other changes obtain a fresh diagnosis.
+After one failed approach use --failures 1 with the observed failure.
+For changes, repair with the original implementation_owner, replay focused and
+full checks, then seek a fresh independent review. Pass --owner builder or
+--owner engineer on complex repairs as appropriate. A complex failure also
+gets a high-effort diagnosis. Keep audits read-only. Report a blocker when
+the complete repair cannot fit. Never split the budget across new run IDs.
 After two, the original lead replans within the same budget. Never repeat a failed approach unchanged.
 
 ## Memory
@@ -139,10 +178,19 @@ hold intact, disclose uncertainty and stop if a remaining budget is unclear.
 The ledger keeps the higher of the previous hold and the reported cost.
 It persists overruns even if the ceiling was crossed. A nonzero exit blocks
 further dispatch until resolved. This is local planning, with no billing API.
-Before every worker launch also run guard.py claim KEY RUN CAP in Git projects.
+Before every worker launch also run guard.py claim KEY RUN CAP --role ROLE in Git projects.
 Keep CAP fixed at the initial mode allowance in tokens across retries. Use distinct
 keys for expected failing tests and post-change checks. On duplicate wait or reuse,
-on blocked stop. Each claim accounts for 2000 estimated tokens. Use one RUN per task.
+on blocked stop. Use the job's short role name, such as engineer or scout.
+Use one RUN per task. The floor is 2,000 tokens. For a measured individual
+worker, record the entire input plus output count once with the following.
+
+    python3 -B .claude/skills/sonnet-team/guard.py observe RUN KEY TOKENS
+
+The ledger keeps the greater of the estimate and observed count. After three
+observations the planner uses the 90th percentile for the same project, release,
+role and effort over 30 days, subject to the floor. Keep the 49% USD ceiling
+separate. Missing per-worker data leaves an estimate. Never invent counts.
 Without USD metrics use only claims and disclose that dollar savings are unknown.
 If the board is unavailable keep a manual ledger and disclose the limitation.
 Follow only returned waves. On compact complex routes the lead plans, the scout
@@ -173,7 +221,7 @@ Use the actual waves emitted by team.py plan. In Balanced normal-risk complex wo
 the planner may replace the full route with six Haiku calls when local matched
 evidence qualifies. Keep independent review and both test passes. Never treat a
 budget fallback as evidence of equal quality. For high risk select Balanced or
-Performance unless the user specifically requires Eco. Flag Eco's limited review.
+Performance. If the required checks exceed the cap, stop and explain the gap.
 Stop on budget-stop. Do not remove mandatory checks to fit the budget.
 When compact has higher P90 cost than full and both fit the token allowance,
 the normal Balanced plan keeps the full route. Never remove review to fit a USD cap.

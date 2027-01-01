@@ -6,11 +6,11 @@ from collections import Counter
 from pathlib import Path
 
 TEAM = 'sonnet'
-VERSION = '4.0.3'
+VERSION = '4.1.0-rc1'
 WORKER_MODEL = 'claude-haiku-5-5'
 PREFIX = 'st-'
 WRITERS = {'engineer','builder','tests','unity','docs'}
-RUNTIME = ('team.py','check.py','board.py','guard.py','brief.py','loop.py',
+RUNTIME = ('team.py','assignments.py','allowance.py','check.py','board.py','guard.py','brief.py','loop.py',
            'routing.py','spending.py','suite.py','roster.py','research.py','compare.py','gate.py',
            'rematch.py','playtest.html','WEB-GAMES.md','RUNBOOK.md','RESEARCH.md')
 
@@ -26,7 +26,7 @@ ROLES = {
         "builder": "Implement the smallest change in assigned source files.",
         "tests": "Write deterministic regression tests in assigned test files.",
         "docs": "Update assigned documentation with verified examples.",
-        "runner": "Run only the lead-approved local test commands and report exit codes.",
+        "runner": "Run only lead-approved local checks. Report exact exits and replay evidence. Separate live play from source inspection.",
         "compat": "Trace callers for breaking changes and missing migration steps.",
     },
     "high": {
@@ -40,7 +40,7 @@ ROLES = {
 ROLES['medium']['unity'] = 'Implement scoped Unity changes. Respect serialization, prefab references and lifecycle.'
 ROLES['high'].update({
     'planner':'Map dependencies, constraints and acceptance checks. Return only decisions the lead must make.',
-    'auditor':'Independently challenge the patch with counterexamples and verify the evidence.',
+    'auditor':'Audit evidence provenance, hidden side effects, money and data integrity. Do not duplicate the requirements review.',
     'mobile':'Check safe areas, input targets, allocations and frame spikes. Identify needed device tests.',
     'gameplay':'Trace first action, feedback, failure recovery and end conditions.',
     'ux':'Trace touch and keyboard flows, accessibility and ambiguous affordances.',
@@ -51,8 +51,8 @@ ROLES['high'].update({
 })
 ROLES['xhigh'] = {
     'engineer':'Implement the hardest scoped change. For web games own the playable code under the lead’s brief.',
-    'critic':'Evaluate the player journey independently. Rank three fixes using observable evidence.',
-    'critical':'Challenge the design with failure scenarios and check each requirement against the diff.',
+    'critic':'Evaluate player experience from observed play. Rank only evidenced issues.',
+    'critical':'Map each acceptance criterion to the diff and a repeatable test. Report unproven requirements.',
 }
 LIMIT = dict(low=6, medium=14, high=22, xhigh=28)
 JOBS = {name:(level,job) for level,roles in ROLES.items() for name,job in roles.items()}
@@ -60,9 +60,19 @@ LIMITS = {name:LIMIT[level] for name,(level,job) in JOBS.items()}
 LIMITS['engineer'] = 22
 
 
+DIVISIONS = {
+    'research': 'scout inventory logs scope',
+    'creative': 'art ux gameplay retention',
+    'engineering': 'builder engineer unity docs',
+    'analysis': 'debug architecture planner mobile economy monetization performance compat',
+    'testing': 'tests runner review critical auditor critic edge coverage',
+}
+DIVISION = {role:group for group,roles in DIVISIONS.items() for role in roles.split()}
+
+
 def profile(name):
     effort,job = JOBS[name]
-    return dict(role=name,agent=PREFIX+name,model=WORKER_MODEL,effort=effort,
+    return dict(role=name,division=DIVISION[name],agent=PREFIX+name,model=WORKER_MODEL,effort=effort,
                 write=name in WRITERS,max_turns=LIMITS[name],brief=job)
 
 

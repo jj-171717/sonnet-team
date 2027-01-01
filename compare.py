@@ -70,7 +70,7 @@ def performance(rows,arm):
         if any(not math.isfinite(t) or t<0 for t in times):
             raise ValueError('Invalid duration')
         result['p95_seconds'] = times[math.ceil(.95*len(times))-1]
-    if 'retries' in selected[0]:
+    if all(str(row.get('retries','')).strip() for row in selected):
         result['first_pass_rate'] = first_pass_rate(selected)
     return result
 

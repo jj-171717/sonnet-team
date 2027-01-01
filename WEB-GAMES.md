@@ -6,6 +6,9 @@ A new standalone game can use four Haiku launches. Existing games and
 high-risk work use five. Both include the same scout and independent review.
 Reuse the scout's findings for any active art guide.
 Budget the lead, all launches, context, tools, review and any repairs together.
+For visual work add --focus art on each plan. That adds one Haiku to challenge
+the brief before implementation. Request one change at most and one visual test.
+The engineer keeps sole writing responsibility.
 
 ## One brief and one code owner
 
@@ -140,6 +143,26 @@ Ties stay ties. Unknown costs cannot earn a win. The tool records personal
 preference and relies on the operator for matched inputs, real model use
 and cost attribution. Keep the page, builds, key and responses private.
 Use the separate Opus evaluation for quality and cost per accepted task.
+
+## Confirmation after the pilot
+
+A two-of-three pilot win justifies a new experiment. Freeze ten distinct,
+unseen briefs before viewing outcomes. Place pairs in folders 1 through 10
+under fresh. Keep the original three-pair key and all inputs private.
+
+    python3 -B "$S/rematch.py" prepare fresh confirm --confirm blind/key.json
+    python3 -B "$S/rematch.py" score confirm/key.json ballot.json --costs costs.json
+
+Use the new key's id in costs.json as the field `id`. Supply ten costs per side
+in brief order and the agreed per-build limit. Five team entries are placed
+first and five second. The tool rejects repeated build bytes within the set or
+from the pilot. Verify distinct briefs and equal conditions separately.
+
+A confirmation win needs at least seven team preferences out of ten, all costs
+within the agreed cap and no critical team playability failure. Keep ties in the
+denominator. A positive team_minus_solo_usd means the team cost more. Missing
+builds block confirmation. Preserve failures and their costs. This measures a
+particular player's preference and cannot establish general Opus parity.
 
 ## Why test this
 
