@@ -33,7 +33,7 @@ class SpendTests(unittest.TestCase):
                                       full_usd=full,compact_usd=cost))
 
     def plan(self,*flags,kind='complex'):
-        cmd = [sys.executable,'-B',str(PLANNER),'plan',kind,'--run','run1',*flags]
+        cmd = [sys.executable,'-B',str(PLANNER),'plan',kind,'--run','run1','--worker-writer',*flags]
         result = subprocess.run(cmd,cwd=self.root,capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
         return json.loads(result.stdout)

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import time
 import suite
+import principal
 
 
 def clock(db,args):
@@ -22,6 +23,8 @@ def clock(db,args):
 
 def enforce(db,args,result):
     if args.kind!='web-game':
+        if args.visual and result['decision']=='complete':
+            validate(args,result,dict(now=0,deadline=1))
         return
     times=clock(db,args)
     result['game_clock_unix']=times
@@ -63,6 +66,7 @@ def evidence(report,final):
             raise ValueError('Require a consolidated reviewer repair request')
         return
     passing_checks(report)
+    principal.visual(report)
 
 
 def passing_checks(report):

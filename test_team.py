@@ -65,7 +65,8 @@ class Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/'test.py'
             path.write_text('def large():\n'+'    pass\n'*16)
-            self.assertTrue(list(check.issues(path,{})))
+            self.assertFalse(list(check.issues(path,{})))
+            self.assertTrue(list(check.issues(path,{},strict=True)))
 
     def test_shop_oracle(self):
         import verify_shop, runpy

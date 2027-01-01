@@ -27,7 +27,7 @@ From the project Git root run
 
 Use trivial, lookup, docs, bug, feature, complex, game (Unity), web-game or
 audit. Choose high risk for purchases, saves and cross-system changes. Repeat
-required --focus flags on every pass (art for visuals, mobile for touch,
+explicitly required --focus flags on every pass (art for visuals, mobile for touch,
 economy and monetization for purchases). Use --details only when needed.
 Report audit omissions. Keep full coverage unless explicitly scoped.
 
@@ -43,7 +43,7 @@ Before each worker run
     python3 -B "$S/guard.py" claim KEY RUN CAP --role ROLE
 
 Use unique keys and a fixed cap (eco 14000, balanced 36000, performance
-90000). Include lead usage via --remaining. Never remove checks to fit.
+90000). Deduct previous spend via --remaining. Forecast new lead work via --lead-tokens. Never remove checks to fit.
 
 ## Execute
 Use one st-scout per new task with key research. Include shared discovery,
@@ -54,16 +54,27 @@ findings across guides and repairs. Record the note and replan.
 
 See RESEARCH.md for refreshes. Outside Git use the same sequence manually.
 For web-game read WEB-GAMES.md before research. Set --game-minutes at the first plan.
-Save a playable slice by 30%, then run st-runner and st-review before tuning.
-Require --play-report for repairs and acceptance. Keep one creative lead and
-one engineer. Use COORDINATION.md only for requested hub work. Wait between
-waves. One writer per file. Use packets.py for dependent handoffs.
+Save a playable slice by 30%. For HTML features use --visual on every pass.
+Use WEB-GAMES.md for visual evidence and --play-report for acceptance.
+
+Run exactly lead_after_waves Haiku waves before the current Sonnet writes
+the core when implementation_owner is sonnet. Zero means write immediately.
+Keep control, visual direction and integration together. Then resume the remaining
+waves. Wait between waves. Only use --worker-writer in a separate comparison.
+Use COORDINATION.md only for requested hub work. One writer per file.
+Use packets.py for dependent handoffs.
+
+Give the first working build directly to st-runner and fresh st-critical.
+Ask which moment disappoints the user most, what a professional would change
+and how to reproduce it. Consolidate evidenced defects into one repair.
+For web-game include --play-report on repair. Replay and review all edits.
+Respect explicit project style constraints. Record only verified lessons per RUNBOOK.md.
 
 ## Repair and verify
 Reproduce first. Use trusted local tests and fresh independent review.
 Keep author verdicts out of review. For iterative work follow RUNBOOK.md
 and start loop.py with --suite. Repair the first unmet check with the same
-owner (--failures 1 and --owner for complex repairs). Change approach on
+owner (--failures 1, adding --owner only for complex worker-writer repairs). Change approach on
 repeated failure. Replan after two failures. Rerun focused, regression and
 style checks. Never rescore unchanged code. Respect every stop condition.
 

@@ -50,7 +50,7 @@ class RoutingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp):
             subprocess.run(['git','init','-q'],check=True)
             ready(Path(tmp),'routing','complex')
-            cmd = [sys.executable,str(script),'plan','complex','--run','routing']
+            cmd = [sys.executable,str(script),'plan','complex','--run','routing','--worker-writer']
             plan = lambda: json.loads(subprocess.check_output(cmd))
             self.assertIn(['engineer'],plan()['waves'])
             self.populate()

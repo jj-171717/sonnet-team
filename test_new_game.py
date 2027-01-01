@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).parent.resolve()
-BUILD = [['engineer'],['runner'],['review']]
+BUILD = [['runner'],['critical']]
 
 
 class EmptyProjectTests(unittest.TestCase):
@@ -34,16 +34,16 @@ class EmptyProjectTests(unittest.TestCase):
     def plan(self,*args):
         return json.loads(self.command('team.py','plan','web-game','--run','trial',*args))
 
-    def test_scout_and_three_haiku_launches(self):
+    def test_scout_and_two_haiku_launches(self):
         self.assertEqual(self.plan()['waves'],[['scout']])
         self.command('guard.py','claim','research','trial','36000')
         self.handoff()
         result = self.plan('--remaining','6000','--details')
         self.assertEqual(result['waves'],BUILD)
-        self.assertEqual(result['worker_calls'],{'claude-haiku-5-5':3})
+        self.assertEqual(result['worker_calls'],{'claude-haiku-5-5':2})
         self.assertEqual(result['research']['new_entry'],'index.html')
         self.assertEqual(result['reserved'],6000)
-        self.assertEqual(result['code_owner'],'st-engineer')
+        self.assertEqual(result['code_owner'],'sonnet')
         self.assertEqual(self.plan('--remaining','5999')['decision'],'budget-stop')
 
     def test_all_modes_and_high_risk(self):
@@ -135,7 +135,15 @@ class EmptyProjectTests(unittest.TestCase):
         row=dict(run='trial',entry='index.html',sha256=hashlib.sha256(b'<canvas></canvas>').hexdigest(),
                  writer='a',runner='b',reviewer='c',decision='approve')
         row['checks']={k:dict(passed=True,evidence=k) for k in 'primary_input hard_case restart desktop touch'.split()}
+        self.assertEqual(self.verify_row(row),'budget-stop')
+        row.update(visual={k:'observed '+k for k in __import__('principal').VISUAL},
+                   frames=dict(desktop='wide',phone='small'),challenge='Exit is visible after the bend')
+        for name in ('wide','small'):
+            (self.root/name).write_bytes(b'\x89PNG\r\n\x1a\n'+name.encode()*10)
         self.assertEqual(self.verify_row(row),'complete')
+        row['frames']['phone']='wide'
+        self.assertEqual(self.verify_row(row),'budget-stop')
+        row['frames']['phone']='small'
         self.assertEqual(self.verify_row(dict(row,reviewer='b')),'budget-stop')
         self.assertEqual(self.verify_row(dict(row,sha256='stale')),'budget-stop')
         row['checks']['hard_case']['passed']=False

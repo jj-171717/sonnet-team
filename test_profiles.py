@@ -21,8 +21,8 @@ class ProfileTests(unittest.TestCase):
             return json.loads(subprocess.check_output(command,cwd=work,text=True))
 
     def test_native_dispatch(self):
-        plan = self.plan('complex','--risk','high')
-        self.assertEqual(plan['version'],'4.9.0-rc1')
+        plan = self.plan('complex','--risk','high','--worker-writer')
+        self.assertEqual(plan['version'],'4.9.7-rc1')
         self.assertEqual(plan['decision'],'dispatch')
         self.assertEqual(plan['waves'],[[job['role'] for job in wave] for wave in plan['jobs']])
         jobs = {job['role']:job for wave in plan['jobs'] for job in wave}

@@ -88,7 +88,7 @@ class InstalledTests(unittest.TestCase):
         ready(self.root,'case','complex','web-game')
 
     def request(self,kind,*options):
-        command = [sys.executable,'-B',str(self.skill/'team.py'),'plan',kind,'--run','case',*options]
+        command = [sys.executable,'-B',str(self.skill/'team.py'),'plan',kind,'--run','case','--worker-writer',*options]
         return json.loads(subprocess.check_output(command,cwd=self.root,text=True))
 
     def test_installed_route_summaries(self):

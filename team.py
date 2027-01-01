@@ -3,6 +3,7 @@ import sys
 sys.dont_write_bytecode = True
 import research
 import assignments
+import principal
 import allowance
 import roster
 import routing
@@ -115,9 +116,10 @@ def budgeted(kind,mode,failures,remaining,risk,researched):
 def candidate(args,remaining):
     assignments.validate(args)
     result = task_plan(args,remaining)
+    principal.apply(args,result)
     if result['waves']:
         estimates = getattr(args,'estimates',{})
-        cost = allowance.total(result['waves'],estimates)
+        cost = allowance.total(result['waves'],estimates)+result.get('lead_reserve',0)
         if remaining is not None and cost>remaining:
             return spending.stopped('worker estimates exceed remaining allowance')
         result.update(reserved=cost,worker_tokens={role:estimates.get(role,2000)
@@ -195,9 +197,10 @@ def standard_delivery(args,remaining):
 
 def implement(args,remaining,entry):
     waves,decision = base_delivery(args,remaining,entry)
-    # Only ordinary complex work can use its historical comparisons.
     complex_work = args.kind=='complex' or (args.risk=='high' and args.kind in ('bug','feature'))
-    stats = routing.history() if complex_work and waves and not args.failures else None
+    stats = routing.history() if args.worker_writer and complex_work and waves and not args.failures else None
+    if complex_work and not args.worker_writer and args.mode=='balanced' and ['builder'] in waves and not args.failures:
+        return dict(waves=[],decision='budget-stop',reserved=0,route='other',route_evidence=None)
     if stats:
         waves = routing.select(waves,args.risk,args.mode,stats)
         if not waves:
@@ -248,6 +251,9 @@ def configure_route(commands):
 
 
 def configure_specialists(route):
+    route.add_argument('--lead-tokens',type=int,default=2000)
+    route.add_argument('--visual',action='store_true',help='Require visual checks for an HTML feature')
+    route.add_argument('--worker-writer',action='store_true',help='Use the previous implementation route')
     route.add_argument('--game-minutes',type=int)
     route.add_argument('--play-report')
     route.add_argument('--focus',action='append',default=[],choices=assignments.FOCUS)

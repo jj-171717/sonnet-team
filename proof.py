@@ -62,12 +62,17 @@ def validate_review(record,task,state):
         raise ValueError('Missing review evidence')
 
 
+def binding_id(state,session,revision):
+    identity=[session,state['run_id'],revision,state['suite']['digest']]
+    return hashlib.sha256(json.dumps(identity).encode()).hexdigest()
+
+
 def bind(db,state,args,verification):
     if not verification['verified']:
         raise ValueError('Verify the clean pinned candidate first')
     identity=review(args.review,state,args.session)
     revision=verification['tested_revision']
-    binding=hashlib.sha256(json.dumps([args.session,state['run_id'],revision,state['suite']['digest']]).encode()).hexdigest()
+    binding=binding_id(state,args.session,revision)
     db.execute('CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY, binding TEXT)')
     db.execute('INSERT OR IGNORE INTO reviews VALUES(?,?)',(identity,binding))
     if db.execute('SELECT binding FROM reviews WHERE id=?',(identity,)).fetchone()[0]!=binding:

@@ -67,8 +67,8 @@ def validate(args):
     if args.red_proof:
         if args.risk!='low' or args.kind not in ('bug','feature'):
             raise ValueError('Existing failure evidence applies only to low-risk bugs and features')
-    if args.owner and (args.kind!='complex' or args.failures!=1):
-        raise ValueError('Specify the original writer only for a complex repair')
+    if args.owner and (not args.worker_writer or args.kind!='complex' or args.failures!=1):
+        raise ValueError('Use --owner only for complex --worker-writer repairs')
 
 
 def describe(args,result):

@@ -50,8 +50,8 @@ class ResearchTests(unittest.TestCase):
     def test_lookup_and_retries_do_not_repeat_research(self):
         ready(self.root,'job','lookup','bug')
         self.assertEqual(self.plan('lookup')['decision'],'direct')
-        self.assertEqual(self.plan()['waves'],team.plan('bug','balanced',0,researched=True))
-        self.assertEqual(self.plan('bug','--failures','1')['waves'],[['builder'],['runner'],['review']])
+        self.assertEqual(self.plan('bug','--worker-writer')['waves'],team.plan('bug','balanced',0,researched=True))
+        self.assertEqual(self.plan('bug','--failures','1')['waves'],[['runner'],['critical']])
         self.assertEqual(self.plan('feature')['division'],'research')
         self.assertEqual(self.plan(run='different')['division'],'research')
 
@@ -114,8 +114,8 @@ class ResearchTests(unittest.TestCase):
         ready(self.root,'job','web-game')
         for mode in team.MODES:
             result = self.plan('web-game','--mode',mode)
-            self.assertEqual(result['waves'],[['runner'],['engineer'],['runner'],['review']])
-            self.assertEqual(result['code_owner'],'st-engineer')
+            self.assertEqual(result['waves'],[['runner'],['runner'],['critical']])
+            self.assertEqual(result['code_owner'],'sonnet')
             self.assertEqual(result['creative_owner'],result['team'])
             self.assertEqual(result['before_review'],['build','play'])
             self.assertFalse(result['jobs'][-1][0]['write'])

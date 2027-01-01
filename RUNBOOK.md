@@ -26,10 +26,10 @@ use `docs` with a runner to validate examples and a fresh reviewer.
 
 ## Complex work
 
-Balanced sends debug, planner, tests, runner, engineer, runner and critical after
+Balanced sends debug, planner, tests, runner, Sonnet implementation, runner and critical after
 the scout. High risk and Performance add edge for a counterexample and auditor
 for provenance and side effects. Critical checks requirements against tests.
-The planner consolidates findings. The engineer is the sole production writer.
+The planner consolidates findings. Sonnet owns production code.
 High-risk complex changes stop when the full review cannot fit, including Eco.
 
 ## Reduced work and audits
@@ -102,7 +102,7 @@ Do not use cached tests or review scores as substitutes for current results.
 ## Quality
 Use Ponytail if installed. Otherwise apply its simplicity principle locally. Reuse
 existing code, remove duplication, avoid speculative abstractions. Prefer descriptive
-names, simple comments for tricky logic and <=15 lines per function excluding braces.
+names, simple comments for tricky logic and readable functions. Apply the 15-line limit only where required (exclude standalone braces). Add --strict-length to check.py for that policy.
 Check Python with python3 .claude/skills/sonnet-team/check.py PATH ...
 For other languages review equivalent rules manually. Explain any exceptions.
 Only give st-runner trusted local commands. Require exact exits, reproducible steps
@@ -110,7 +110,7 @@ and fresh results. Give reviewers the diff and requirements without the author's
 For audits require cited findings and a second check. Label simulated play separately.
 After one failed approach use --failures 1 with the observed failure.
 For changes, repair with the original implementation_owner, replay focused and
-full checks, then seek a fresh independent review. Pass --owner builder or
+full checks, then seek a fresh independent review. Only in --worker-writer comparisons pass --owner builder or
 --owner engineer on complex repairs as appropriate. A complex failure also
 gets a high-effort diagnosis. Keep audits read-only. Report a blocker when
 the complete repair cannot fit. Never split the budget across new run IDs.
@@ -217,7 +217,7 @@ essential evidence or split the task if required fields exceed the allowance.
 Do not spend a tool call on an already concise handoff.
 
 ## Evidence-based route selection
-Use the actual waves emitted by team.py plan. In Balanced normal-risk complex work
+Use the actual waves emitted by team.py plan. In Balanced normal-risk complex --worker-writer trials
 the planner may replace the full route with six Haiku calls when local matched
 evidence qualifies. Keep independent review and both test passes. Never treat a
 budget fallback as evidence of equal quality. For high risk select Balanced or
@@ -364,3 +364,21 @@ already running external command. Check for remaining processes separately.
 New starts receive a fresh run_id even if the task name and commit are
 unchanged. An older review cannot authorize a new run. Finish or cancel an
 old loop before upgrading. Start a fresh run for release evidence.
+
+## Sonnet delivery
+
+The lead writes at lead_after_waves, then resumes the remaining jobs.
+Use --worker-writer only for a separate, controlled run. Keep ownership stable on repairs.
+The initial budget_percent targets are 5% research, 5% planning, 55% implementation,
+15% tests, 10% challenge and 10% refinement. Reallocate unused effort to the
+weakest observed outcome. These are guidance, never billing or authority to spend.
+Use --lead-tokens for the upcoming implementation estimate (minimum 2000).
+Include all lead usage in actuals. Compare role usage, useful findings and
+rework across matched runs before changing defaults.
+
+After loop.py release and verification, record one observed technique with
+lessons.py success lead-core SID SOURCE [--depends PATH]. Alternatives include
+early-play, visual-check, lean-audit and batch-fix. Use lessons.py show --positive
+SOURCE before related work and forget --positive SOURCE to discard. Positive
+and failure records are separate. Retest any suggestion. Approval does not prove
+that a particular technique caused the result.

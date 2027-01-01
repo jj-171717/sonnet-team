@@ -1,6 +1,6 @@
-# Sonnet Team 4.9.0-rc1
+# Sonnet Team 4.9.7-rc1
 
-One Sonnet lead owns decisions and acceptance. The planner selects only the needed workers from 28 on-demand Haiku 5.5 profiles. No other Sonnet or Opus workers run.
+One Sonnet lead designs, implements and polishes the core. Haiku handles research, testing and independent review. The planner selects only the needed workers from 28 on-demand Haiku 5.5 profiles. No other Sonnet or Opus workers run.
 
 ## Start
 

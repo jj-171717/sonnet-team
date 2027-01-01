@@ -6,11 +6,11 @@ from collections import Counter
 from pathlib import Path
 
 TEAM = 'sonnet'
-VERSION = '4.9.0-rc1'
+VERSION = '4.9.7-rc1'
 WORKER_MODEL = 'claude-haiku-5-5'
 PREFIX = 'st-'
 WRITERS = {'engineer','builder','tests','unity','docs'}
-RUNTIME = ('webcheck.py','proof.py','lessons.py','replay.py','team.py','assignments.py','allowance.py','check.py','board.py','hub.py','COORDINATION.md','guard.py','brief.py','packets.py','loop.py',
+RUNTIME = ('principal.py','webcheck.py','proof.py','lessons.py','replay.py','team.py','assignments.py','allowance.py','check.py','board.py','hub.py','COORDINATION.md','guard.py','brief.py','packets.py','loop.py',
            'routing.py','spending.py','suite.py','roster.py','research.py',
            'rematch.py','playtest.html','WEB-GAMES.md','RUNBOOK.md','RESEARCH.md')
 
@@ -52,7 +52,7 @@ ROLES['high'].update({
 ROLES['xhigh'] = {
     'engineer':'Implement the hardest scoped change. For web games own the playable code under the lead’s brief.',
     'critic':'Evaluate player experience from observed play. Rank only evidenced issues.',
-    'critical':'Map each acceptance criterion to the diff and a repeatable test. Report unproven requirements.',
+    'critical':'Independently test the strongest counterexample against the evidence. Identify the weakest user-visible moment, unfinished details and one high-impact fix with a replay. Map requirements to checks. Flag missing evidence. Do not invent defects.',
 }
 LIMIT = dict(low=6, medium=14, high=22, xhigh=28)
 JOBS = {name:(level,job) for level,roles in ROLES.items() for name,job in roles.items()}

@@ -28,7 +28,7 @@ class StructureTests(unittest.TestCase):
         if kind not in self.kinds:
             ready(self.root,'t',kind)
             self.kinds.add(kind)
-        return self.command('team.py','plan',kind,'--run','t','--details',*args)
+        return self.command('team.py','plan',kind,'--run','t','--details','--worker-writer',*args)
 
     def test_risk_survives_the_old_cliff(self):
         plans = [self.plan('audit','--risk','high','--remaining',n) for n in ('34000','33999')]
