@@ -1,5 +1,6 @@
 """Session-local refinement controller. Only explicit check runs a command."""
 import argparse
+import secrets
 import hashlib
 import json
 import sqlite3
@@ -17,7 +18,7 @@ DEPTH = dict(trivial=1,easy=2,medium=3,hard=5,extreme=8)
 def begin(level,cap,author):
     if cap<=0 or not author.strip():
         raise ValueError('Need a positive allowance and author')
-    return dict(status='continue',limit=DEPTH[level],remaining=cap,author=author,
+    return dict(run_id=secrets.token_hex(16),status='continue',limit=DEPTH[level],remaining=cap,author=author,
                 best_score=-1,best_verified=None,stale=0,history=[],nudged=-1,
                 expires=time.time()+3600)
 
@@ -119,17 +120,24 @@ def commands(args,state):
     return [('single',args.command)]
 
 
-def check(args,state):
+def prepare_check(args,state):
+    if 'pending' in state:
+        raise ValueError('Check in progress. Inspect status before recovery.')
     validate(state,args.score,args.reviewer,args.spent)
     if git('status','--porcelain'):
         raise ValueError('Need a clean locally committed candidate')
     revision = git('rev-parse','HEAD')
     if 'suite' in state and any(item['revision']==revision for item in state['history']):
         raise ValueError('A pinned repair needs a new revision. Inspect the prior failure.')
+    return revision,commands(args,state)
+
+
+def check(args,state,prepared=None,active=lambda:True):
+    revision,steps=prepared or prepare_check(args,state)
     def unchanged():
         clean = revision==git('rev-parse','HEAD') and not git('status','--porcelain')
-        return clean and suite.intact(state.get('suite'))
-    outcome,tests = suite.execute(commands(args,state),run_test,unchanged)
+        return active() and clean and suite.intact(state.get('suite'))
+    outcome,tests = suite.execute(steps,run_test,unchanged)
     passed = outcome['status']=='passed'
     advance(state,args.score,passed,args.reviewer,revision,args.spent)
     state['history'][-1].update(exit_code=outcome['exit_code'],unchanged=outcome['unchanged'],
@@ -146,7 +154,19 @@ def start(args):
     return state
 
 
+def pending_action(args,state):
+    if args.action=='status':
+        return state
+    if args.action in ('recover','cancel'):
+        return interrupt(args,state)
+    raise ValueError('Pending check must finish or be recovered first')
+
+
 def operate(args,state):
+    if state and 'pending' in state:
+        return pending_action(args,state)
+    if args.action=='recover':
+        raise ValueError('No interrupted check')
     if args.action=='start':
         if state and state['status']=='continue':
             raise ValueError('Resume active task or explicitly cancel it')
@@ -161,7 +181,7 @@ def operate(args,state):
 def read(db,key):
     row = db.execute('SELECT data FROM loops WHERE id=?',(key,)).fetchone()
     state = json.loads(row[0]) if row else None
-    if state and state['status']=='continue' and time.time()>state['expires']:
+    if state and 'pending' not in state and state['status']=='continue' and time.time()>state['expires']:
         state['status']='expired'
     return state
 
@@ -178,12 +198,38 @@ def save_regression(db,state):
     db.execute('INSERT OR REPLACE INTO compact_reset VALUES(1,?)',(time.time(),))
 
 
-def verify_pass(db,key,args):
+def interrupt(args,state):
+    pending=state['pending']
+    if args.action=='recover' and args.attempt!=pending['id']:
+        raise ValueError('Attempt ID changed')
+    state.pop('pending')
+    advance(state,0,False,pending['reviewer'],pending['revision'],pending['spent'])
+    state['history'][-1].update(error='interrupted',tests=[],exit_code=None,unchanged=False)
+    if args.action=='cancel':
+        state['status']='cancelled'
+    return state
+
+
+def reserve_check(db,key,args):
+    db.execute('BEGIN IMMEDIATE')
     state = read(db,key)
     if not state:
         raise ValueError('Start a loop first')
-    original = json.dumps(state)
-    check(args,state)
+    prepared=prepare_check(args,state)
+    state['pending']=dict(id=secrets.token_hex(16),revision=prepared[0],reviewer=args.reviewer,
+                          spent=args.spent,started=time.time())
+    original=json.dumps(state)
+    db.execute('UPDATE loops SET data=? WHERE id=?',(original,key))
+    db.commit()
+    state.pop('pending')
+    return state,original,prepared
+
+
+def verify_pass(db,key,args):
+    state,original,prepared=reserve_check(db,key,args)
+    def active():
+        return bool(db.execute('SELECT 1 FROM loops WHERE id=? AND data=?',(key,original)).fetchone())
+    check(args,state,prepared,active)
     saved = db.execute('UPDATE loops SET data=? WHERE id=? AND data=?',
                        (json.dumps(state),key,original))
     if not saved.rowcount:
@@ -215,6 +261,7 @@ def process(args,session):
         if args.action=='verify':
             return verify(read(db,key))
         if args.action=='release':
+            db.execute('BEGIN IMMEDIATE')
             state=read(db,key)
             return proof.bind(db,state,args,verify(state))
         return transition(db,key,args)
@@ -224,7 +271,7 @@ def transition(db,key,args):
     db.execute('BEGIN IMMEDIATE')
     state = read(db,key)
     if args.action=='stop':
-        result = hook(state) if state else {}
+        result = hook(state) if state and 'pending' not in state else {}
     else:
         result = state = operate(args,state)
     if state: db.execute('INSERT OR REPLACE INTO loops VALUES(?,?)',(key,json.dumps(state)))
@@ -235,11 +282,11 @@ def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest='action',required=True)
     subs.add_parser('stop')
-    for name in ('start','check','status','cancel','verify','release'):
+    for name in ('start','check','status','cancel','verify','release','recover'):
         sub = subs.add_parser(name)
         sub.add_argument('session')
-        if name=='release':
-            sub.add_argument('review')
+        if name in ('recover','release'):
+            sub.add_argument('attempt' if name=='recover' else 'review')
         if name=='start':
             start_fields(sub)
         if name=='check':

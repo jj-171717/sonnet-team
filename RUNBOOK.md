@@ -322,7 +322,7 @@ It never imports reviewer prose, prompts or executable commands into lessons.
 ## Release evidence
 Local loop verification covers tests only. For a release, use a unique author
 session ID when starting the loop and the actual reviewer session ID in check.
-Give an independent Haiku reviewer the task SID, author ID, candidate SHA,
+Give an independent Haiku reviewer the task SID, run_id from status, author ID, candidate SHA,
 suite digest from loop status, diff, requirements and test results. Keep the
 host's successful JSON result outside the checkout. Run this from the clean root.
 
@@ -330,7 +330,7 @@ host's successful JSON result outside the checkout. Run this from the clean root
 
 The record must contain type=result, is_error=false, the matching session_id,
 and only the configured Haiku model with positive outputTokens in modelUsage.
-Its result must contain a JSON object with task, author, revision, suite,
+Its result must contain a JSON object with task, run_id, author, revision, suite,
 decision (approve) and nonempty evidence. Keep the record private. The check
 binds a reviewer session to one candidate in this Git project. It checks
 consistency, not authenticity. Validate the original session in the host.
@@ -342,3 +342,25 @@ with --control. Run the same trusted external probe in both roots. A failing
 control, inconsistent expectation or unstable result is inconclusive. Keep
 the original evidence when the baseline is unavailable. Use no external
 writes or network calls. For lessons list all relevant dependencies at save.
+
+## Interrupted checks
+On continue run `python3 -B "$S/loop.py" status SID`. A pending object means
+a controller reserved the pass. Do not retry or start another loop. Check the
+reported revision and start time. If the controller or any test is still
+active, wait. A timeout alone does not establish that it stopped.
+
+After confirming termination and checking for partial writes, record the
+interrupted attempt with the exact pending.id from status.
+
+    python3 -B "$S/loop.py" recover SID ATTEMPT_ID
+
+Recovery runs no tests. It records a failure, counts the supplied token
+estimate once and keeps prior history. Respect terminal states. If another
+pass is allowed, inspect the cause and commit a new candidate before a
+pinned retry. Reconcile actual spending separately. Cancel closes the task
+and prevents an old result from being accepted. It cannot terminate an
+already running external command. Check for remaining processes separately.
+
+New starts receive a fresh run_id even if the task name and commit are
+unchanged. An older review cannot authorize a new run. Finish or cancel an
+old loop before upgrading. Start a fresh run for release evidence.

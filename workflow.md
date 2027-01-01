@@ -17,8 +17,9 @@ actions. Keep live comparisons pending unless explicitly authorized.
 
 ## Plan once
 Set S to this skill folder, SID to the actual session ID ${CLAUDE_SESSION_ID}
-and RUN to one unique task ID across retries. Resume board and loop status
-on continue. Do not schedule restarts. Define scope, allowed files and tests.
+and RUN to one unique task ID across retries. Resume board and loop status on continue.
+If status shows pending, follow Interrupted checks in RUNBOOK.md before retrying.
+Do not schedule restarts. Define scope, allowed files and tests.
 
 From the project Git root run
 

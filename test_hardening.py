@@ -31,7 +31,7 @@ class HardeningTests(unittest.TestCase):
         state=case.check(code=0)
         record=dict(session_id='reviewer',type='result',is_error=False,
                     modelUsage={'claude-haiku-5-5':{'outputTokens':65}},
-                    result=dict(task='task',author='dev',revision=case.git('rev-parse','HEAD'),
+                    result=dict(task='task',run_id=state['run_id'],author='dev',revision=case.git('rev-parse','HEAD'),
                                 suite=state['suite']['digest'],decision='approve',evidence='Replayed both tests'))
         return case,record
 

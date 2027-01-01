@@ -52,7 +52,9 @@ def validate_review(record,task,state):
     row=record.get('result')
     if isinstance(row,str):
         row=json.loads(row,object_pairs_hook=suite.unique_fields)
-    required=dict(task=task,author=state['author'],decision='approve',
+    if not state.get('run_id'):
+        raise ValueError('Start a new loop to bind release evidence')
+    required=dict(task=task,run_id=state['run_id'],author=state['author'],decision='approve',
                   revision=state['history'][-1]['revision'],suite=state['suite']['digest'])
     if not isinstance(row,dict) or any(row.get(k)!=v for k,v in required.items()):
         raise ValueError('Require approval bound to this task, author, revision and suite')
@@ -65,7 +67,7 @@ def bind(db,state,args,verification):
         raise ValueError('Verify the clean pinned candidate first')
     identity=review(args.review,state,args.session)
     revision=verification['tested_revision']
-    binding=hashlib.sha256(json.dumps([args.session,revision,state['suite']['digest']]).encode()).hexdigest()
+    binding=hashlib.sha256(json.dumps([args.session,state['run_id'],revision,state['suite']['digest']]).encode()).hexdigest()
     db.execute('CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY, binding TEXT)')
     db.execute('INSERT OR IGNORE INTO reviews VALUES(?,?)',(identity,binding))
     if db.execute('SELECT binding FROM reviews WHERE id=?',(identity,)).fetchone()[0]!=binding:

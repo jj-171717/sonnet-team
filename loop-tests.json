@@ -9,6 +9,7 @@
       "test_replay",
       "test_lessons",
       "test_hardening",
+      "test_recovery",
       "test_packets",
       "test_performance.PerformanceTests.test_first_pass_release_boundary",
       "test_performance.PerformanceTests.test_missing_retry_data_cannot_pass",
@@ -69,6 +70,7 @@
     "test_replay.py",
     "test_lessons.py",
     "test_hardening.py",
+    "test_recovery.py",
     "test_packets.py",
     "test_structure.py"
   ]
