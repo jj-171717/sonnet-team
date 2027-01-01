@@ -17,7 +17,7 @@ class RevisionTests(unittest.TestCase):
         return self.case.cli('verify','task',code=code)
 
     def test_no_score_only_retry(self):
-        self.case.cli('check','task','84','qa','2000',code=1)
+        self.case.cli('check','--review',self.case.report('repair','qa'),'task','84','qa','2000',code=1)
         self.assertIn('new revision',self.case.check(code=2))
         self.assertEqual(len(self.case.cli('status','task')['history']),1)
         self.case.candidate(test_suite.CANDIDATE+'# reviewed change\n')

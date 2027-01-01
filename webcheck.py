@@ -29,7 +29,7 @@ def enforce(db,args,result):
     times=clock(db,args)
     result['game_clock_unix']=times
     if result['decision']=='dispatch':
-        cutoff='freeze' if args.failures else 'first_playable'
+        cutoff=('first_playable','freeze','review_by')[args.failures]
         if times['now']>=times[cutoff]:
             result.update(decision='budget-stop',waves=[],reserved=0,worker_tokens={},
                           next='Stop editing. Preserve the build and report missing checks.')
@@ -40,10 +40,17 @@ def enforce(db,args,result):
 def validate(args,result,times):
     if not args.play_report or times['now']>=times['deadline']:
         raise ValueError('Need a current play report before deadline')
-    report=json.loads(Path(args.play_report).read_text(),object_pairs_hook=suite.unique_fields)
-    if not isinstance(report,dict) or report.get('run')!=args.run_id:
+    final=result['decision']=='complete'
+    report=read_report(args.play_report,args.run_id,final,result['research']['new_entry'])
+    if args.kind=='web-game':
+        linked(args,report,final)
+
+
+def read_report(path,run,final,expected=None):
+    report=json.loads(Path(path).read_text(),object_pairs_hook=suite.unique_fields)
+    if not isinstance(report,dict) or report.get('run')!=run:
         raise ValueError('Wrong play report')
-    entry=result['research']['new_entry'] or report.get('entry')
+    entry=expected or report.get('entry')
     if not isinstance(entry,str) or entry!=report.get('entry'):
         raise ValueError('Wrong HTML entry')
     page=suite.project_file(entry)
@@ -51,7 +58,32 @@ def validate(args,result,times):
         raise ValueError('Expected a nonempty HTML build')
     if hashlib.sha256(page.read_bytes()).hexdigest()!=report.get('sha256'):
         raise ValueError('Build changed after playtest')
-    evidence(report,result['decision']=='complete')
+    evidence(report,final)
+    return report
+
+
+def fingerprint(report):
+    frames=[]
+    if report['decision']=='approve':
+        frames=[principal.capture(report['frames'][key]).hex() for key in ('desktop','phone')]
+    return hashlib.sha256(json.dumps([report,frames],sort_keys=True).encode()).hexdigest()
+
+
+def linked(args,report,final):
+    import loop
+    key=hashlib.sha256(report['writer'].encode()).hexdigest()
+    with loop.connect() as db:
+        state=loop.read(db,key)
+    if not state or state.get('web_run')!=args.run_id or not state['history'] or 'pending' in state:
+        raise ValueError('Require a checked web loop for this run')
+    last=state['history'][-1]
+    if last.get('play_hash')!=fingerprint(report) or last['revision']!=loop.git('rev-parse','HEAD'):
+        raise ValueError('Play evidence differs from the checked candidate')
+    if final:
+        if not loop.verify(state)['verified']:
+            raise ValueError('Missing independent approval or tests')
+    elif state['status']!='continue' or len(state['history'])!=args.failures or loop.git('status','--porcelain'):
+        raise ValueError('Repair attempt does not match the live loop')
 
 
 def evidence(report,final):

@@ -6,13 +6,13 @@ then paste the following prompt. Keep the report and game private. This is a
 development test. No paid API runs or publication are required.
 
 ```text
-/sonnet-team Run one v4.9.7-rc1 web-game development trial in this fresh project.
+/sonnet-team Run one v4.10.0 web-game development trial in this fresh project.
 Use my existing Claude Code session. No Opus, extra Sonnet, paid APIs, remote
 services or publishing. Verify the installed version, actual model assignments,
 available browser and remaining allowance first. Stop if unavailable. Use a single low-effort Haiku scout and --new-entry index.html in the research
 handoff. You are the sole Sonnet. Write the core yourself at lead_after_waves.
 Use the default balanced route without --worker-writer or extra focus roles. Work in the foreground.
-Pin trusted tests before editing when available. Use --game-minutes 60 from the
+Pin trusted tests with --web-run RUN before implementation. Use --game-minutes 60 from the
 first plan and one stable run ID. Keep the original deadline on retry.
 
 Build one self-contained index.html. Make an original dusk harbor street
@@ -35,10 +35,11 @@ infer a visual pass from track data. Label emulation and any missing evidence.
 
 By minute 33 collect the runner observations and independent verdict. For a
 failure, submit one consolidated --play-report repair request. Allow at most
-one repair, freeze edits by minute 45 and repeat the checks with a fresh
+two repairs, starting the second before minute 33. Freeze edits by minute 45 and repeat the checks with a fresh
 reviewer. Stop at minute 60 or the approved usage limit, whichever comes first.
 Include both capture paths, all six visual observations and challenge per WEB-GAMES.md.
-Use the final --verified --play-report gate on the exact build. Do not invent
+Check every commit with loop.py check --review FILE --play-report REPORT.
+Require verify and release. Use the final --verified --play-report gate on the exact build. Do not invent
 worker IDs or results. Mark missing checks, missed deadline or absent review
 INCOMPLETE and preserve the last build. Do not restart a timed-out trial.
 

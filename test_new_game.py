@@ -78,6 +78,27 @@ class EmptyProjectTests(unittest.TestCase):
         with sqlite3.connect(self.root/'.git/sonnet-metrics.db') as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM holds').fetchone()[0],0)
 
+    def checked(self,row,start=True):
+        import test_suite
+        case=test_suite.SuiteTests()
+        case.root=self.root
+        if start:
+            case.spec=dict(focus=[sys.executable,'-c','pass'],regression=[sys.executable,'-c','exit(0)'],
+                           protect=['suite.json'])
+            case.write_plan()
+            case.cli('start','a','hard','12000','a','--suite','suite.json','--web-run','trial')
+        case.commit()
+        state=case.cli('status','a')
+        record=dict(session_id=row['reviewer'],type='result',is_error=False,
+                    modelUsage={'claude-haiku-5-5':{'outputTokens':65}},
+                    result=dict(task='a',run_id=state['run_id'],author='a',revision=case.git('rev-parse','HEAD'),
+                                suite=state['suite']['digest'],decision=row['decision'],evidence='Replay'))
+        path=self.root/'.git'/'review'
+        path.write_text(json.dumps(record))
+        (self.root/'.git/report').write_text(json.dumps(row))
+        return case.cli('check','--review',path,'--play-report','.git/report','a','100',row['reviewer'],
+                        '2000',code=int(row['decision']=='repair'))
+
     def test_retry_uses_the_same_scout_note_after_creation(self):
         self.handoff('arcade/start.html')
         (self.root/'arcade').mkdir()
@@ -86,8 +107,19 @@ class EmptyProjectTests(unittest.TestCase):
         import hashlib
         report=dict(run='trial',entry='arcade/start.html',sha256=hashlib.sha256(b'first attempt').hexdigest(),
                     writer='a',runner='b',reviewer='c',decision='repair',issues='Input missed')
-        (self.root/'repair.json').write_text(json.dumps(report))
-        self.assertEqual(self.plan('--failures','1','--play-report','repair.json')['waves'],BUILD)
+        self.checked(report)
+        def attempt(number):
+            return self.plan('--failures',str(number),'--play-report','.git/report')['waves']
+        self.assertEqual(attempt(1),BUILD)
+        self.assertFalse(attempt(2))
+        (self.root/'arcade/start.html').write_text('second attempt')
+        report.update(sha256=hashlib.sha256(b'second attempt').hexdigest(),reviewer='fresh')
+        self.checked(report,False)
+        self.assertFalse(attempt(1))
+        self.assertEqual(attempt(2),BUILD)
+        with sqlite3.connect(self.root/'.git/sonnet-metrics.db') as db:
+            db.execute('UPDATE game_clock SET started=started-2000')
+        self.assertFalse(attempt(2))
         self.assertEqual(self.plan('--failures','2')['decision'],'replan')
         self.assertEqual(self.plan('--verified')['decision'],'budget-stop')
 
@@ -140,6 +172,8 @@ class EmptyProjectTests(unittest.TestCase):
                    frames=dict(desktop='wide',phone='small'),challenge='Exit is visible after the bend')
         for name in ('wide','small'):
             (self.root/name).write_bytes(b'\x89PNG\r\n\x1a\n'+name.encode()*10)
+        self.assertEqual(self.verify_row(row),'budget-stop')
+        self.checked(row)
         self.assertEqual(self.verify_row(row),'complete')
         row['frames']['phone']='wide'
         self.assertEqual(self.verify_row(row),'budget-stop')
@@ -150,5 +184,5 @@ class EmptyProjectTests(unittest.TestCase):
         self.assertEqual(self.verify_row(row),'budget-stop')
 
     def verify_row(self,row):
-        (self.root/'report.json').write_text(json.dumps(row))
-        return self.plan('--verified','--play-report','report.json')['decision']
+        (self.root/'.git/report').write_text(json.dumps(row))
+        return self.plan('--verified','--play-report','.git/report')['decision']

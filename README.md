@@ -1,4 +1,4 @@
-# Sonnet Team 4.9.7-rc1
+# Sonnet Team 4.10.0
 
 One Sonnet lead designs, implements and polishes the core. Haiku handles research, testing and independent review. The planner selects only the needed workers from 28 on-demand Haiku 5.5 profiles. No other Sonnet or Opus workers run.
 
@@ -24,7 +24,7 @@ Restart an existing session after installing. Check `/agents` for `st-scout` and
 
 1. **Research once.** One scout checks the task and records the sources, recommended approach and a concrete check. Keep one task ID across retries.
 2. **Plan and dispatch.** The lead assigns the smallest suitable team, using Balanced by default. Launch only approved planner waves, check actual model assignments in `/tasks`, and stop if a budget or model check blocks dispatch.
-3. **Implement and verify.** Reproduce bugs before changing code. Run the focused check and regression suite on each repair. A fresh reviewer checks the evidence; a failed test blocks acceptance. Resume interrupted checks from the recorded state rather than launching them twice.
+3. **Implement and verify.** Reproduce bugs before changing code. Run the focused check and regression suite on each repair. Each pinned check requires a separate reviewer’s JSON verdict. A repair blocks acceptance even when tests pass and a failed test blocks acceptance. Resume interrupted checks from the recorded state rather than launching them twice.
 4. **Report the next step.** Give the result, checks run, gaps and next action. Keep private records local. No automatic schedules, publishing or paid runs.
 
 Budget reservations are local estimates, not a billing cap. The target is comparable quality at less than half the measured cost per accepted task against a matched Opus Team baseline. Live quality and cost savings are unverified.

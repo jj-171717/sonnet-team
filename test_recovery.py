@@ -24,7 +24,7 @@ class RecoveryTests(unittest.TestCase):
         case.write_plan()
         case.commit()
         case.start()
-        p=subprocess.Popen([*test_suite.PYTHON,test_suite.LOOP,'check','task','100','reviewer','2000'],
+        p=subprocess.Popen([*test_suite.PYTHON,test_suite.LOOP,'check','--review',case.report(),'task','100','reviewer','2000'],
                            cwd=case.root,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
         self.addCleanup(p.communicate)
         return self.wait_for_probe(case,p)

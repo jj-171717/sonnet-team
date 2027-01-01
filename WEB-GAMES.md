@@ -20,10 +20,30 @@ the cutoffs, keep workers in the foreground and check host wait limits.
 |---|---:|---|
 | 30% | 18 min | Save a playable file. Drop optional features first. |
 | 55% | 33 min | Finish runner checks and a fresh independent review. |
-| 75% | 45 min | Freeze edits after at most one consolidated repair. |
+| 75% | 45 min | Freeze edits after at most two consolidated repairs. |
 | 100% | 60 min | Finish retest and fresh review or report incomplete. |
 
-Before the first write, start the pinned loop when trusted tests are available.
+Before production edits pin trusted tests per RUNBOOK.md. Start with medium or
+hard and append --web-run RUN. Use the actual Sonnet session SID as author and
+writer. Without a trusted suite or original reviewer record report incomplete.
+For each clean commit create a private evidence folder keyed by RUN and SHA.
+Keep reports and screenshots there. Use only this revision's evidence. Run
+
+    python3 -B "$S/loop.py" check --review REVIEW --play-report REPORT SID SCORE REVIEWER SPENT
+
+Use the host review format in RUNBOOK.md. Copy its decision and reviewer ID
+into REPORT. For repair require continue and plan again with --failures 1,
+then --failures 2 only before 55% elapsed and with sufficient remaining budget.
+Use the same --play-report REPORT in each corresponding planner call.
+Rerun all tests with a new reviewer on each changed build. Never reset the
+clock. After approval require verify, release and the --verified plan.
+Missing evidence, exhausted attempts or any outstanding repair means incomplete.
+
+For racing, independently check car-to-car impact and wall recovery, grid
+fairness, timing gaps, steering after impact and lane transitions. Tap each
+button, finish a touch race and compare the HUD to rendered scene geometry.
+Record FPS, p95 frame time, draw calls, memory and device or mark UNKNOWN.
+Do not infer physical device performance from emulation.
 Require an early runnable checkpoint on disk. Keep one short brief.
 Send the first playable directly to the runner and reviewer before tuning.
 Avoid piecemeal follow-ups. For racing, hold gas from rest on the road and
@@ -32,7 +52,7 @@ Confirm the road visibly turns before steering becomes necessary. Compare
 actual motion and distance with the speed display. Record start, apex, edge
 and restart on desktop and a phone viewport. Label emulation honestly.
 
-Use --play-report PATH for both --failures 1 and --verified. Keep reports
+Use --play-report PATH for both repair attempts and --verified. Keep reports
 outside the checkout. Use run, entry (project-relative HTML path), sha256
 of that file, writer, runner and reviewer (lead and two separate worker session IDs).
 For a repair include decision set to repair and issues containing the one
@@ -81,7 +101,7 @@ The lead keeps sole writing responsibility.
 Use the planner's creative_owner and code_owner fields. For a failed check,
 pass the evidence to the same writer. Use `--failures 1` for one authorized
 repair, replay and fresh review. Keep the stronger working version and rerun
-regressions. On `--failures 2` stop dispatch and replan with the original lead.
+regressions. Use the second repair window above only for remaining defects.
 Respect the remaining budget and loop limits. Never start a paid run implicitly.
 
 ## Starting from an empty directory

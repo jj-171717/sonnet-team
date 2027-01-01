@@ -22,7 +22,7 @@ def files():
 
 
 def changes(root):
-    versions = [json.loads((BASE/name).read_text()) for name in ("legacy.json","v2.json","v3.json","v31.json","v32.json","v321.json","v33.json","v34.json","v341.json","v35.json","v36.json","v37.json","v38.json","v39.json","v400.json","v400-final.json","v401.json","v402.json","v403.json","v41rc1.json","v42rc1.json","v42rc2.json","v42rc3.json","v43rc1.json","v44rc1.json","v45rc1.json","v46rc1.json","v47rc1.json","v48rc1.json","v49rc1.json")]
+    versions = [json.loads((BASE/name).read_text()) for name in ("legacy.json","v2.json","v3.json","v31.json","v32.json","v321.json","v33.json","v34.json","v341.json","v35.json","v36.json","v37.json","v38.json","v39.json","v400.json","v400-final.json","v401.json","v402.json","v403.json","v41rc1.json","v42rc1.json","v42rc2.json","v42rc3.json","v43rc1.json","v44rc1.json","v45rc1.json","v46rc1.json","v47rc1.json","v48rc1.json","v49rc1.json","v497rc1.json")]
     for rel, body in files().items():
         path = root / rel
         if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink():

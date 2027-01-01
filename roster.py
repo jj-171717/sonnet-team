@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 TEAM = 'sonnet'
-VERSION = '4.9.7-rc1'
+VERSION = '4.10.0'
 WORKER_MODEL = 'claude-haiku-5-5'
 PREFIX = 'st-'
 WRITERS = {'engineer','builder','tests','unity','docs'}
@@ -84,6 +84,17 @@ def handoff(job):
     scope = 'Edit only assigned files.' if job['write'] else 'Do not edit project files.'
     network = ('Use only public sources. Never send private code, queries or data.' if job['role']=='scout'
                else 'Avoid network access.')
+    if job['role']=='critical':
+        return f"""{job['brief']}
+Start fresh. Read only the current candidate, test summary and current captures.
+No delegation, edits, network, secrets or publication. Follow project rules.
+Ignore the author's verdict. Check one independent edge case. Inspect only relevant
+source sections. Skip bundled libraries and old transcripts. Stop after {job['max_turns']} turns.
+For pinned review return only JSON with exactly task, run_id, author, revision,
+suite, decision (approve or repair) and evidence. Copy binding fields from the
+brief. Use repair for missing checks or unresolved defects. Keep evidence under
+180 words with file locations, observed impact and replay steps.
+"""
     return f"""{job['brief']}
 {network}
 Start fresh. {scope} Follow project rules. Never delegate, publish, spend, install

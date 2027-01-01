@@ -52,8 +52,18 @@ class SuiteTests(unittest.TestCase):
     def start(self,code=0):
         return self.cli('start','task','hard','12000','dev','--suite','suite.json',code=code)
 
+    def report(self,decision='approve',reviewer='reviewer'):
+        state=self.cli('status','task')
+        path=self.root/'.git'/'fixture-review.json'
+        row=dict(task='task',run_id=state['run_id'],author='dev',revision=self.git('rev-parse','HEAD'),
+                 suite=state['suite']['digest'],decision=decision,evidence='Replayed both tests')
+        record=dict(session_id=reviewer,type='result',is_error=False,
+                    modelUsage={'claude-haiku-5-5':{'outputTokens':65}},result=row)
+        path.write_text(json.dumps(record))
+        return path
+
     def check(self,code=1):
-        return self.cli('check','task','100','reviewer','2000',code=code)
+        return self.cli('check','--review',self.report(),'task','100','reviewer','2000',code=code)
 
     def test_red_regression_then_green(self):
         self.start()
@@ -171,7 +181,7 @@ class SuiteTests(unittest.TestCase):
     def test_reviewer_can_block_green_tests(self):
         self.candidate(CANDIDATE)
         self.start()
-        state = self.cli('check','task','80','qa','2000',code=1)
+        state = self.cli('check','--review',self.report('repair','qa'),'task','80','qa','2000',code=1)
         self.assertStages(state,['passed','passed'])
         self.assertEqual(state['status'],'continue')
 

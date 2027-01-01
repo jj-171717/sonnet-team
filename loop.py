@@ -71,6 +71,8 @@ def next_check(state):
     if not history:
         return 'Research once and pin the acceptance checks.'
     failed = failed_stage(history[-1])
+    if history[-1].get('decision')=='repair':
+        return 'Independent review requires repair. Address its findings on a new revision and retest.'
     if not failed:
         return 'Review the highest impact unmet requirement with independent evidence.'
     if len(history)>1 and failed_stage(history[-2])==failed:
@@ -129,7 +131,23 @@ def prepare_check(args,state):
     revision = git('rev-parse','HEAD')
     if 'suite' in state and any(item['revision']==revision for item in state['history']):
         raise ValueError('A pinned repair needs a new revision. Inspect the prior failure.')
-    return revision,commands(args,state)
+    steps=commands(args,state)
+    if 'suite' in state:
+        if not args.review:
+            raise ValueError('Pinned checks require check --review FILE before the session ID')
+        current=dict(revision=revision,reviewer=args.reviewer)
+        snapshot=dict(state,history=[current])
+        args.verdict=proof.review(args.review,snapshot,args.session,checking=True)
+        args.digest=hashlib.sha256(Path(args.review).read_bytes()).hexdigest()
+        if state.get('web_run'):
+            import webcheck
+            if not args.play_report or any(h['reviewer']==args.reviewer for h in state['history']):
+                raise ValueError('Require a play report and fresh reviewer')
+            row=webcheck.read_report(args.play_report,state['web_run'],args.verdict=='approve')
+            if row['writer']!=args.session or row['reviewer']!=args.reviewer:
+                raise ValueError('Play and independent review sessions differ')
+            args.play_hash=webcheck.fingerprint(row)
+    return revision,steps
 
 
 def check(args,state,prepared=None,active=lambda:True):
@@ -138,8 +156,13 @@ def check(args,state,prepared=None,active=lambda:True):
         clean = revision==git('rev-parse','HEAD') and not git('status','--porcelain')
         return active() and clean and suite.intact(state.get('suite'))
     outcome,tests = suite.execute(steps,run_test,unchanged)
-    passed = outcome['status']=='passed'
+    green = outcome['status']=='passed'
+    verdict=getattr(args,'verdict','unreviewed')
+    passed=green and verdict=='approve' and args.score==100
     advance(state,args.score,passed,args.reviewer,revision,args.spent)
+    if verdict=='unreviewed' and green and args.score==100 and state['status']=='continue':
+        state['status']='tested'
+    state['history'][-1].update(decision=verdict,play_hash=getattr(args,'play_hash',None),tests_passed=green,review_hash=getattr(args,'digest',None))
     state['history'][-1].update(exit_code=outcome['exit_code'],unchanged=outcome['unchanged'],
                                 error=outcome['error'],tests=tests)
 
@@ -147,6 +170,10 @@ def check(args,state,prepared=None,active=lambda:True):
 def start(args):
     state = begin(args.level,args.cap,args.author)
     state['route'] = getattr(args,'route','other')
+    if getattr(args,'web_run',None):
+        if not args.suite:
+            raise ValueError('Web runs require pinned tests')
+        state.update(web_run=args.web_run,limit=min(state['limit'],3))
     if getattr(args,'suite',None) is not None:
         if git('rev-parse','--show-prefix'):
             raise ValueError('Start from the Git project root')
@@ -246,6 +273,7 @@ def verify(state):
     clean = not git('status','--porcelain')
     pinned = 'suite' in state and suite.intact(state['suite'])
     valid = (state['status']=='accepted' and pinned and clean and latest.get('passed')
+             and latest.get('decision')=='approve' and latest.get('review_hash')
              and latest.get('revision')==current and latest.get('score')==100)
     return dict(verified=bool(valid),status=state['status'],tested_revision=latest.get('revision'),
                 current_revision=current,clean=clean,pinned=pinned)
@@ -295,6 +323,7 @@ def arguments():
 
 
 def start_fields(sub):
+    sub.add_argument('--web-run')
     sub.add_argument('level',choices=DEPTH)
     sub.add_argument('cap',type=int)
     sub.add_argument('author')
@@ -303,6 +332,8 @@ def start_fields(sub):
 
 
 def check_fields(sub):
+    sub.add_argument('--play-report')
+    sub.add_argument('--review',help='Independent host result for this candidate')
     sub.add_argument('score',type=int)
     sub.add_argument('reviewer')
     sub.add_argument('spent',type=int)

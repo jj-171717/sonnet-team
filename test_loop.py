@@ -66,8 +66,8 @@ class LoopTests(unittest.TestCase):
         self.assertEqual(run('stop'),{})
         self.repair(run)
         good = run('check',score=100,spent=2000,reviewer='qa',command=test)
-        self.assertEqual(good['best_verified']['revision'],loop.git('rev-parse','HEAD'))
-        self.assertEqual(good['status'],'accepted')
+        self.assertIsNone(good['best_verified'])
+        self.assertEqual(good['status'],'tested')
         self.assertEqual(run('stop'),{})
 
     def repair(self,run):

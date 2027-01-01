@@ -29,7 +29,7 @@ def receipt(record,arm):
         raise ValueError('Unreconciled '+arm+' session cost')
 
 
-def review(path,state,task):
+def review(path,state,task,checking=False):
     record=json.loads(Path(path).read_text(),object_pairs_hook=suite.unique_fields)
     if not isinstance(record,dict) or record.get('type')!='result' or record.get('is_error') is not False:
         raise ValueError('Require a successful reviewer session')
@@ -41,7 +41,11 @@ def review(path,state,task):
     models=record.get('modelUsage')
     if not isinstance(models,dict) or set(models)!={roster.WORKER_MODEL}:
         raise ValueError('Require the configured Haiku reviewer')
-    validate_review(record,task,state)
+    decision=validate_review(record,task,state)
+    if checking:
+        return decision
+    if decision!='approve':
+        raise ValueError('Require approval')
     return hashlib.sha256(reviewer.encode()).hexdigest()
 
 
@@ -54,12 +58,15 @@ def validate_review(record,task,state):
         row=json.loads(row,object_pairs_hook=suite.unique_fields)
     if not state.get('run_id'):
         raise ValueError('Start a new loop to bind release evidence')
-    required=dict(task=task,run_id=state['run_id'],author=state['author'],decision='approve',
+    if not isinstance(row,dict) or row.get('decision') not in ('approve','repair'):
+        raise ValueError('Require one explicit approve or repair decision')
+    required=dict(task=task,run_id=state['run_id'],author=state['author'],
                   revision=state['history'][-1]['revision'],suite=state['suite']['digest'])
-    if not isinstance(row,dict) or any(row.get(k)!=v for k,v in required.items()):
+    if set(row)!=set(required)|{'decision','evidence'} or any(row.get(k)!=v for k,v in required.items()):
         raise ValueError('Require approval bound to this task, author, revision and suite')
     if not isinstance(row.get('evidence'),str) or not row['evidence'].strip():
         raise ValueError('Missing review evidence')
+    return row['decision']
 
 
 def binding_id(state,session,revision):
@@ -70,6 +77,8 @@ def binding_id(state,session,revision):
 def bind(db,state,args,verification):
     if not verification['verified']:
         raise ValueError('Verify the clean pinned candidate first')
+    if hashlib.sha256(Path(args.review).read_bytes()).hexdigest()!=state['history'][-1]['review_hash']:
+        raise ValueError('Use the exact original checked review')
     identity=review(args.review,state,args.session)
     revision=verification['tested_revision']
     binding=binding_id(state,args.session,revision)

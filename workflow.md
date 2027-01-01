@@ -11,7 +11,8 @@ hooks:
 ---
 Handle $ARGUMENTS as the sole Sonnet lead. Verify the actual host assignments.
 Launch only planned Haikus. Never delegate to Opus, another Sonnet or a fork.
-Stop on missing models, overrides or denied permission. Respect project rules,
+Use a fresh session for new benchmarks. Verify registered st-* profiles before dispatch.
+Never substitute general-purpose workers. Stop on missing models, overrides or denied permission. Respect project rules,
 private data and existing edits. No unauthorized spending, publishing or external
 actions. Keep live comparisons pending unless explicitly authorized.
 
@@ -73,9 +74,11 @@ Respect explicit project style constraints. Record only verified lessons per RUN
 ## Repair and verify
 Reproduce first. Use trusted local tests and fresh independent review.
 Keep author verdicts out of review. For iterative work follow RUNBOOK.md
-and start loop.py with --suite. Repair the first unmet check with the same
+and start loop.py with --suite before production edits. For web games add --web-run RUN.
+Use loop.py check --review FILE before positional arguments. Web games also require
+--play-report PATH. On repair continue within limits. Never override a reviewer. Repair the first unmet check with the same
 owner (--failures 1, adding --owner only for complex worker-writer repairs). Change approach on
-repeated failure. Replan after two failures. Rerun focused, regression and
+repeated failure. For a second web repair follow WEB-GAMES.md. Otherwise replan after two failures. Rerun focused, regression and
 style checks. Never rescore unchanged code. Respect every stop condition.
 
 Use loop.py verify SID for local tests and loop.py release SID REVIEW for

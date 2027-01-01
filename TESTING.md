@@ -45,13 +45,15 @@ and caches out of source control. The following illustrates a normal complex rou
 ```sh
 S=.claude/skills/sonnet-team
 python3 -B "$S/loop.py" start example-01 medium 36000 builder --route full --suite loop-tests.json
-python3 -B "$S/loop.py" check example-01 85 reviewer 3000
+python3 -B "$S/loop.py" check --review /private/review.json example-01 85 reviewer 3000
 python3 -B "$S/loop.py" status example-01
 ```
 
 The example review score of 85 deliberately prevents acceptance. Supply the actual
 independent score, reviewer name and estimated tokens used. Keep the same session ID.
-After a repair commit, run check again. Each pinned attempt needs a new revision.
+Every pinned check requires an independent host result as described in
+[Release evidence](RUNBOOK.md#release-evidence). Green tests alone cannot override repair.
+After a repair commit, run check again with a fresh review. Each pinned attempt needs a new revision.
 Use `cancel example-01` to stop. Just before delivery run
 `python3 -B "$S/loop.py" verify example-01`. It exits 0 only for the accepted,
 clean, pinned revision. It exits 1 for stale or unaccepted evidence and 2 for

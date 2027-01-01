@@ -68,7 +68,7 @@ decision for the same request. Never change the schedule or start paid services.
    requirements as percent satisfied, rounded down. Never award 100 with an open
    issue. SPENT includes the lead and workers for this pass. Run the entire pinned
    suite on every pass, including after fixes, without supplying another command.
-   python3 -B .claude/skills/sonnet-team/loop.py check SID SCORE REVIEWER SPENT
+   python3 -B .claude/skills/sonnet-team/loop.py check --review /private/review.json SID SCORE REVIEWER SPENT
 4. Read JSON even on exit 1. Inspect the first failed stage in history[-1].tests.
    On continue, fix the failure and rerun the same suite immediately. The next
    pass starts with focus again. Send workers only changed evidence, the unmet
@@ -320,7 +320,8 @@ hint. This stores a stage, file identity, test pin, time and revision metadata.
 It never imports reviewer prose, prompts or executable commands into lessons.
 
 ## Release evidence
-Local loop verification covers tests only. For a release, use a unique author
+Every pinned check requires a fresh host review. Use the same unchanged file at release.
+The old single-command path can only report test results. For web games read WEB-GAMES.md first. For a release, use a unique author
 session ID when starting the loop and the actual reviewer session ID in check.
 Give an independent Haiku reviewer the task SID, run_id from status, author ID, candidate SHA,
 suite digest from loop status, diff, requirements and test results. Keep the
@@ -331,7 +332,12 @@ host's successful JSON result outside the checkout. Run this from the clean root
 The record must contain type=result, is_error=false, the matching session_id,
 and only the configured Haiku model with positive outputTokens in modelUsage.
 Its result must contain a JSON object with task, run_id, author, revision, suite,
-decision (approve) and nonempty evidence. Keep the record private. The check
+decision (approve or repair) and nonempty evidence. Supply exactly these seven
+result keys. A repair keeps the candidate unaccepted even with 100 and green
+tests. Check tests_passed separately from passed. Never infer usage from a
+reservation or invent a cost. Use consistent host measurements for SPENT. If
+unavailable report the gap. Keep critic inputs compact with a diff, current
+contact sheet and test summary. Expand only to investigate specific failures. Keep the record private. The check
 binds a reviewer session to one candidate in this Git project. It checks
 consistency, not authenticity. Validate the original session in the host.
 If unavailable, leave independent approval pending. Neither local checks nor

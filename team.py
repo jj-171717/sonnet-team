@@ -171,7 +171,8 @@ def audit_delivery(args,remaining):
 
 
 def base_delivery(args,remaining,entry):
-    if args.verified or args.failures>=2:
+    second=args.kind=='web-game' and args.failures==2 and args.play_report
+    if args.verified or (args.failures>=2 and not second):
         return [],'complete' if args.verified else 'replan'
     fresh = scout_covers_baseline(args,entry)
     if args.kind=='audit':
@@ -214,6 +215,8 @@ def implement(args,remaining,entry):
 
 
 def show(args):
+    if (args.kind=='web-game' or args.visual) and not args.run_id:
+        raise SystemExit('Use --run for browser delivery')
     result = spending.plan(args,MODES[args.mode][1],candidate)
     result.update(version=roster.VERSION,team=roster.TEAM,lead_model=roster.TEAM,
                   worker_calls=roster.counts(result['waves']))
