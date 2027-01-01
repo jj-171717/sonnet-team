@@ -1,10 +1,14 @@
-# Sonnet Team 4.6.0-rc1
+# Sonnet Team 4.7.0-rc1
 
 **One Sonnet lead, 28 on-demand Haiku 5.5 profiles, zero Opus calls.** The same
 lead sets direction and accepts the work. Every worker, including the planner,
 engineer and auditor, runs on Haiku in every mode. Only launch the small subset
 selected for each task. Requires Python 3.11+ and Claude Code with access to
 these models and effort settings. The installer uses no API keys.
+
+## What changed in 4.7.0-rc1
+
+Balanced complex tasks stop when full coverage cannot fit and compact evidence is insufficient. [Release evidence](RUNBOOK.md#release-evidence) now binds a separate review record to the tested revision. Use the repository checkout for gate.py, compare.py and efficiency.py. Upgrades leave old files intact.
 
 ## What changed in 4.6.0-rc1
 
@@ -228,7 +232,7 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
 The installer leaves global settings alone. It upgrades recognized unmodified
-files through v4.5.0-rc1, backing up changes with .pre-v4-6-0-rc1. Modified files
+files through v4.6.0-rc1, backing up changes with .pre-v4-7-0-rc1. Modified files
 stop preflight. Back up .claude first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
@@ -316,7 +320,7 @@ is intercepted. The lead must follow the workflow. A failed launch retains its c
 Feature plans sequence failing and passing tests separately. Complex work can fall
 back to six Haiku calls on a smaller allowance. For normal Eco work the scout covers the first diagnosis,
 leaving 10,000 estimated tokens for delivery. If a separate diagnosis is required,
-the complex route needs 12,000 tokens after research. Reduced audits cover a sample only. Reinstall after updating.
+the complex route needs 14,000 estimated tokens after research or 12,000 with qualified compact evidence. Reduced audits cover a sample only. Reinstall after updating.
 
 ### 3.2.1 game routing
 
@@ -393,8 +397,8 @@ too few fresh pairs returns it to the full route. P90 is the historical 90th
 percentile of whole-task USD. This rule compares two internal routes, not Opus.
 
 All high-risk complex plans stop below 18,000 estimated
-tokens to retain the full Haiku review. For normal risk, Eco and smaller
-budgets still use the existing limited routes. No API calls are made by the planner.
+tokens to retain the full Haiku review. For normal risk, explicit Eco retains a limited route. Balanced
+stops if neither full nor qualified compact work fits. No API calls are made by the planner.
 
 ## 3.6 automatic fallback after an unsuccessful task
 

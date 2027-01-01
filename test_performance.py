@@ -70,7 +70,7 @@ class PerformanceTests(unittest.TestCase):
             data = dict(type='result',session_id=str(index),is_error=False,result='private text',
                         duration_ms=1000*row.pop('seconds'),total_cost_usd=float(row.pop('usd')))
             models = ['claude-opus-x','claude-haiku-5-5'] if row['arm']=='opus' else ['claude-sonnet-x','claude-haiku-5-5']
-            data['modelUsage'] = dict.fromkeys(models,{})
+            data['modelUsage'] = dict.fromkeys(models,dict(outputTokens=10,costUSD=data['total_cost_usd']/2))
             (self.root/row['result_file']).write_text(json.dumps(data))
 
     def test_archive_replay_and_duplicate_prevention(self):

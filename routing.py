@@ -60,14 +60,16 @@ def policy(rows):
                 compact_p90_usd=small['p90_usd'],full_p90_usd=full['p90_usd'])
 
 
+def qualified(stats):
+    return stats['compact'] and stats['compact_p90_usd']<=stats['full_p90_usd']
+
+
 def select(waves,risk,mode,stats):
     blocked = stats.get('suspended') or stats['reason'] in ('quality loss','compact regression')
-    if blocked and ['builder'] in waves and ['critical'] in waves:
-        return []
-    if risk=='normal' and mode=='balanced' and stats['compact'] and ['engineer'] in waves:
-        # Average savings can hide occasional expensive retries.
-        if stats['compact_p90_usd']>stats['full_p90_usd']:
-            return waves
+    if ['builder'] in waves and ['critical'] in waves:
+        if blocked or (mode=='balanced' and not qualified(stats)):
+            return []
+    if risk=='normal' and mode=='balanced' and qualified(stats) and ['engineer'] in waves:
         research = [wave for wave in waves if wave==['scout']]
         return research+[['debug'],['tests'],['runner'],['builder'],['runner'],['critical']]
     return waves

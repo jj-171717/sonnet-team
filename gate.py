@@ -7,6 +7,7 @@ import random
 import re
 import sys
 import compare
+import proof
 
 
 def groups(data):
@@ -70,6 +71,7 @@ def reference_models(record,row):
 
 def session_metrics(record,row):
     check_models(record,row['arm'])
+    proof.receipt(record,row['arm'])
     reference_models(record,row)
     if type(record['is_error'])!=bool or (record['is_error'] and int(row['accepted'])):
         raise ValueError('Invalid or accepted error result')

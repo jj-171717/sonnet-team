@@ -95,7 +95,7 @@ For Python each stage also accepts {"unittest":["test_module.TestClass.test_case
 or {"unittest":["discover"]}. An optional extra object maps stage names to commands.
 No shell expansion. Avoid secrets, external services and automatic paid runs.
 Protect test sources and fixed inputs, never the implementation under repair.
-For an applicable benchmark with real matched trials, add gate.py as an extra
+For an applicable benchmark with real matched trials, add the source checkout’s gate.py as an extra
 check and pin the evidence. Without real trials mark Opus comparison unverified.
 Do not use cached tests or review scores as substitutes for current results.
 
@@ -239,7 +239,7 @@ planner retains mandatory coverage and high-risk checks, lists omissions and
 stops on a shortfall. Never combine lean and full audits. Never present a
 sample as a comprehensive review. The default audit still includes extras.
 
-Run python3 -B "$S/efficiency.py" private.csv on already collected observations.
+From the source checkout run python3 -B efficiency.py private.csv on already collected observations.
 The CSV header is task,setup,role,effort,score,checks,accepted,usd,critical.
 Each unique development task needs two rows with the same setup identifier.
 Compare one xhigh role (engineer, critic or critical) at high and xhigh.
@@ -287,7 +287,7 @@ The independent reviewer states one testable prediction and its impact.
 The lead checks the expected value against the requirement. Have the current
 runner run the approved, deterministic local probe from the clean Git root.
 
-    python3 -B "$S/replay.py" "$(git rev-parse HEAD)" one-debit -- python3 -B probe.py
+    python3 -B "$S/replay.py" --control GOOD_ROOT GOOD_SHA "$(git rev-parse HEAD)" one-debit -- python3 -B /absolute/path/probe.py
 
 The trusted probe prints one JSON object with exactly three fields, for example
 `{"check":"one-debit","expected":90,"actual":80}`. Use short sanitized scalar
@@ -304,7 +304,7 @@ Use from a clean project root. After a pinned failure, repair and successful
 verification, confirm the changed source caused the failed assertion.
 Run these commands separately when saving, inspecting or removing a reminder.
 
-    python3 -B "$S/lessons.py" save SID src/price.py
+    python3 -B "$S/lessons.py" save SID src/price.py --depends src/policy.py
     python3 -B "$S/lessons.py" show src/price.py
     python3 -B "$S/lessons.py" forget src/price.py
 
@@ -313,8 +313,32 @@ failed check must have exited 1 on an unchanged candidate. A clean first
 attempt has nothing to teach here. Inspect the failure yourself because a
 command exit alone cannot establish cause. Reuse on another task requires
 a clean descendant of the repair, matching source contents, skill version,
-test manifest and protected files. Recheck unpinned dependencies manually.
+test manifest and protected files. Repeat --depends for each relevant file. Recheck undeclared dependencies manually.
 Availability expires after seven days. The local Git loop database retains
 the record until replaced or forgotten. A miss means proceed without the
 hint. This stores a stage, file identity, test pin, time and revision metadata.
 It never imports reviewer prose, prompts or executable commands into lessons.
+
+## Release evidence
+Local loop verification covers tests only. For a release, use a unique author
+session ID when starting the loop and the actual reviewer session ID in check.
+Give an independent Haiku reviewer the task SID, author ID, candidate SHA,
+suite digest from loop status, diff, requirements and test results. Keep the
+host's successful JSON result outside the checkout. Run this from the clean root.
+
+    python3 -B "$S/loop.py" release SID /private/review.json
+
+The record must contain type=result, is_error=false, the matching session_id,
+and only the configured Haiku model with positive outputTokens in modelUsage.
+Its result must contain a JSON object with task, author, revision, suite,
+decision (approve) and nonempty evidence. Keep the record private. The check
+binds a reviewer session to one candidate in this Git project. It checks
+consistency, not authenticity. Validate the original session in the host.
+If unavailable, leave independent approval pending. Neither local checks nor
+review approval authorize publication, payment or a performance claim.
+
+For review replay provide a separate clean known-good checkout and full SHA
+with --control. Run the same trusted external probe in both roots. A failing
+control, inconsistent expectation or unstable result is inconclusive. Keep
+the original evidence when the baseline is unavailable. Use no external
+writes or network calls. For lessons list all relevant dependencies at save.

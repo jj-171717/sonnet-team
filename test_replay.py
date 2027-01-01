@@ -64,3 +64,13 @@ class ReplayTests(unittest.TestCase):
         script=PROBE.replace("coins=int(Path('coins').read_text())",
             f"flag=Path({str(flag)!r});coins=80 if flag.exists() else 90;flag.touch()")
         self.assertEqual(self.check([sys.executable,'-c',script])['status'],'inconclusive')
+
+    def test_control_cli(self):
+        with tempfile.TemporaryDirectory() as repo:
+            old=self.rev
+            self.git('worktree','add','--detach','-q',repo,old)
+            self.commit(80)
+            args=[sys.executable,'-B',Path(replay.__file__),'--control',repo,old,self.rev,'one-debit']
+            for script,expected in [(PROBE,1),(PROBE.replace('90','70'),2)]:
+                result=subprocess.run([*args,'--',sys.executable,'-c',script],cwd=self.root,capture_output=True)
+                self.assertEqual(result.returncode,expected,result.stderr)

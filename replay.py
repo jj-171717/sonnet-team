@@ -60,15 +60,29 @@ def mismatch(row):
     return type(row['expected'])!=type(row['actual']) or row['expected']!=row['actual']
 
 
+def controlled(root,args,command):
+    control,revision=args.control
+    if Path(control).resolve()==root.resolve() or revision==args.revision:
+        raise ValueError('Use a distinct known-good checkout and revision')
+    baseline=evaluate(Path(control),revision,args.check,command)
+    if baseline['status']!='not reproduced':
+        raise ValueError('Known-good control failed or could not be verified')
+    result=evaluate(root,args.revision,args.check,command)
+    if result['status']!='inconclusive' and json.dumps(result['expected'])!=json.dumps(baseline['expected']):
+        raise ValueError('Expected value differs between builds')
+    return dict(result,control=revision)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--control',nargs=2,required=True,metavar=('ROOT','REVISION'))
     parser.add_argument('revision')
     parser.add_argument('check')
     parser.add_argument('command',nargs=argparse.REMAINDER)
     args=parser.parse_args()
     command=args.command[1:] if args.command[:1]==['--'] else args.command
     try:
-        result=evaluate(Path.cwd(),args.revision,args.check,command)
+        result=controlled(Path.cwd(),args,command)
     except (ValueError,OSError,subprocess.SubprocessError) as error:
         parser.error(str(error))
     print(json.dumps(result))

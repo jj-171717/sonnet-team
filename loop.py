@@ -8,6 +8,7 @@ import sys
 import time
 sys.dont_write_bytecode = True
 import suite
+import proof
 from pathlib import Path
 
 DEPTH = dict(trivial=1,easy=2,medium=3,hard=5,extreme=8)
@@ -213,6 +214,9 @@ def process(args,session):
             return verify_pass(db,key,args)
         if args.action=='verify':
             return verify(read(db,key))
+        if args.action=='release':
+            state=read(db,key)
+            return proof.bind(db,state,args,verify(state))
         return transition(db,key,args)
 
 
@@ -231,9 +235,11 @@ def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest='action',required=True)
     subs.add_parser('stop')
-    for name in ('start','check','status','cancel','verify'):
+    for name in ('start','check','status','cancel','verify','release'):
         sub = subs.add_parser(name)
         sub.add_argument('session')
+        if name=='release':
+            sub.add_argument('review')
         if name=='start':
             start_fields(sub)
         if name=='check':

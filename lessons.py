@@ -52,7 +52,8 @@ def save(db,args,key):
     stage=loop.failed_stage(failure)
     if stage not in pin['stages']:
         raise ValueError('Missing failed stage')
-    item=dict(stage=stage,source=fingerprint(key),pin=pin,version=roster.VERSION,
+    deps={scope(d):fingerprint(scope(d)) for d in args.depends}
+    item=dict(stage=stage,dependencies=deps,source=fingerprint(key),pin=pin,version=roster.VERSION,
               failed=failure['revision'],repaired=loop.git('rev-parse','HEAD'),stamp=time.time())
     db.execute('INSERT OR REPLACE INTO lessons VALUES(?,?)',(key,json.dumps(item)))
     return dict(saved=True,stage=stage)
@@ -67,6 +68,8 @@ def show(db,key):
     if not 0<=age<TTL or item['version']!=roster.VERSION:
         raise ValueError('Expired reminder')
     loop.git('merge-base','--is-ancestor',item['repaired'],'HEAD')
+    if any(fingerprint(path)!=stamp for path,stamp in item['dependencies'].items()):
+        raise ValueError('Dependency changed')
     if fingerprint(key)!=item['source'] or not suite.intact(item['pin']):
         raise ValueError('Source or tests changed')
     return dict(stage=item['stage'],failed=item['failed'],repaired=item['repaired'],
@@ -92,6 +95,7 @@ def main():
         command=commands.add_parser(action)
         if action=='save':
             command.add_argument('session')
+            command.add_argument('--depends',action='append',default=[])
         command.add_argument('source')
     try:
         print(json.dumps(operate(parser.parse_args())))

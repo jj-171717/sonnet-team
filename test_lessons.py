@@ -71,3 +71,14 @@ class LessonTests(unittest.TestCase):
         self.learn()
         self.call('save','task','test_price.py',ok=False)
         self.call('show','../price.py',ok=False)
+
+    def test_dependency_changes(self):
+        self.case.check()
+        (self.case.root/'policy').write_text('v1')
+        self.case.candidate(test_suite.CANDIDATE)
+        self.case.check(code=0)
+        self.call('save','task','price.py','--depends','policy')
+        self.call('show','price.py')
+        (self.case.root/'policy').write_text('v2')
+        self.case.commit()
+        self.call('show','price.py',ok=False)

@@ -111,3 +111,13 @@ structure and recorded metrics. Verify the setup, task definitions, hidden
 tests and receipt provenance independently. This command makes no model
 calls and never awards parity. Keep records private. Use the existing paired
 gate with all 180 records to test both quality and strict cost thresholds.
+
+## Receipt checks in 4.7
+Run gate.py from the source checkout. Every model entry in an archived
+comparison needs positive outputTokens and costUSD. Itemized costs must
+match total_cost_usd within one millionth of a dollar. If a provider omits
+a breakdown or a failed run has incomplete usage, retain the attempt and
+leave the comparison unverified. Never drop it or fill in invented costs.
+Validate real receipts, missing sessions, tool charges, reviewer independence
+and the actual lead count externally. The gate cannot verify those from
+aggregate model names. Local checks make no claim about live savings.
