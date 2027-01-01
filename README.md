@@ -27,14 +27,20 @@ and reviews independently. A failed test or repair verdict blocks acceptance.
 The cost target is below half the matched Opus Team cost per accepted task.
 Live savings remain unverified.
 
+## Repository
+
+[Skill](skill/) · [Documentation](docs/) · [Tests](tests/) · [Benchmarks](benchmarks/)
+
+Run `python3 -B -m unittest discover` from the repository root.
+
 ## Reference guides
 
 | Need | Read |
 | --- | --- |
-| Scout handoff and evidence | [Research](RESEARCH.md) |
-| Role selection, budgets and recovery | [Runbook](RUNBOOK.md) |
-| Checkpoints and file ownership | [Coordination](COORDINATION.md) |
-| Regression tests and installation checks | [Testing](TESTING.md) |
-| Browser games | [Web games](WEB-GAMES.md) |
-| Claude Code retest prompt | [Copy the prompt](CLAUDE-TEST.md) |
-| Blind playtests, benchmarks and cost evidence | [Evaluation](EVALUATION.md) |
+| Scout handoff and evidence | [Research](docs/RESEARCH.md) |
+| Role selection, budgets and recovery | [Runbook](docs/RUNBOOK.md) |
+| Checkpoints and file ownership | [Coordination](docs/COORDINATION.md) |
+| Regression tests and installation checks | [Testing](docs/TESTING.md) |
+| Browser games | [Web games](docs/WEB-GAMES.md) |
+| Claude Code retest prompt | [Copy the prompt](docs/CLAUDE-TEST.md) |
+| Blind playtests, benchmarks and cost evidence | [Evaluation](docs/EVALUATION.md) |

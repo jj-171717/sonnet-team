@@ -6,23 +6,27 @@ from pathlib import Path
 
 import json
 import hashlib
-import roster
+import sys
 
 
 BASE = Path(__file__).resolve().parent
-SKILL = (BASE/'workflow.md').read_text(encoding='utf8')
+SOURCE = BASE/'skill'
+sys.path.insert(0,str(SOURCE))
+import roster
+
+SKILL = (SOURCE/'workflow.md').read_text(encoding='utf8')
 
 
 def files():
     result = {'agents/'+key:body for key,body in roster.definitions().items()}
     result['skills/sonnet-team/SKILL.md'] = SKILL
     for script in roster.RUNTIME:
-        result['skills/sonnet-team/'+script] = (BASE/script).read_text(encoding='utf8')
+        result['skills/sonnet-team/'+script] = ((BASE/'docs' if script.endswith('.md') else SOURCE)/script).read_text(encoding='utf8')
     return result
 
 
 def changes(root):
-    known = json.loads((BASE/'upgrade.json').read_text(encoding='utf8'))
+    known = json.loads((SOURCE/'upgrade.json').read_text(encoding='utf8'))
     for rel, body in files().items():
         path = root / rel
         if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink():
