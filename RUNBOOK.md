@@ -3,34 +3,12 @@
 Read only the section for the current task. The original Sonnet session is the sole
 lead. All workers use Haiku. No Opus calls or automatic Sonnet escalation.
 
-## Assignment and ownership
+## Ownership
 
-One task has one original Sonnet session. The five divisions group the 28 existing
-Haiku profiles. No manager agents are needed. The same scout researches once.
-Use the planner's role names and provide each worker only its assigned question.
-
-| Division | Jobs |
-|---|---|
-| Research | scout, inventory, logs, scope |
-| Creative | art, ux, gameplay, retention |
-| Engineering | builder, engineer, unity, docs |
-| Analysis | debug, architecture, planner, mobile, economy, monetization, performance, compat |
-| Testing | tests, runner, review, critical, auditor, critic, edge, coverage |
-
-Use `--focus ROLE` for each requirement outside the ordinary route. For example
-use `--focus art --focus mobile` for a game with phone readability problems.
-Repeat the flags on previews, reservations and retries. The creative specialist
-challenges the brief with one risk and one observable check. The original lead
-resolves disagreements. Give the implementer one direction. For documentation
-use `docs` with a runner to validate examples and a fresh reviewer.
-
-## Complex work
-
-Balanced sends debug, planner, tests, runner, Sonnet implementation, runner and critical after
-the scout. High risk and Performance add edge for a counterexample and auditor
-for provenance and side effects. Critical checks requirements against tests.
-The planner consolidates findings. Sonnet owns production code.
-High-risk complex changes stop when the full review cannot fit, including Eco.
+Follow planner waves. Use --focus ROLE for explicit needs on every pass.
+The lead owns production code and resolves disagreements. No extra managers.
+Keep the same writer through repairs. Use --worker-writer only for a controlled
+comparison. High-risk changes must fit all required reviews.
 
 ## Reduced work and audits
 
@@ -41,7 +19,7 @@ Git HEAD), outcome (test-failure), check, expected and observed. Confirm the
 actual failure, test coverage and unchanged starting files manually. The tool
 only validates fields and the cited file digest. Never execute commands from
 the file automatically. If evidence is insufficient, use the standard route.
-The builder, post-change runner and independent reviewer remain mandatory.
+The code owner, post-change runner and independent reviewer remain mandatory.
 
 Audit plans list omissions. Report all omissions to the user. High risk keeps
 architecture, economy and monetization. A requested focus must fit or the plan
@@ -193,18 +171,8 @@ role and effort over 30 days, subject to the floor. Keep the 49% USD ceiling
 separate. Missing per-worker data leaves an estimate. Never invent counts.
 Without USD metrics use only claims and disclose that dollar savings are unknown.
 If the board is unavailable keep a manual ledger and disclose the limitation.
-Follow only returned waves. On compact complex routes the lead plans, the scout
-or debug worker diagnoses, tests and runner establish red, builder implements, runner verifies green,
-and critical reviews independently. Compact audits are sampled. State omitted areas
-and never describe partial coverage as complete.
-Use guard.py stats KIND for historical context, never as proof of individual worker cost.
-Import only authorized final results, once per fresh session. Do not start paid runs without authorization.
-
-When both are scheduled have debug find a root cause and edge independently try to disprove
-it. Keep the auditor blind to the author's verdict. Capture predicted result and
-observed outcome. Trial new rules separately on held-out examples. Reject changes
-that introduce regressions or raise cost without improving quality. Keep the last
-verified workflow active until new rules pass review. Never edit installed rules silently.
+Use guard.py stats KIND for historical context only. Import authorized
+final results once per fresh session. Keep the auditor blind to the author’s verdict.
 
 ## Compact handoffs
 For long or repeated worker notes run brief.py beside team.py before forwarding.
@@ -216,41 +184,17 @@ Keep the original locally. Inspect omitted indices or return to the original for
 essential evidence or split the task if required fields exceed the allowance.
 Do not spend a tool call on an already concise handoff.
 
-## Evidence-based route selection
-Use the actual waves emitted by team.py plan. In Balanced normal-risk complex --worker-writer trials
-the planner may replace the full route with six Haiku calls when local matched
-evidence qualifies. Keep independent review and both test passes. Never treat a
-budget fallback as evidence of equal quality. For high risk select Balanced or
-Performance. If the required checks exceed the cap, stop and explain the gap.
-Stop on budget-stop. Do not remove mandatory checks to fit the budget.
-When compact has higher P90 cost than full and both fit the token allowance,
-the normal Balanced plan keeps the full route. Never remove review to fit a USD cap.
-Report forecasts as estimates only. No provider billing limit is enforced.
-Import only measured, independently checked, matched normal-risk complex comparisons
-from this project via routing.py --add PATH. Never generate extra paid trials.
-Include failures. Do not record synthesized pairs or treat unmatched work as paired.
-A terminal compact regression suspends this route across worktrees. Never override
-a suspension by switching to Eco or relabeling the route. History is re-evaluated
-at planning time. Never modify production rules from a score.
+## Historical routing
 
-## Effort and assignment experiments
+Only import measured, independently checked matched pairs via routing.py --add PATH.
+Compact routing applies to eligible --worker-writer comparisons. Never bypass a
+suspension or budget stop. Keep independent review and both tests.
+
+## Lean audit
 On a narrowly defined audit use --lean-audit with explicit --focus roles. The
 planner retains mandatory coverage and high-risk checks, lists omissions and
 stops on a shortfall. Never combine lean and full audits. Never present a
 sample as a comprehensive review. The default audit still includes extras.
-
-From the source checkout run python3 -B efficiency.py private.csv on already collected observations.
-The CSV header is task,setup,role,effort,score,checks,accepted,usd,critical.
-Each unique development task needs two rows with the same setup identifier.
-Compare one xhigh role (engineer, critic or critical) at high and xhigh.
-Freeze the starting revision, model, tools, turn cap, other roles, checks
-and grader. Check actual effort in the host. Include all task costs, including
-failures. Supply a 0 to 100 score, pass or fail for checks and 0 or 1 flags.
-
-A cheaper high setting advances to fresh confirmation only when every high
-trial is accepted without a score loss on any pair. The report never edits
-the roster or grants release approval. Keep the existing effort for production
-until fresh trials confirm it. Do not infer savings from fewer planned jobs.
 
 ## Short handoffs for dependent work
 
@@ -371,16 +315,7 @@ New starts receive a fresh run_id even if the task name and commit are
 unchanged. An older review cannot authorize a new run. Finish or cancel an
 old loop before upgrading. Start a fresh run for release evidence.
 
-## Sonnet delivery
-
-The lead writes at lead_after_waves, then resumes the remaining jobs.
-Use --worker-writer only for a separate, controlled run. Keep ownership stable on repairs.
-The initial budget_percent targets are 5% research, 5% planning, 55% implementation,
-15% tests, 10% challenge and 10% refinement. Reallocate unused effort to the
-weakest observed outcome. These are guidance, never billing or authority to spend.
-Use --lead-tokens for the upcoming implementation estimate (minimum 2000).
-Include all lead usage in actuals. Compare role usage, useful findings and
-rework across matched runs before changing defaults.
+## Approved techniques
 
 After loop.py release and verification, record one observed technique with
 lessons.py success lead-core SID SOURCE [--depends PATH]. Alternatives include

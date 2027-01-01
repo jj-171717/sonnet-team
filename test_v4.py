@@ -149,15 +149,15 @@ def released_scout():
 
 class UpgradeTests(unittest.TestCase):
     def test_unmodified_39_install_upgrades_and_edited_one_stops(self):
-        previous = json.loads((ROOT/'v39.json').read_text())
+        previous = json.loads((ROOT/'upgrade.json').read_text())
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder,'agents/st-scout.md')
             target.parent.mkdir()
             target.write_text(released_scout())
-            self.assertEqual(hashlib.sha256(target.read_text().encode()).hexdigest(),
+            self.assertIn(hashlib.sha256(target.read_text().encode()).hexdigest(),
                              previous['agents/st-scout.md'])
             install.install(Path(folder),False)
-            self.assertTrue(target.with_suffix('.md.pre-v4-10-0').exists())
+            self.assertTrue(target.with_suffix('.md.pre-v4-10-1').exists())
             target.write_text('edited by hand')
             with self.assertRaises(SystemExit):
                 install.install(Path(folder),False)

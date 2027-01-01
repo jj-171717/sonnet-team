@@ -6,7 +6,7 @@ then paste the following prompt. Keep the report and game private. This is a
 development test. No paid API runs or publication are required.
 
 ```text
-/sonnet-team Run one v4.10.0 web-game development trial in this fresh project.
+/sonnet-team Run one v4.10.1 web-game development trial in this fresh project.
 Use my existing Claude Code session. No Opus, extra Sonnet, paid APIs, remote
 services or publishing. Verify the installed version, actual model assignments,
 available browser and remaining allowance first. Stop if unavailable. Use a single low-effort Haiku scout and --new-entry index.html in the research

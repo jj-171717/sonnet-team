@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 TEAM = 'sonnet'
-VERSION = '4.10.0'
+VERSION = '4.10.1'
 WORKER_MODEL = 'claude-haiku-5-5'
 PREFIX = 'st-'
 WRITERS = {'engineer','builder','tests','unity','docs'}

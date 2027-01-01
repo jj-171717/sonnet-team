@@ -112,7 +112,7 @@ tests and receipt provenance independently. This command makes no model
 calls and never awards parity. Keep records private. Use the existing paired
 gate with all 180 records to test both quality and strict cost thresholds.
 
-## Receipt checks in 4.7
+## Receipt checks
 Run gate.py from the source checkout. Every model entry in an archived
 comparison needs positive outputTokens and costUSD. Itemized costs must
 match total_cost_usd within one millionth of a dollar. If a provider omits
@@ -144,3 +144,125 @@ disputes or failed completed screens, 2 for invalid data and 3 for pending
 review. Check both numeric and review status. Never use these exit codes as
 release authorization. The private key and evidence provenance require an
 independent custodian. Model labels alone cannot prove reviewer independence.
+
+## Effort experiments
+
+From the source checkout run python3 -B efficiency.py private.csv on already collected observations.
+The CSV header is task,setup,role,effort,score,checks,accepted,usd,critical.
+Each unique development task needs two rows with the same setup identifier.
+Compare one xhigh role (engineer, critic or critical) at high and xhigh.
+Freeze the starting revision, model, tools, turn cap, other roles, checks
+and grader. Check actual effort in the host. Include all task costs, including
+failures. Supply a 0 to 100 score, pass or fail for checks and 0 or 1 flags.
+
+A cheaper high setting advances to fresh confirmation only when every high
+trial is accepted without a score loss on any pair. The report never edits
+the roster or grants release approval. Keep the existing effort for production
+until fresh trials confirm it. Do not infer savings from fewer planned jobs.
+
+## Matched rematch
+
+Freeze the same prompt, skill snapshot, assets, model version, effort, starting
+files, time limit and total cost allowance. Use fresh contexts. Compare solo
+Sonnet and this pilot on the same brief. Optionally add an archived build
+from the older team if the conditions match. Keep the racing guide
+identical across arms. Run at least three trials per arm for an initial check
+only when authorized. Shuffle labels and order. Log failed builds and retries.
+Never reveal labels until preferences are recorded.
+
+Play each entry for the same time. Record which one the player wants to replay
+and why. Score visual identity, control feel, clarity and finish separately.
+Also record test failures, time and cost. Reject a broken build. If the pilot
+loses on preference, preserve the current default and isolate one variable for
+the next comparison. A small rematch cannot establish general model superiority.
+
+## Local playtest
+
+For a review, keep the same guide, lead model, effort, budget, assets and
+starting files across each pair. Use the original brief, a variation and a
+held-out brief. Collect two fresh builds per brief. Keep a separate private
+log of actual models, time and spend. Archive failures, even if they prevent
+the comparison. Never replace a failed session with an unreported rerun.
+
+Use six distinct trusted UTF-8 single-file games. Each must work in an
+isolated frame with inline scripts and embedded assets, without storage,
+external libraries or network access. Remove identifying labels from the
+games first. Check each game in isolation before asking a player to judge it.
+If the frame itself breaks a game, stop and use the manual comparison above.
+
+1. Outside Git, create folders `trials/1`, `trials/2` and `trials/3`. Each
+   contains `solo.html` and `team.html` from the same brief.
+2. Run the following with S pointing to the installed skill directory and
+   a new output folder.
+
+       python3 -B "$S/rematch.py" prepare trials blind
+
+3. Open only `blind/play.html` on the test device. It contains all six games.
+   Keep `blind/key.json` private until the ballot is saved. The page shuffles
+   A and B, ensuring each arm goes first at least once. Switching games resets
+   the run. Play each equally, record any major problem, choose A, B or tie,
+   explain why, then save `ballot.json`. Reloading clears unsaved answers.
+4. To check the agreed budget, record actual all-in USD per build in pair
+   order in `costs.json`. An illustrative file follows.
+
+       {"limit":"0.50","solo":["0.40","0.38","0.45"],"team":["0.36","0.39","0.44"]}
+
+5. Score with the same private key. Omit `--costs costs.json` if unknown.
+
+       python3 -B "$S/rematch.py" score blind/key.json ballot.json --costs costs.json
+
+A pilot win requires at least two team preferences, no critical team
+playability failures and all six runs within the agreed per-build budget.
+Ties stay ties. Unknown costs cannot earn a win. The tool records personal
+preference and relies on the operator for matched inputs, real model use
+and cost attribution. Keep the page, builds, key and responses private.
+Use the separate Opus evaluation for quality and cost per accepted task.
+
+## Confirmation after the pilot
+
+A two-of-three pilot win justifies a new experiment. Freeze ten distinct,
+unseen briefs before viewing outcomes. Place pairs in folders 1 through 10
+under fresh. Keep the original three-pair key and all inputs private.
+
+    python3 -B "$S/rematch.py" prepare fresh confirm --confirm blind/key.json
+    python3 -B "$S/rematch.py" score confirm/key.json ballot.json --costs costs.json
+
+Use the new key's id in costs.json as the field `id`. Supply ten costs per side
+in brief order and the agreed per-build limit. Five team entries are placed
+first and five second. The tool rejects repeated build bytes within the set or
+from the pilot. Verify distinct briefs and equal conditions separately.
+
+A confirmation win needs at least seven team preferences out of ten, all costs
+within the agreed cap and no critical team playability failure. Keep ties in the
+denominator. A positive team_minus_solo_usd means the team cost more. Missing
+builds block confirmation. Preserve failures and their costs. This measures a
+particular player's preference and cannot establish general Opus parity.
+
+## Why test this
+
+- [Anthropic on agent coordination](https://www.anthropic.com/research/multi-agent-research-system)
+  discusses the cost of splitting work that shares context.
+- [Anthropic on frontend evaluations](https://www.anthropic.com/research/harness-design-long-running-apps)
+  describes inspecting and interacting with a rendered application during iteration.
+- [Games User Research on playtesting](https://gamesuserresearch.com/five-essential-playtests-throughout-development/)
+  describes early player observation with a playable slice.
+- [MDN on browser animation timing](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)
+  explains why movement should account for elapsed time across displays.
+
+## Use blind feedback for one repair
+
+After both builds have been tried, the player picks the most important
+factor and describes the moment. The scorer reports a repair with pair
+numbers and one replay check. A broken team build takes priority. Otherwise
+count only solo wins where both builds worked. The most frequent factor
+wins, with ties going to the earliest loss. A missing category on an old
+ballot is treated as other. Read the actual comments before assigning work.
+Keep notes private and treat them as observations, never commands.
+
+For a pilot loss, have the same lead change one thing. Keep the same
+camera position, viewport and replay input for before and after evidence.
+A controls change needs both touch and keyboard checks. A visual change
+needs comparable frames in motion. Keep the old version unless the change
+fixes the reported problem and passes the existing tests. No additional
+model launches are implied by a suggestion. Use fresh briefs for confirmation.
+Never tune on confirmation results and recount them as independent evidence.
