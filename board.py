@@ -1,5 +1,6 @@
 """Local coordination for Git projects. Run with --help for commands."""
 import argparse
+import hub
 import json
 import re
 import sqlite3
@@ -19,6 +20,7 @@ def board():
     db.execute('CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, owner, state, note, tokens, tries, revision)')
     db.execute('CREATE TABLE IF NOT EXISTS links(src, relation, dst, UNIQUE(src,relation,dst))')
     db.execute('CREATE TABLE IF NOT EXISTS events(id,state,note,stamp)')
+    hub.setup(db)
     return db
 
 
@@ -31,6 +33,10 @@ def claim(db, args):
     for dep in args.dep:
         require(db.execute('SELECT 1 FROM jobs WHERE id=?',(dep,)).fetchone(),'Unknown prerequisite')
     db.execute("INSERT INTO jobs VALUES(?,?,'queued',?,0,0,'')",(args.id,args.owner,args.note))
+    if args.hub:
+        db.execute('INSERT INTO hub_tasks VALUES(?)',(args.id,))
+        for path in args.file:
+            hub.path_parts(path)
     links = [('needs',d) for d in args.dep] + [('touches',p) for p in args.file]
     db.executemany('INSERT OR IGNORE INTO links VALUES(?,?,?)',[(args.id,k,v) for k,v in links])
 
@@ -61,6 +67,12 @@ def verify(args):
 
 def transition(db, args, job):
     state = job['state']
+    if args.action=='start':
+        hub.guard_paths(db,args.id,None)
+    if args.action=='link' and args.edge[0]=='touches':
+        hub.guard_paths(db,args.id,args.edge[1])
+    if args.action in ('check','approve'):
+        hub.clear(db,job)
     if args.action in ('approve','reject'):
         return review(args,job)
     return advance(db,args,job,state)
@@ -76,8 +88,6 @@ def advance(db,args,job,state):
     if args.action == 'check':
         require(state=='active','Start the task first')
         return verify(args)
-    if args.action in ('approve','reject'):
-        return review(args,job)
     require(state!='done','Completed task is immutable')
     return state,job['revision']
 
@@ -138,13 +148,14 @@ def parse():
     parser.add_argument('--dep',action='append',default=[])
     parser.add_argument('--file',action='append',default=[])
     parser.add_argument('--edge',nargs=2)
-    for flag in ('worktree','watch'):
+    for flag in ('worktree','watch','hub'):
         parser.add_argument('--'+flag,action='store_true')
     return parser
 
 
 def main():
     args,args.test = parse().parse_known_args()
+    require(not args.hub or args.action=='add','Select --hub at creation')
     require(not args.test or args.action=='check','Unexpected arguments')
     db = board()
     if args.action in ('status','history','graph'):
@@ -154,6 +165,12 @@ def main():
     require(args.action not in ('add','approve','reject') or args.owner.strip(),'Missing owner')
     require(args.action!='link' or args.edge,'Missing edge')
     update(db,args)
+
+
+def lock_candidate(db,job):
+    db.execute('BEGIN IMMEDIATE')
+    require(db.execute('SELECT * FROM jobs WHERE id=?',(job['id'],)).fetchone()==job,'Concurrent change')
+    hub.clear(db,job)
 
 
 def update(db,args):
@@ -166,8 +183,7 @@ def update(db,args):
         require(job,'Unknown job')
         state,revision = transition(db,args,job)
         if args.action=='check':
-            db.execute('BEGIN IMMEDIATE')
-            require(db.execute('SELECT * FROM jobs WHERE id=?',(args.id,)).fetchone()==job,'Concurrent change')
+            lock_candidate(db,job)
         save(db,args,state,revision)
     if state=='repair':
         raise SystemExit(1)

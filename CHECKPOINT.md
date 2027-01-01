@@ -1,4 +1,4 @@
-# 4.1.0-rc1 engineering checkpoint
+# 4.2.0-rc1 engineering checkpoint
 
 One Sonnet lead and 28 Haiku profiles across five divisions. The original
 scout remains the only research entry. See RUNBOOK.md for assignment,
@@ -9,11 +9,27 @@ The game pilot has a separate ten-pair confirmation. All local fixtures are
 synthetic. Live browser interaction, model assignments, preference, actual
 cost per accepted task and the measured quality interval remain open.
 
+## Optional coordination pilot
+
+In a disposable Git repository, four 80-character fixture notes were addressed
+to engineer, runner, lead and review. Reading full board history once per role
+returned 16 note bodies. One inbox per role returned four. This is a comparison
+of delivery patterns only. The lead may already filter notes manually. No model
+usage, cost reduction or quality improvement was measured.
+
+The board checks file reservations on start and link under a write lock.
+After a third failed attempt a replacement task can reserve the files. Use
+this board version across all cooperating worktrees. Older clients do not
+enforce reservations.
+
 ## Next steps
 
 1. Run verify_playtest.py on a host with Chromium and confirm the configured models.
 2. Inventory compatible archived Opus Team trials. Keep baseline identities separate.
 3. With authorization and a fixed budget, compare three pairs of original games
    using identical briefs, tools, art guidance and time limits. Record actual costs.
+   Separately compare the normal board and optional hub on matched team runs.
+   Count handoff errors, failed attempts, blind preference and cost per accepted task.
+   Keep the hub opt-in until it improves outcomes within the cost target.
 4. Address the leading observed weakness. Hold ten fresh confirmation briefs
    and the final 30-task comparison apart from development.

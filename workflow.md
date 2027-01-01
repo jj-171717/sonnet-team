@@ -24,6 +24,9 @@ Report usage and estimated cost separately. Never claim savings from headcount.
 
 ## Output
 End every progress update and final response with a short **Next steps** line.
+On explicit hub requests, read COORDINATION.md and use --hub on the existing
+board. Relay targeted facts only to assigned roles. Keep one scout, one lead
+and the same launch budget. Resolve disputes before checking and approving.
 Name the next action and who owns it. If complete, state what remains to
 validate or that no further action is needed. A reminder never schedules work.
 
