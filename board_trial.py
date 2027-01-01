@@ -24,10 +24,10 @@ class Board:
         self.run('add game --owner engineer --file src/game.js'+(' --hub' if hub else ''))
         self.run('start game')
 
-    def run(self, command, *args, reject=None):
-        tool = 'hub.py' if command.split()[0] in ('inbox','ack','send','propose') else 'board.py'
+    def run(self, command, *args, reject=None, payload=None):
+        tool = 'hub.py' if command.split()[0] in ('inbox','ack','send','propose','post','pending','confirm') else 'board.py'
         result = subprocess.run([sys.executable,'-B',ROOT/tool,*command.split(),*args],
-                                cwd=self.path,capture_output=True)
+                                cwd=self.path,capture_output=True,input=payload)
         self.calls += 1
         self.output += len(result.stdout)+len(result.stderr)
         if result.returncode:
@@ -68,6 +68,20 @@ def delivery(board, count):
         raise RuntimeError('Missing, duplicate or misdirected payload')
     return dict(arm='hub' if board.hub else 'normal',requested=count,delivered=len(actual),
                 blocked=count-len(actual),calls=board.calls,reads=board.reads,output_bytes=board.output)
+
+
+def grouped(count):
+    with tempfile.TemporaryDirectory() as path:
+        board = Board(path,True)
+        rows = [[*ROUTES[i%4],f'n{i}',f'Note {i} '.ljust(80,'x')] for i in range(count)]
+        board.run('post game 1',payload=json.dumps(rows).encode())
+        messages = json.loads(board.run('pending game 1'))
+        if [[r[k] for k in ('sender','recipient','key','body')] for r in messages]!=rows:
+            raise RuntimeError('Incorrect digest')
+        acknowledgements = [[r['recipient'],r['key']] for r in messages]
+        board.run('confirm game 1',payload=json.dumps(acknowledgements).encode())
+        return dict(arm='batch',requested=count,delivered=len(messages),calls=board.calls,
+                    reads=1,output_bytes=board.output)
 
 
 def pair(count):
@@ -131,7 +145,8 @@ def live(rows):
 
 
 def offline():
-    return dict(kind='offline fixtures',delivery=[pair(n) for n in (1,4,8,9)],
+    return dict(kind='offline fixtures',batch=[grouped(n) for n in (1,4,8)],
+                delivery=[pair(n) for n in (1,4,8,9)],
                 automatic_blocks=dict(normal=guards(False),hub=guards(True)))
 
 

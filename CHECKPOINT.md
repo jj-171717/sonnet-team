@@ -1,4 +1,4 @@
-# 4.2.0-rc1 engineering checkpoint
+# 4.2.0-rc2 engineering checkpoint
 
 One Sonnet lead and 28 Haiku profiles across five divisions. The original
 scout remains the only research entry. See RUNBOOK.md for assignment,

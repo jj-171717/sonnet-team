@@ -149,3 +149,30 @@ class HubTests(unittest.TestCase):
         self.assertEqual(self.hub('inbox game lead')['conflicts'],['camera'])
         self.hub('resolve game camera close')
         self.finish()
+
+    def batch(self,mode,items,attempt=1,fail=False):
+        result=subprocess.run([sys.executable,'-B',ROOT/'hub.py',mode,'game',str(attempt)],
+            input=json.dumps(items),text=True,cwd=self.root,capture_output=True)
+        self.assertEqual(result.returncode!=0,fail,result.stderr)
+        self.assertNotIn('Traceback',result.stderr)
+        return None if fail else json.loads(result.stdout)
+
+    def test_digest_requires_explicit_ack(self):
+        rows=[['art','engineer','color','More contrast'],['runner','lead','test','Pass']]
+        self.batch('post',rows)
+        digest=self.batch('pending',[])
+        self.assertEqual(len(digest),2)
+        self.assertEqual(self.batch('pending',[]),digest)
+        self.batch('confirm',[['engineer','color']])
+        self.assertEqual(self.batch('pending',[]),[digest[1]])
+
+    def test_atomic_batches(self):
+        good=['art','engineer','color','Blue']
+        for bad in [['art','review','bad','Leak'],['runner','lead','k',123],good[:-1],good*2]:
+            self.batch('post',[good,bad],fail=True)
+            self.assertEqual(self.batch('pending',[]),[])
+        self.batch('post',[good])
+        self.batch('confirm',[['engineer','color'],['lead','absent']],fail=True)
+        self.assertEqual(len(self.batch('pending',[])),1)
+        self.batch('post',[good]*9,fail=True)
+        self.batch('pending',[],2,True)

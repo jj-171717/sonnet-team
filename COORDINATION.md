@@ -85,3 +85,23 @@ then check the combined revision. Dependencies do not merge code.
 Resume with status and history after a restart. Notes, estimated token increments
 and graph edges persist in the common Git directory in team-board.db. No automatic
 background agents, session restart, billing telemetry or automatic merge.
+
+## Batch ready notes in the lead session
+
+When several notes are ready at once, use the same local hub and current
+attempt number from board status. Never wait for unrelated work to fill
+a batch. Keep single sends for urgent dependencies.
+
+```sh
+team=.claude/skills/sonnet-team
+printf '%s\n' '[["art","engineer","exit","Light the exit"],["runner","lead","fps","Frame check passed"]]' | python3 "$team/hub.py" post game 1
+python3 "$team/hub.py" pending game 1
+# After forwarding just the addressed facts, confirm only delivered items.
+printf '%s\n' '[["engineer","exit"],["lead","fps"]]' | python3 "$team/hub.py" confirm game 1
+```
+
+Only the lead reads pending. Never send that list to a worker or reviewer.
+Reads leave the messages intact. Posting and confirming each accept one
+to eight rows on stdin. One invalid row cancels that entire operation.
+The eight-message task limit still applies across retries. The digest covers
+messages only. Check the lead inbox separately for disputes and dependencies.

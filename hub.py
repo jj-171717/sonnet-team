@@ -4,6 +4,7 @@ import json
 from pathlib import PurePosixPath
 import re
 import time
+import sys
 
 from roster import JOBS
 
@@ -141,31 +142,70 @@ COMMANDS = dict(send=(send,4),ack=(ack,2),inbox=(inbox,1),propose=(propose,3),
                 resolve=(resolve,2),remember=(memory,2),recall=(memory,1))
 
 
+BATCH = {'post','pending','confirm'}
+
+
+def batch_input(action):
+    if action not in ('post','confirm'):
+        return []
+    raw = sys.stdin.buffer.read(65537)
+    require(len(raw)<=65536,'Batch too large')
+    try:
+        items = json.loads(raw)
+    except (ValueError,RecursionError):
+        raise SystemExit('Expected JSON rows')
+    require(type(items)==list and 1<=len(items)<=8,'Supply one to eight rows')
+    return items
+
+
+def batch(db,args,job):
+    scope = (args.task,job['tries'])
+    require(args.fields==[str(scope[1])],'Specify the current attempt')
+    if args.action=='pending':
+        rows = db.execute('''SELECT sender,recipient,key,body FROM hub_messages
+            WHERE task=? AND attempt=? AND ack=0 ORDER BY rowid''',scope)
+        return [dict(row) for row in rows]
+    action = 'send' if args.action=='post' else 'ack'
+    for fields in args.items:
+        require(type(fields)==list and all(type(x)==str for x in fields),'Expected string fields')
+        dispatch(db,argparse.Namespace(action=action,task=args.task,fields=fields))
+    return dict(processed=len(args.items))
+
+
 def dispatch(db, args):
+    job = db.execute('SELECT * FROM jobs WHERE id=?',(args.task,)).fetchone()
+    require(job and enabled(db,args.task),'Add the task with --hub first')
+    if args.action not in ('remember','recall'):
+        require(job['state'] in ('active','review'),'Task is not running')
+    if args.action in BATCH:
+        return batch(db,args,job)
+    return single(db,args,job)
+
+
+def single(db,args,job):
     fn,size = COMMANDS[args.action]
     fields = args.fields
     require(len(fields)==size,'Incorrect field count. See COORDINATION.md')
     require(all(re.fullmatch('[a-zA-Z0-9_.-]{1,48}',x) for x in fields[:-1]),'Invalid name or key')
+    require(not re.search(r'[\ud800-\udfff]',fields[-1]),'Invalid Unicode')
     require(fields[-1].strip() and len(fields[-1])<=400,'Expected 1 to 400 characters')
-    job = db.execute('SELECT * FROM jobs WHERE id=?',(args.task,)).fetchone()
-    require(job and enabled(db,args.task),'Add the task with --hub first')
     if fn is memory:
         return fn(db,job,*fields)
-    require(job['state'] in ('active','review'),'Task is not running')
     return fn(db,(args.task,job['tries']),*fields)
 
 
 def main():
     from board import board
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=COMMANDS)
+    parser.add_argument('action',choices=sorted(set(COMMANDS)|BATCH))
     parser.add_argument('task')
     parser.add_argument('fields',nargs='*')
     args = parser.parse_args()
+    args.items = batch_input(args.action)
     with board() as db:
         db.execute('BEGIN IMMEDIATE')
         result = dispatch(db,args)
-    print(json.dumps(result or {'ok':True}))
+    print(json.dumps(result if result is not None else {'ok':True}))
 
 
 if __name__=='__main__':

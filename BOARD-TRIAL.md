@@ -71,3 +71,15 @@ that two identically labeled setups were actually identical. Cost per
 acceptance includes failed runs and is null when no run passed. Treat three
 pairs as exploratory. Keep the hub optional until independent repeats show
 a quality or reliability benefit within budget.
+
+## Batched comparison
+
+The same command now also runs a third arm. For messages already available
+together, the lead posts once, reads pending once and confirms after delivery.
+Including add and start, that takes five commands for one, four or eight notes.
+At four notes the grouped run returned 656 bytes, compared with 747 using
+individual inboxes. At eight notes it returned 1,253 bytes versus 1,356.
+At one note, individual dispatch is smaller (189 versus 208). Both need five
+calls. These counts exclude worker execution and any extra lead checks. No
+cost inference follows from command counts. Retain the single-read normal
+board for simple jobs. Never delay a blocking note to make a bigger batch.

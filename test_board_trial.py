@@ -4,6 +4,10 @@ import board_trial as trial
 
 
 class TrialTests(unittest.TestCase):
+    def test_grouped_delivery(self):
+        result=trial.grouped(8)
+        self.assertEqual((result["calls"],result["delivered"]),(5,8))
+
     def test_equal_delivery(self):
         normal,hub = trial.pair(4)
         self.assertEqual([r['delivered'] for r in (normal,hub)],[4,4])
