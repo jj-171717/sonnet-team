@@ -14,7 +14,7 @@ No command in this guide starts an agent, fetches a source or spends money.
 
     python3 -B "$S/guard.py" claim research order-12 36000 --role scout
 
-Send a fresh scout the goal and only the relevant information. In Eco mode,
+Give the scout the goal, the returned question and only relevant evidence. In Eco mode,
 include the discovery job in the plan's includes field if present. It replaces
 one overlapping discovery call, preserving the 14k allowance and all
 test and review stages. High-risk work keeps separate checks. Ask what the
@@ -40,7 +40,7 @@ A missing run ID returns no work. Keep the same allowance and run ID on retries.
 A blocked budget stops dispatch. Avoid squeezing tests out of a smaller mode.
 
 Record one to six project-relative file paths or public HTTPS references.
-For a [new standalone web game](WEB-GAMES.md#starting-from-an-empty-directory),
+For a [new standalone web game](WEB-GAMES.md),
 the same scout can supply `--new-entry` as evidence of a missing build. This
 is the only case where a file or URL is optional for local work. The planner
 checks the target again before the first build. Keep the original handoff for
@@ -57,7 +57,21 @@ Without a Git project, use one scout and keep the same four fields in memory.
 When no worker or source is available, state the gap and identify any work the
 lead performed directly. There is no background job or automatic retry.
 
-Use the exact claim key research on the first pass. A claimed scout with no
-valid note leaves the planner waiting for evidence. The --researched flag
-also waits for the note. For confirmed invalid evidence, plan with --refresh
-and use a new claim key for that update. Omit --refresh after recording it.
+## Refresh only the evidence that changed
+
+Use the returned claim_key for each research dispatch. The first is research.
+Claim once before launch. A pending claim returns no waves. If a scout failed
+before recording anything, confirm it stopped before using --refresh once
+for recovery. Keep the same RUN, budget and task kind.
+
+A changed or missing file, expiry or missing external citation produces a
+targeted research request. Pass reason, recheck, unchanged and question to
+the scout. Revisit only affected conclusions. Recheck all evidence on expiry
+or an explicit --refresh for contradictory findings. Verify live sources
+manually. The unchanged list covers local file contents only.
+
+For an existing note, supply the returned key as --replace CLAIM_KEY to
+research.py. Include every still-relevant source and all three updated
+fields. A late result cannot overwrite a newer note. Use a new booking key
+for priced work. After saving, repeat the plan without --refresh.
+A failed or duplicate claim never authorizes another launch.

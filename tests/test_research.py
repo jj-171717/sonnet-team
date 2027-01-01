@@ -71,7 +71,8 @@ class ResearchTests(unittest.TestCase):
     def test_current_requires_an_external_reference(self):
         ready(self.root,'job','bug')
         self.assertEqual(self.plan('bug','--current')['division'],'research')
-        result = note(self.root,'job','bug','https://example.org/manual')
+        key=self.plan('bug','--current')['claim_key']
+        result=self.revise('--replace',key,'--source','https://example.org/manual')
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertEqual(self.plan('bug','--current')['division'],'delivery')
 
@@ -135,3 +136,67 @@ class ResearchTests(unittest.TestCase):
         self.assertFalse(self.plan('web-game','--failures','1')['waves'])
         self.assertEqual(self.plan('web-game','--failures','2')['decision'],'replan')
         self.assertEqual(self.plan('web-game','--verified')['decision'],'budget-stop')
+
+    def claim(self,key):
+        subprocess.run([sys.executable,'-B',ROOT/'guard.py','claim',key,'job','36000','--role','scout'],
+                       cwd=self.root,check=True,capture_output=True)
+
+    def revise(self,*args):
+        return subprocess.run([sys.executable,'-B',ROOT/'research.py','job','bug','--finding','changed',
+                               '--approach','check receipt','--check','retry',*args],
+                              cwd=self.root,capture_output=True,text=True)
+
+    def test_selective_refresh_and_no_duplicate_dispatch(self):
+        self.claim('research')
+        for path in ('spec','test'):
+            (self.root/path).write_text('v1')
+        self.assertEqual(self.revise('--source','spec','--source','./spec','--source','test').returncode,0)
+        self.assertEqual(self.plan()['research']['sources'],['spec','test'])
+        (self.root/'test').write_text('v2')
+        p=self.plan()
+        self.assertEqual(p['waves'],[['scout']])
+        self.assertEqual(p['recheck'],['test'])
+        self.assertEqual(p['unchanged'],['spec'])
+        self.assertNotEqual(p['claim_key'],'research')
+        self.claim(p['claim_key'])
+        self.assertEqual(self.plan()['waves'],[])
+        self.assertEqual(self.plan('bug','--refresh')['waves'],[])
+        args=['--replace',p['claim_key'],'--source','spec','--source','test']
+        self.assertEqual(self.revise(*args).returncode,0)
+        self.assertEqual(self.revise(*args).returncode,2)
+        self.assertEqual(self.plan('bug','--failures','1')['division'],'delivery')
+
+    def test_wait_for_contradiction_recheck(self):
+        ready(self.root,'job','bug')
+        key=self.plan('bug','--refresh')['claim_key']
+        self.claim(key)
+        self.assertEqual(self.plan()['decision'],'research')
+        self.assertEqual(self.plan()['waves'],[])
+
+    def test_missing_and_external_gap(self):
+        ready(self.root,'job','bug')
+        self.assertEqual(self.plan('bug','--current')['reason'],'external-required')
+        (self.root/'spec.md').unlink()
+        p=self.plan()
+        self.assertEqual(p['recheck'],['spec.md'])
+        self.assertEqual(p['reason'],'source-changed')
+        self.assertEqual(self.plan('bug','--remaining','1999')['decision'],'budget-stop')
+
+    def test_scout_question_matches_task(self):
+        self.assertNotEqual(self.plan('bug')['question'],self.plan('game')['question'])
+        self.assertEqual(self.plan('lookup')['claim_key'],'research')
+
+    def test_interrupted_scout_recovery(self):
+        self.claim('research')
+        self.assertFalse(self.plan()['waves'])
+        recovery=self.plan('bug','--refresh')
+        self.assertEqual(recovery['waves'],[['scout']])
+        self.claim(recovery['claim_key'])
+        self.assertFalse(self.plan('bug','--refresh')['waves'])
+        ready(self.root,'job','bug')
+        self.assertEqual(self.plan()['division'],'delivery')
+
+    def test_late_initial_note_cannot_overwrite(self):
+        ready(self.root,'job','bug')
+        self.assertEqual(self.revise('--source','spec.md').returncode,2)
+        self.assertEqual(self.plan()['research']['approach'],'Reuse the receipt ID')

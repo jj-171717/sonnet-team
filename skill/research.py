@@ -71,50 +71,115 @@ def fresh_entry(kind,value):
     return str(path)
 
 
+QUESTIONS = {
+    'lookup':'Which source directly answers the question, and what is uncertain?',
+    'trivial':'Which local constraint matters and what quick check confirms it?',
+    'docs':'Which implementation or example establishes the documented behavior?',
+    'bug':'What is the earliest reproducible failure and what would disprove its cause?',
+    'feature':'Which existing behavior can be reused and what acceptance test distinguishes success?',
+    'complex':'Which dependency is most likely to break and how can we isolate it?',
+    'game':'Which player action is most at risk and how can we replay it in Unity?',
+    'web-game':'What must the player see before the first input, and how can we test it on a phone?',
+    'audit':'Which requirement has the weakest evidence and what check would expose a gap?',
+}
+
+
+def sources(items):
+    refs={}
+    for item in items:
+        name=label(item)
+        if not name.startswith('https://'):
+            name=str(Path(name))
+        if name not in refs:
+            if len(refs)>=6:
+                raise ValueError('Supply at most six distinct sources')
+            refs[name]=reference(name)
+    return refs
+
+
+def previous(db,identity):
+    row=db.execute('SELECT data FROM notes WHERE id=?',(identity,)).fetchone()
+    return json.loads(row[0]) if row else None
+
+
+def refresh_key(note):
+    return 'research-'+guard.digest(json.dumps(note,sort_keys=True))[:24]
+
+
 def save(root,args):
-    refs = {label(item):reference(item) for item in args.source}
-    entry = fresh_entry(args.kind,args.new_entry) if args.new_entry is not None else None
-    if len(refs)>6 or not (refs or entry):
-        raise ValueError('Supply one to six sources')
-    note = dict(sources=refs,new_entry=entry,finding=label(args.finding),approach=label(args.approach),
-                check=label(args.check),time=time.time(),agent=roster.profile('scout')['agent'])
+    refs=sources(args.source)
+    entry=fresh_entry(args.kind,args.new_entry) if args.new_entry is not None else None
+    identity=key(args.run,args.kind)
     with sqlite3.connect(database(root)) as db:
         db.execute('CREATE TABLE IF NOT EXISTS notes(id PRIMARY KEY,data)')
-        db.execute('INSERT OR REPLACE INTO notes VALUES(?,?)',(key(args.run,args.kind),json.dumps(note)))
+        db.execute('BEGIN IMMEDIATE')
+        old=previous(db,identity)
+        if old and not args.replace:
+            raise ValueError('Existing handoff. Replan and use --replace with its current claim key.')
+        if args.replace:
+            if not old or refresh_key(old)!=args.replace:
+                raise ValueError('Research note changed. Replan before replacing it.')
+            if old.get('new_entry'):
+                if entry and entry!=old['new_entry']:
+                    raise ValueError('Cannot change game target')
+                entry=old['new_entry']
+        if not refs and (not entry or entry_path(entry).exists()):
+            raise ValueError('Supply current sources for existing work')
+        note=dict(sources=refs,new_entry=entry,finding=label(args.finding),approach=label(args.approach),
+                  check=label(args.check),time=time.time(),agent=roster.profile('scout')['agent'])
+        db.execute('INSERT OR REPLACE INTO notes VALUES(?,?)',(identity,json.dumps(note)))
 
 
-def valid(note,current):
-    if not 0<=time.time()-note['time']<TTL:
-        return False
-    if current and 'external' not in note['sources'].values():
-        return False
-    if not note.get('new_entry') and not note['sources']:
-        return False
-    return all(reference(k)==v for k,v in note['sources'].items())
+def changed(name,stamp):
+    try:
+        return reference(name)!=stamp
+    except (OSError,ValueError,RuntimeError):
+        return True
 
 
-def lookup(root,run,kind,current):
+def inspect_note(note,current,forced=False):
+    refs=note['sources']
+    if forced or not 0<=time.time()-note['time']<TTL:
+        return ('contradiction' if forced else 'expired'),list(refs),[]
+    stale=[name for name,stamp in refs.items() if changed(name,stamp)]
+    stable=[name for name in refs if name not in stale and refs[name]!='external']
+    if stale or not (refs or note.get('new_entry')):
+        return 'source-changed',stale,stable
+    if current and 'external' not in refs.values():
+        return 'external-required',[],stable
+    return None,[],stable
+
+
+def load_note(root,run,kind):
     if not database(root).is_file():
         return None
     with sqlite3.connect(database(root)) as db:
-        row = db.execute('SELECT data FROM notes WHERE id=?',(key(run,kind),)).fetchone()
-    if row:
-        note = json.loads(row[0])
-        try:
-            if valid(note,current):
-                return note
-        except (OSError,ValueError):
-            return None
-    return None
+        return previous(db,key(run,kind))
+
+
+def lookup(root,run,kind,current):
+    note=load_note(root,run,kind)
+    return note if note and not inspect_note(note,current)[0] else None
 
 
 def status(args):
-    if not args.run_id or args.refresh:
+    if not args.run_id:
         return None
-    root = Path(guard.git('rev-parse','--git-common-dir'))
+    root=Path(guard.git('rev-parse','--git-common-dir'))
     if guard.git('rev-parse','--show-prefix'):
         raise ValueError('Plan from the project root')
-    return lookup(root,args.run_id,args.kind,args.current)
+    note=load_note(root,args.run_id,args.kind)
+    if not note:
+        if args.refresh and guard.digest('research') in getattr(args,'research_claims',()):
+            args.recheck=dict(claim_key='research-recovery',reason='missing-note',recheck=[],unchanged=[])
+        return None
+    claim=refresh_key(note)
+    waiting=guard.digest(claim) in getattr(args,'research_claims',())
+    reason,stale,stable=inspect_note(note,args.current,args.refresh)
+    if not reason and not waiting:
+        return note
+    args.recheck=dict(claim_key=claim,reason=reason or 'pending',recheck=stale,unchanged=stable)
+    return None
 
 
 def verify_red(args,note):
@@ -145,18 +210,27 @@ def request(args,remaining):
                   route_evidence=None,lead_effort='medium',next='Use --run with a unique task ID')
     if not args.run_id:
         return result
-    if args.researched and not args.refresh:
-        return dict(result,next='Check the claimed scout. Record its result or refresh stale evidence.')
+    gap=getattr(args,'recheck',None)
+    result.update(gap or dict(claim_key='research',reason='new-task'))
+    result['question']=QUESTIONS[args.kind]
+    if args.current:
+        result['question']+=' Verify a current authoritative external source.'
+    if guard.digest(result['claim_key']) in getattr(args,'research_claims',()) or (args.researched and not gap):
+        return dict(result,next='Wait for the existing scout and record its evidence before replanning.')
     if remaining is not None and remaining<2000:
         return dict(result,decision='budget-stop',next='Insufficient research allowance')
+    if gap and gap['reason']!='missing-note':
+        result['question']='Recheck only the flagged evidence and its impact. '+result['question']
     return dict(result,waves=[['scout']],reserved=2000,decision='dispatch',includes=shared_job(args),
-                next='Record the scout handoff with research.py, then plan the same run again')
+                next=('Recheck flagged evidence, reconcile the conclusion and use research.py --replace CLAIM_KEY.'
+                      if gap and gap['reason']!='missing-note' else 'Record the scout handoff with research.py, then plan the same run again'))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run')
     parser.add_argument('kind')
+    parser.add_argument('--replace',help='Refresh claim key for the specific previous note')
     parser.add_argument('--source',action='append',default=[])
     parser.add_argument('--new-entry',help='Missing HTML entry for a new standalone web game')
     for name in ('finding','approach','check'):

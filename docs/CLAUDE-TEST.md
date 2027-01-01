@@ -6,11 +6,12 @@ then paste the following prompt. Keep the report and game private. This is a
 development test. No paid API runs or publication are required.
 
 ```text
-/sonnet-team Run one v4.10.2 web-game development trial in this fresh project.
+/sonnet-team Run one v4.10.3 web-game development trial in this fresh project.
 Use my existing Claude Code session. No Opus, extra Sonnet, paid APIs, remote
 services or publishing. Verify the installed version, actual model assignments,
 available browser and remaining allowance first. Stop if unavailable. Use a single low-effort Haiku scout and --new-entry index.html in the research
-handoff. You are the sole Sonnet. Write the core yourself at lead_after_waves.
+handoff. Use the planner question. Confirm an unchanged replan reuses the note
+without another launch or booking. You are the sole Sonnet. Write the core yourself at lead_after_waves.
 Use Balanced, --max-parallel 2 and --focus art --focus mobile. Work in the foreground.
 Give art the corner visibility check and mobile the touch layout check. Only run
 them together if independent. Compare planned peak with actual overlap.

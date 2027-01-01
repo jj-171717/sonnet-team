@@ -44,8 +44,10 @@ Before each worker claim a unique KEY with fixed CAP (14000 eco, 36000 balanced,
 When disjoint host results exist, sync each once using guard.py sync per
 RUNBOOK.md before further work. Stop on overrun. Unknown usage stays unknown.
 
-Research once through st-scout (key research). Check local evidence first,
+Research once through st-scout. Claim the returned claim_key and pass its question.
+Check local evidence first,
 use --current for changing facts. Follow RESEARCH.md, record and replan.
+Recheck flagged sources only. For replacement use --replace CLAIM_KEY.
 Reuse valid findings on retries. Outside Git track manually without claiming verification.
 
 ## Deliver
