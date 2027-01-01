@@ -114,3 +114,14 @@ failed stage before new scope. Check allowance before booking and keep enough
 for testing and review. A stop or stale record requires reassessment. Keep
 pending live evaluations separate from local fixture results. Verify the
 candidate and report the next step before advancing to another version.
+
+For multi-worker handoffs use packets.py --role ROLE per RUNBOOK.md.
+Use --wave N for repeat roles. Keep packets short to reduce
+duplication. Keep the original creative brief, risks and checks common.
+Relay each fact only to the assigned roles that need it for a dependency.
+A blocked packet needs a smaller scope or a shorter faithful summary.
+Never launch another worker to summarize. After a repeat failure, compare
+the two stage records and revisions. Change the approach only after checking
+the cause. A repeated stage name alone does not establish a repeated bug.
+Keep evidence local to the active task. Reuse an approved lesson only when
+its source revision, scope and expiration still match.

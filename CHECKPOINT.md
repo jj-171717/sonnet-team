@@ -1,4 +1,4 @@
-# 4.3.0-rc1 engineering checkpoint
+# 4.4.0-rc1 engineering checkpoint
 
 One Sonnet lead and 28 Haiku profiles across five divisions. The original
 scout remains the only research entry. See RUNBOOK.md for assignment,
@@ -26,6 +26,10 @@ this board version across all cooperating worktrees. Older clients do not
 enforce reservations.
 
 ## Next steps
+Offline development continues with seeded defects and clean controls for
+reviewers. Keep the effort profiles and standard audit unchanged pending
+matched cost and quality records. The following live steps remain on hold.
+
 
 1. Run verify_playtest.py on a host with Chromium and confirm the configured models.
 2. Run gate.py with --reference-only on the private Opus Team archive. Keep baseline identities separate.

@@ -251,3 +251,33 @@ A cheaper high setting advances to fresh confirmation only when every high
 trial is accepted without a score loss on any pair. The report never edits
 the roster or grants release approval. Keep the existing effort for production
 until fresh trials confirm it. Do not infer savings from fewer planned jobs.
+
+## Short handoffs for dependent work
+
+Use a private plan saved outside the project from the current team.py plan
+dispatch. Use an existing valid research note and the lead's single creative
+goal. Give every role the same checks and risks. Only put neutral instructions
+in those shared fields. Put scoped facts in evidence as sender, recipients and
+text. Use assigned role names, lead or the existing scout for sources.
+
+    {"goal":"Show the next turn","checks":["Restart twice","Check touch input"],"risks":["Narrow screen"],"evidence":[["scout",["engineer"],"Keep the marker above the car"],["lead",["review"],"Replay the first bend at phone size"]]}
+
+    python3 -B "$S/packets.py" plan.json --role engineer --chars 1000 --total-chars 5000 < notes.json
+
+Use the actual roles from your plan. Only relay the selected role's output.
+Without --role the mapping is for the lead alone. Rebuild when observations
+change. For repeated roles specify --wave with the one-based wave number. The
+selected packet excludes sources outside prior waves except lead and scout.
+The full mapping is a conservative size estimate. Give fresh stage-specific
+instructions from the lead. Do not send future evidence to an earlier wave.
+Refresh the mapping before later waves. Only the lead may address reviewers.
+Remove verdicts and scores first. Role names are routing labels, not identities.
+
+The helper removes exact duplicates within a field, counts every planned
+delivery including repeated workers, and refuses oversize packets without
+partial output. Limits are JSON characters, not tokens or dollars. They
+exclude any separate instructions. Keep the token and spend guards enabled.
+The helper never launches, claims or authorizes a worker. For a single short
+handoff skip the helper. For independent tasks skip cross-worker messages.
+Use declared dependencies to identify the affected recipients. Preserve all
+required checks, design decisions and risk evidence when shortening a brief.

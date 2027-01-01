@@ -60,14 +60,20 @@ def advance(state,score,passed,reviewer,revision,spent):
     state['status'] = decision(state,score,passed)
 
 
+def failed_stage(entry):
+    return next((t['name'] for t in entry.get('tests',[]) if t['status']=='failed'),None)
+
+
 def next_check(state):
-    if not state['history']:
+    history = state['history']
+    if not history:
         return 'Research once and pin the acceptance checks.'
-    tests = state['history'][-1].get('tests',[])
-    failed = next((t['name'] for t in tests if t['status']=='failed'),None)
-    if failed:
-        return f'Reproduce the failed check {failed} and repair its cause.'
-    return 'Review the highest impact unmet requirement with independent evidence.'
+    failed = failed_stage(history[-1])
+    if not failed:
+        return 'Review the highest impact unmet requirement with independent evidence.'
+    if len(history)>1 and failed_stage(history[-2])==failed:
+        return f'Change approach. Compare both {failed} failures before editing again.'
+    return f'Reproduce the failed check {failed} and repair its cause.'
 
 
 def hook(state):
