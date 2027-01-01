@@ -1,4 +1,4 @@
-# Sonnet Team 4.10.1
+# Sonnet Team 4.10.2
 
 One Sonnet lead designs, implements and polishes the core. Haiku handles research, testing and independent review. The planner selects only the needed workers from 28 on-demand Haiku 5.5 profiles. No other Sonnet or Opus workers run.
 
@@ -19,6 +19,12 @@ Restart an existing session after installing. Check `/agents` for `st-scout` and
 ```text
 /sonnet-team Reproduce the duplicate purchase bug, add a regression test, fix it and verify the result independently.
 ```
+
+## Parallel checks
+
+Run independent checks together within the mode limit. Use `--max-parallel 1`
+for sequential work. [Usage tracking](docs/RUNBOOK.md#host-results) can import
+separate Claude result files and block further work after an overrun.
 
 ## Acceptance
 

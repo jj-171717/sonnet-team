@@ -119,6 +119,8 @@ def candidate(args,remaining):
     principal.apply(args,result)
     if result['waves']:
         estimates = getattr(args,'estimates',{})
+        width=MODES[args.mode][0]
+        assignments.adapt(result,min(width,args.max_parallel or width),estimates)
         cost = allowance.total(result['waves'],estimates)+result.get('lead_reserve',0)
         if remaining is not None and cost>remaining:
             return spending.stopped('worker estimates exceed remaining allowance')
@@ -221,7 +223,10 @@ def show(args):
     result.update(version=roster.VERSION,team=roster.TEAM,lead_model=roster.TEAM,
                   worker_calls=roster.counts(result['waves']))
     assignments.describe(args,result)
-    if args.details:
+    if args.wave_details is not None:
+        index=args.wave_details-1
+        result['wave_jobs']=[roster.profile(name) for name in result['waves'][index]] if 0<=index<len(result['waves']) else []
+    elif args.details:
         result['jobs'] = [[roster.profile(name) for name in wave] for wave in result['waves']]
     print(json.dumps(result))
 
@@ -244,7 +249,9 @@ def configure_route(commands):
     route.add_argument('--remaining',type=int)
     route.add_argument("--risk",choices=["low","normal","high"],default="normal")
     route.add_argument("--verified",action="store_true")
-    route.add_argument('--details',action='store_true',help='Include native worker briefs for each wave')
+    detail=route.add_mutually_exclusive_group()
+    detail.add_argument('--wave-details',type=int,help='Show briefs only for this one-based wave')
+    detail.add_argument('--details',action='store_true',help='Include native worker briefs for each wave')
     route.add_argument('--current',action='store_true',help='Require a current external source')
     route.add_argument('--researched',action='store_true',help='Resume research, still require its note')
     route.add_argument('--refresh',action='store_true',help='Replace an invalidated handoff with one new scout')
@@ -254,6 +261,7 @@ def configure_route(commands):
 
 
 def configure_specialists(route):
+    route.add_argument('--max-parallel',type=int,choices=range(1,9),help='Lower the mode limit')
     route.add_argument('--lead-tokens',type=int,default=2000)
     route.add_argument('--visual',action='store_true',help='Require visual checks for an HTML feature')
     route.add_argument('--worker-writer',action='store_true',help='Use the previous implementation route')

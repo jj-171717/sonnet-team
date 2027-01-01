@@ -23,7 +23,11 @@ Define scope, files and tests. From the project Git root run
 
 Choose trivial, lookup, docs, bug, feature, complex, game (Unity), web-game
 or audit. Use high risk for purchases, saves or cross-system changes.
-Repeat required --focus flags. Report audit gaps. Request --details as needed.
+Repeat required --focus flags. Report audit gaps. Prefer --wave-details N for one wave or --details for all.
+Lower concurrency with --max-parallel N when needed. Run only independent
+read-only checks together. Give each a distinct question, evidence scope and
+stop condition. Share only relevant facts through packets.py. Merge duplicate
+findings once. Keep reviewers blind to the author's verdict.
 Read WEB-GAMES.md first for web-game (--game-minutes) or visual HTML (--visual).
 
 ## Dispatch
@@ -36,6 +40,9 @@ Before each worker claim a unique KEY with fixed CAP (14000 eco, 36000 balanced,
 90000 performance).
 
     python3 -B "$S/guard.py" claim KEY RUN CAP --role ROLE
+
+When disjoint host results exist, sync each once using guard.py sync per
+RUNBOOK.md before further work. Stop on overrun. Unknown usage stays unknown.
 
 Research once through st-scout (key research). Check local evidence first,
 use --current for changing facts. Follow RESEARCH.md, record and replan.

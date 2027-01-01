@@ -1,6 +1,8 @@
 """Local session metrics, scoped evidence and planned cost reservations."""
 import argparse
+import sys
 import allowance
+import meter
 import roster
 import hashlib
 import json
@@ -76,7 +78,8 @@ def balances(db,run,baseline):
     reference = money(baseline) if baseline is not None else None
     if any(money(base)!=reference for _,base,_ in rows):
         raise BaselineChanged('baseline changed')
-    spent = sum((money(amount) for _,_,amount in rows),Decimal(0))
+    actual=meter.costs(db,run)
+    spent=sum((max(money(amount),actual.get(job,0)) for job,_,amount in rows),actual.get(None,Decimal(0)))
     return reference,spent,{job for job,_,_ in rows}
 
 
@@ -130,6 +133,9 @@ def claim(db,run,key,cap,role=None):
         status = claim_status(db,run,job,cap)
         if status:
             return status
+        reference,spent,_=balances(db,run,None)
+        if reference and spent>limit(reference):
+            return 'blocked'
         estimate = allowance.estimates(db).get(role,2000)
         if allowance.used(db,run)+estimate>cap:
             return 'blocked'
@@ -185,7 +191,21 @@ def reconcile(db,run,key,amount):
                     remaining_usd=str(max(0,room)),over_usd=str(max(0,-room)))
 
 
+def sync(db,args):
+    db.execute('BEGIN IMMEDIATE')
+    meter.save(db,args)
+    run=args.run.strip()
+    totals=meter.totals(db,run)
+    reference,spent,_=balances(db,run,None)
+    tokens=allowance.used(db,run)
+    cap=db.execute('SELECT MIN(cap) FROM claims WHERE run=?',(run,)).fetchone()[0]
+    over=(cap is not None and tokens>cap) or (reference is not None and spent>limit(reference))
+    return dict(totals,planned_tokens_used=tokens,status='over budget' if over else 'recorded')
+
+
 def execute(db,args):
+    if args.action=='sync':
+        return sync(db,args)
     if args.action=='import':
         record(db,args.kind,json.loads(Path(args.file).read_text(encoding='utf8')))
     if args.action in ('import','stats'):
@@ -216,6 +236,13 @@ def configure_claim(commands):
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action',required=True)
+    sync_cmd=commands.add_parser('sync')
+    sync_cmd.add_argument('run')
+    sync_cmd.add_argument('file')
+    sync_cmd.add_argument('--book')
+    owner=sync_cmd.add_mutually_exclusive_group(required=True)
+    owner.add_argument('--lead',action='store_true')
+    owner.add_argument('--worker')
     actual = commands.add_parser('actual')
     actual.add_argument('run')
     actual.add_argument('key')
@@ -242,11 +269,16 @@ if __name__=='__main__':
     args = arguments()
     root = Path(git('rev-parse','--git-common-dir')).resolve()
     with setup(sqlite3.connect(root/'sonnet-metrics.db')) as db:
-        result = execute(db,args)
+        try:
+            result = execute(db,args)
+        except (ValueError,OSError,sqlite3.IntegrityError,InvalidOperation):
+            db.rollback()
+            print('Invalid or conflicting usage record',file=sys.stderr)
+            raise SystemExit(2)
         print(json.dumps(result))
     if args.action in ('reserve','claim') and result!='reserved':
         raise SystemExit(2)
     if args.action=='observe' and result!='recorded':
         raise SystemExit(2)
-    if args.action=='actual' and result['status']!='recorded':
+    if args.action in ('sync','actual') and result['status']!='recorded':
         raise SystemExit(2)

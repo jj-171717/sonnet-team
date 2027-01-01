@@ -2,11 +2,13 @@
 import math
 import time
 import roster
+import meter
 
 FLOOR = 2000
 
 
 def setup(db):
+    meter.setup(db)
     db.execute("""CREATE TABLE IF NOT EXISTS worker_usage(
         run, job, version, role, effort, estimate, tokens, stamp, PRIMARY KEY(run,job))""")
 
@@ -14,7 +16,8 @@ def setup(db):
 def used(db,run):
     rows = db.execute("""SELECT estimate,tokens FROM claims LEFT JOIN worker_usage
                        USING(run,job) WHERE run=?""",(run,))
-    return sum(max(estimate or FLOOR,tokens or 0) for estimate,tokens in rows)
+    lead=db.execute('SELECT COALESCE(SUM(inputs+outputs),0) FROM receipts WHERE run=? AND worker IS NULL',(run,)).fetchone()[0]
+    return lead+sum(max(estimate or FLOOR,tokens or 0) for estimate,tokens in rows)
 
 
 def record(db,run,job,role,estimate):

@@ -84,3 +84,32 @@ def describe(args,result):
     for name in ('engineer','builder','docs','unity'):
         if name in roles:
             result['implementation_owner'] = name
+
+
+def split_wave(wave,width,estimates):
+    """Split only within independent stages. Heavy workers can run alone."""
+    batch=[]
+    load=0
+    for role in wave:
+        cost=estimates.get(role,allowance.FLOOR)
+        if batch and (len(batch)>=width or load+cost>width*allowance.FLOOR):
+            yield batch
+            batch=[]
+            load=0
+        batch.append(role)
+        load+=cost
+    if batch:
+        yield batch
+
+
+def adapt(result,width,estimates):
+    before=result.get('lead_after_waves')
+    batches=[]
+    for index,wave in enumerate(result['waves']):
+        if index==before:
+            result['lead_after_waves']=len(batches)
+        batches.extend(split_wave(wave,width,estimates))
+    if before==len(result['waves']):
+        result['lead_after_waves']=len(batches)
+    result['waves']=batches
+    result['peak_parallel']=max(map(len,batches),default=0)

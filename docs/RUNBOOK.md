@@ -116,6 +116,39 @@ independent review and approve by a distinct reviewer ID. On failure diagnose,
 repair and repeat up to three attempts. Retest integration. If Git, tool access or
 commit permission is unavailable, use manual notes and report unverified gates.
 
+## Adaptive parallelism
+
+Keep each wave's dependencies intact. Eco, Balanced and Performance allow
+2, 4 and 8 simultaneous workers. Lower that ceiling with --max-parallel N.
+The planner splits a wave when combined role estimates exceed 2,000 tokens
+times its width. Expensive roles can run alone. Splitting changes concurrency
+and the Sonnet handoff index, never the number of required checks or the
+total reservation. peak_parallel is a plan, not measured concurrency.
+Use --wave-details N (starting at 1) to limit brief output. An empty wave_jobs
+means no jobs at that index. Never book twice to fetch a brief. With a saved
+dispatch, use packets.py for per-role evidence. No same-file parallel writing.
+
+## Host results
+
+For a completed, disjoint session with an authorized private JSON result use
+
+    python3 -B "$S/guard.py" sync RUN FILE --worker CLAIM_KEY
+    python3 -B "$S/guard.py" sync RUN FILE --lead
+
+Choose one command per result. For priced passes append --book BOOK_KEY.
+Use an existing role claim for a worker. Use only a separate lead-only record
+for --lead. Do not mix parent totals that include workers with worker results.
+Skip sync if the host cannot provide these records. Never fabricate a receipt.
+An exported result needs type=result, session_id, is_error, total_cost_usd
+and usage with input_tokens and output_tokens. Cache counters are optional.
+The local ledger retains numeric usage and hashed identifiers. Use opaque RUN IDs.
+It includes failures, rejects conflicting IDs and ignores identical replays.
+It reports cache reads and writes separately from the input plus output budget.
+The higher of the booked or reported USD applies per pass. Local plans and
+claims cannot interrupt active calls or enforce a provider billing limit.
+Exit 2 means stop and inspect. Overruns persist. Session USD does not measure
+subscription quota. Keep unreported costs unknown.
+
 ## Routing and usage controls
 Use low risk only for bounded, reversible work with clear tests. Normal is the default.
 Use high for cross-system changes, money, saves or unexplained regressions. Use
