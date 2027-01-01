@@ -12,6 +12,7 @@ The [optional board pilot](COORDINATION.md) adds targeted inboxes, dependency
 revisions, file reservations, conflict resolution and commit-scoped notes.
 Use `board.py add TASK --owner ROLE --hub` to opt in. The default routing and
 model count stay unchanged pending live comparisons.
+See the [board comparison and live scoring guide](BOARD-TRIAL.md).
 
 ## What changed in 4.1.0-rc1
 

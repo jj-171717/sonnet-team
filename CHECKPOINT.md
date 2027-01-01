@@ -10,6 +10,9 @@ synthetic. Live browser interaction, model assignments, preference, actual
 cost per accepted task and the measured quality interval remain open.
 
 ## Optional coordination pilot
+See the [matched board trial](BOARD-TRIAL.md) for the stronger single-read
+baseline, automatic conflict checks, delivery cap and live scoring protocol.
+
 
 In a disposable Git repository, four 80-character fixture notes were addressed
 to engineer, runner, lead and review. Reading full board history once per role

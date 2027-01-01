@@ -3,6 +3,7 @@
     "unittest": [
       "test_one_lead",
       "test_hub",
+      "test_board_trial",
       "test_structure",
       "test_performance.PerformanceTests.test_first_pass_release_boundary",
       "test_performance.PerformanceTests.test_missing_retry_data_cannot_pass",
@@ -54,6 +55,7 @@
     "fixture/scout-3.9.txt",
     "test_one_lead.py",
     "test_hub.py",
+    "test_board_trial.py",
     "test_rematch.py",
     "test_new_game.py",
     "test_structure.py"
