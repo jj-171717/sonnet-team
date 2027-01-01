@@ -281,3 +281,20 @@ The helper never launches, claims or authorizes a worker. For a single short
 handoff skip the helper. For independent tasks skip cross-worker messages.
 Use declared dependencies to identify the affected recipients. Preserve all
 required checks, design decisions and risk evidence when shortening a brief.
+
+## Review replay
+The independent reviewer states one testable prediction and its impact.
+The lead checks the expected value against the requirement. Have the current
+runner run the approved, deterministic local probe from the clean Git root.
+
+    python3 -B "$S/replay.py" "$(git rev-parse HEAD)" one-debit -- python3 -B probe.py
+
+The trusted probe prints one JSON object with exactly three fields, for example
+`{"check":"one-debit","expected":90,"actual":80}`. Use short sanitized scalar
+values of the intended type. Exit 0 for equality, 1 for mismatch, 2 for a
+harness error. Two matching observations are required. The wrapper exits 1
+for a reproduced mismatch, 0 for no reproduction and 2 for unresolved input,
+execution or consistency problems. Record the probe and result separately.
+A negative replay covers only this assertion. Keep all mandatory checks.
+Use disposable local state, no external writes and no secrets. A Git cleanliness
+check cannot isolate ignored files or external services. Stop on budget limits.
