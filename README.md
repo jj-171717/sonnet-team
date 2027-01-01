@@ -1,24 +1,31 @@
-# Sonnet Team 4.0.0
+# Sonnet Team 4.0.1
 
-One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
-current Claude Code with access to those models and per-agent effort settings.
-No dependencies or API keys in the installer.
+**One Sonnet lead, 28 on-demand Haiku 5.5 profiles, zero Opus calls.** The same
+lead sets direction and accepts the work. Every worker, including the planner,
+engineer and auditor, runs on Haiku in every mode. Only launch the small subset
+selected for each task. Requires Python 3.11+ and Claude Code with access to
+these models and effort settings. The installer uses no API keys.
 
 ## Simple web games
 
-Try the [browser game pilot](WEB-GAMES.md) with one creative owner.
-Choose `web-game` for this pilot. The existing `game` route targets Unity.
-The scout researches once, the lead builds and plays, and an independent reviewer
-checks the result. A rematch against solo Sonnet is still needed.
+Try the [browser game pilot](WEB-GAMES.md) with `web-game`. Keep `game` for Unity.
+The lead sets one creative brief. One Haiku scout researches, a runner checks
+the baseline, one Haiku engineer writes the whole playable slice, the runner
+tests it and a fresh Haiku reviewer checks the evidence. A blinded rematch
+against solo Sonnet is still needed.
 
-## What changed in 4.0.0
+## What changed in 4.0.1
 
-This version identifies every planned worker and brings the same repair protocol
-to [Opus Team](https://github.com/jj-171717/opus-team) and
-[Astra Team](https://github.com/jj-171717/astra-team). Each team retains its own
-models and usage ledger. A shared Git board coordinates file ownership. Unity
-implementation now has scoped edit tools. New route evidence starts with this
-version. Earlier benchmark results cannot qualify a new route.
+Full complex work used to allow three more Sonnet workers. Now every task
+keeps one Sonnet session through repairs and review. Before booking, the
+planner checks the selected installed files and forced model settings. Inspect
+the host's actual models before launch. The planner reports `lead_model` and
+`worker_calls` for the current phase. Add `--details` to see each worker's
+brief. Detailed instructions live in [the runbook](RUNBOOK.md) for use as needed.
+
+The shared repair protocol with [Opus Team](https://github.com/jj-171717/opus-team)
+and [Astra Team](https://github.com/jj-171717/astra-team) is unchanged. Each
+team has separate models and accounting. Earlier results cannot qualify a new route.
 
     python3 -B .claude/skills/sonnet-team/roster.py verify .claude/agents
     python3 -B .claude/skills/sonnet-team/team.py plan complex --run task-01 --details
@@ -117,13 +124,13 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
-No default model or global settings are changed. Only matching v1, v2, v3, v3.1, v3.2, v3.2.1, v3.3, v3.4, v3.4.1, v3.5, v3.6, v3.7, v3.8 or v3.9 files are upgraded,
-with .pre-v4-0-0 backups for changed files. Modified files stop preflight. Back up .claude
-first for full rollback. Restore that snapshot to undo installation.
+The installer leaves global settings alone. It upgrades recognized unmodified
+files through v4.0.0, backing up changes with .pre-v4-0-1. Modified files
+stop preflight. Back up .claude first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 
 ## Controls
-Five low, six medium, twelve high and two xhigh specialists. Eco uses two concurrent
+Five low, six medium, fourteen high and three xhigh specialists. Eco uses two concurrent
 jobs and a smaller sample for audits. Balanced uses four, performance eight. The
 planner prints waves, it never calls models. Claude Code runs workers when the lead
 follows workflow.md. Turn limits and tool lists are agent configuration. The runner
@@ -161,9 +168,11 @@ See [the local board guide](COORDINATION.md) for worktrees, checkpoints, live st
 
 ## Measuring progress toward Opus
 
-The complex route adds a Sonnet planner, engineer and independent auditor. The
-25 Haiku roles retain low, medium, high and xhigh effort. Eco uses Haiku helpers
-only. Start with python3 team.py plan complex --run task-01. See [the evaluation plan](EVALUATION.md).
+Target a score within three points of Opus with zero critical regressions and
+strictly less than half its measured USD per accepted task. The 49% planning
+ceiling needs a matched reference cost and whole-pass estimates. Include
+the lead, research, retries, tools and review. Only matched trials can show
+whether the new allocation meets the target. See [the evaluation plan](EVALUATION.md).
 
 ## 3.1 usage controls
 
@@ -274,7 +283,7 @@ No prompts or code are saved. The Git common directory stores hashed task IDs
 and metrics in sonnet-routes.db. Duplicate IDs are rejected within a version.
 
 When the full route fits, Balanced can choose six Haiku launches instead of nine
-mixed launches. This requires at least 12 distinct comparisons imported within
+Haiku launches. This requires at least 12 distinct comparisons imported within
 30 days, all compact checks passing, no critical regression, no score loss above
 three points on any pair, and at least 20% lower cost per accepted task.
 The planner recalculates on every eligible request. Disqualifying evidence or
@@ -282,7 +291,7 @@ too few fresh pairs returns it to the full route. P90 is the historical 90th
 percentile of whole-task USD. This rule compares two internal routes, not Opus.
 
 High-risk complex Balanced and Performance plans stop below 18,000 estimated
-tokens to retain the Sonnet specialists. Explicit Eco and smaller normal-risk
+tokens to retain the full Haiku review. Explicit Eco and smaller normal-risk
 budgets still use the existing limited routes. No API calls are made by the planner.
 
 ## 3.6 automatic fallback after an unsuccessful task
@@ -297,7 +306,7 @@ a failed clean check or incomplete review invalidates earlier qualifying history
 The planner chooses the full route if it fits. Otherwise it returns budget-stop,
 including in Eco. Fresh qualification requires 12 new qualifying comparisons.
 The reset timestamp is saved in the Git common directory's sonnet-loop.db.
-Version 3.5 comparison rows remain compatible. Unreadable history disables compact
+Only current-version rows count. Unreadable history disables compact
 routing until repaired. A cancelled task, timeout, launch failure, signal or dirty
 candidate cannot by itself invalidate the history. No unmatched task result is
 converted into a paired benchmark. No working files or branches are reverted.

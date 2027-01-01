@@ -1,10 +1,12 @@
-# 4.0.0 engineering checkpoint
+# 4.0.1 engineering checkpoint
 
-The initial 4.0.0 review strengthened focus tests, model checks, matched trials,
-research claims and upgrades. This revision adds a separate research handoff,
-native role checks and an opt-in single-owner web game pilot. See RESEARCH.md,
-TESTING.md and WEB-GAMES.md. Run the pinned suite from the repository root.
+One Sonnet lead sets direction and decides acceptance. All 28 worker profiles
+use Haiku, including planning, implementation and independent review. The
+normal scout handles every new task once. The browser pilot uses one Haiku
+writer. The planner checks selected installed profiles before reserving funds.
+Solo model sessions cannot qualify as team evidence.
 
-The available evidence is from offline tests. A new blind browser-game comparison
-and matched Opus results remain open. No quality, quota or spending win is claimed.
-Token spend is lead-reported. Imported route data and reviewer IDs require trust.
+Run the pinned suite from the repository root. See TESTING.md for replay.
+Offline tests cover routing, reservations and review controls. They cannot
+establish actual model use, quality or savings. A blind rematch against solo
+Sonnet and matched Opus evidence remain open. See WEB-GAMES.md and EVALUATION.md.

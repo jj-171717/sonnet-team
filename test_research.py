@@ -114,16 +114,17 @@ class ResearchTests(unittest.TestCase):
         ready(self.root,'job','web-game')
         for mode in team.MODES:
             result = self.plan('web-game','--mode',mode)
-            self.assertEqual(result['waves'],[['review']])
+            self.assertEqual(result['waves'],[['runner'],['engineer'],['runner'],['review']])
+            self.assertEqual(result['code_owner'],'st-engineer')
             self.assertEqual(result['creative_owner'],result['team'])
             self.assertEqual(result['before_review'],['build','play','inspect','refine','retest'])
-            self.assertFalse(result['jobs'][0][0]['write'])
+            self.assertFalse(result['jobs'][-1][0]['write'])
         self.assertIn(['unity'],team.plan('game','balanced',0))
 
     def test_browser_game_stops_if_review_cannot_fit(self):
         self.assertIn('web-game',team.ROUTES)
         ready(self.root,'job','web-game')
-        result = self.plan('web-game','--remaining','1999')
+        result = self.plan('web-game','--remaining','7999')
         self.assertEqual(result['decision'],'budget-stop')
         self.assertEqual(result['waves'],[])
         self.assertNotIn('before_review',result)
@@ -131,6 +132,6 @@ class ResearchTests(unittest.TestCase):
     def test_browser_game_repair_does_not_assign_a_second_builder(self):
         self.assertIn('web-game',team.ROUTES)
         ready(self.root,'job','web-game')
-        self.assertEqual(self.plan('web-game','--failures','1')['waves'],[['review']])
+        self.assertEqual(self.plan('web-game','--failures','1')['waves'],[['engineer'],['runner'],['review']])
         self.assertEqual(self.plan('web-game','--failures','2')['decision'],'replan')
         self.assertEqual(self.plan('web-game','--verified')['decision'],'complete')

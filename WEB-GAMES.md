@@ -1,45 +1,41 @@
 # Browser game pilot
 
-Choose `web-game` for a small original browser game when testing this approach.
-Keep `game` for Unity work. This pilot is a hypothesis about quality. Test
-whether keeping the creative decisions with one person improves the game.
+Choose `web-game` for a small original browser game and `game` for Unity.
+Give the existing Sonnet lead two decisions, the creative brief and acceptance.
+The normal first pass uses five Haiku launches across four profiles, including
+the single research pass. Reuse its findings for any active art guide.
+Budget the lead, all launches, context, tools, review and any repairs together.
 
-## One scout, one creative owner, one review
+## One brief and one code owner
 
-1. **Research once.** Use the normal scout. Inspect the actual brief, existing
-   files and applicable references. Return one concrete opportunity, one risk,
-   an approach and a way to test it. If an art guide already requires research,
-   this same note covers it. Reuse it for retries unless evidence changes.
-2. **Choose a direction.** The lead writes one sentence about the player
-   experience. Identify the first input, its immediate feedback, the skill
-   that improves with play, a loss condition and the reason to retry. Choose
-   a focal object, a lighting or color rule and three features that must still
-   read at phone size. Cut features that compete with that first experience.
-3. **Build one playable slice.** The lead owns the core code, camera, input,
-   art and UI. Start with a failing smoke check or a reproducible missing
-   behavior. Get a complete start, play, fail and restart sequence working
-   before adding menus, progression or effects. Keep one writer. No separate
-   design committee. Respect the project's asset and tool constraints.
-4. **Play and inspect.** Launch the real entry point. Try keyboard and touch
-   when relevant. Watch the first 30 seconds without developer hints. Check
-   the first action, fast motion, failure, immediate retry, resizing, background
-   and resume. Capture the same starting, action and failure views at phone and
-   desktop sizes. Check inputs against visible movement. Record errors, clamped
-   elapsed time after pause and any frame spikes. Identify real devices separately.
-5. **Refine and retest.** Select the largest observed problem. Change one thing,
-   replay the same inputs and compare equivalent views. Keep the stronger
-   version. Re-run the focused and regression checks. Never trade a broken
-   control for a better still. Revert only your own experimental change.
-6. **Independent review.** Only now send the review wave. Provide requirements,
-   the runnable entry point, evidence and diff without the author's verdict.
-   Ask for a concrete blocker and a replay step. If direct interaction is
-   unavailable, identify the limitation and keep live play unverified. Repair
-   within the same budget. Stop on a controller limit. Confirm the tested commit.
+1. **Research once.** The existing st-scout (low) reads the request, checks
+   the files and references and returns one opportunity, a risk, an approach
+   and a concrete test. The lead chooses the player fantasy, first input and
+   feedback, skill to master, failure and retry. Define one focal object,
+   a color or lighting rule and three features that must read on a phone.
+2. **Establish the baseline.** st-runner (medium) runs approved local checks
+   against the real entry point. Record a failing action or the missing entry
+   for a new game. Save comparable views if there is an existing build.
+3. **Build one playable slice.** st-engineer (xhigh) is the only writer. Keep
+   camera, controls, art, feedback and UI consistent. Finish start, play, lose
+   and restart before adding menus or upgrades. Respect the project's asset
+   and tool constraints. Include a repeatable smoke check.
+4. **Play and inspect.** st-runner executes approved browser checks. Observe
+   the first 30 seconds, using touch and keyboard as appropriate. Record
+   the first action, fast motion, failure, immediate retry, resize and tab
+   resume. Check actual movement, console errors and frame timing. Capture
+   start, action and failure at phone and desktop sizes. Label real devices,
+   emulation and missing evidence separately.
+5. **Review independently.** Give a fresh read-only st-review (high) the brief,
+   diff, captures, test output and replay steps without the author's verdict.
+   Identify the largest observable problem, if any. The lead accepts only
+   after the required checks pass. Never claim playtesting without interaction.
 
-The planner returns the lead in creative_owner and lists the required actions
-in before_review. Waves list subordinate workers. The host must actually run
-the game and collect evidence. A reviewer's name or a JSON field cannot do it.
-Estimate lead work when booking this pass. Never start a paid run implicitly.
+Use the planner's creative_owner and code_owner fields. For a failed check,
+pass the evidence to the same writer. Use `--failures 1` for one authorized
+repair, replay and fresh review. Keep the stronger working version and rerun
+regressions. On `--failures 2` stop dispatch and replan with the original lead.
+Respect the remaining budget and loop limits. Never start a paid run implicitly.
 
 ## Racing example
 
@@ -59,8 +55,9 @@ turns before adding scenery. A browser screenshot cannot prove phone performance
 ## Matched rematch
 
 Freeze the same prompt, skill snapshot, assets, model version, effort, starting
-files, time limit and total cost allowance. Use fresh contexts. Compare solo,
-the prior team workflow and this pilot on the same brief. Keep the racing guide
+files, time limit and total cost allowance. Use fresh contexts. Compare solo
+Sonnet and this pilot on the same brief. Optionally add an archived build
+from the older team if the conditions match. Keep the racing guide
 identical across arms. Run at least three trials per arm for an initial check
 only when authorized. Shuffle labels and order. Log failed builds and retries.
 Never reveal labels until preferences are recorded.

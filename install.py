@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 import hashlib
 import roster
-from roster import LIMITS, SONNET
+
 
 BASE = Path(__file__).resolve().parent
 SKILL = (BASE/'workflow.md').read_text(encoding='utf8')
@@ -13,14 +13,14 @@ SKILL = (BASE/'workflow.md').read_text(encoding='utf8')
 
 def files():
     result = {'agents/'+key:body for key,body in roster.definitions().items()}
-    result['skills/sonnet-team/SKILL.md'] = SKILL + roster.listing()
+    result['skills/sonnet-team/SKILL.md'] = SKILL
     for script in roster.RUNTIME:
         result['skills/sonnet-team/'+script] = (BASE/script).read_text(encoding='utf8')
     return result
 
 
 def changes(root):
-    versions = [json.loads((BASE/name).read_text()) for name in ("legacy.json","v2.json","v3.json","v31.json","v32.json","v321.json","v33.json","v34.json","v341.json","v35.json","v36.json","v37.json","v38.json","v39.json","v400.json")]
+    versions = [json.loads((BASE/name).read_text()) for name in ("legacy.json","v2.json","v3.json","v31.json","v32.json","v321.json","v33.json","v34.json","v341.json","v35.json","v36.json","v37.json","v38.json","v39.json","v400.json","v400-final.json")]
     for rel, body in files().items():
         path = root / rel
         if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink():
@@ -34,7 +34,7 @@ def changes(root):
         yield path,body
 
 def backup_path(path):
-    name = path.name+'.pre-v4-0-0'
+    name = path.name+'.pre-v'+roster.VERSION.replace('.','-')
     candidate = path.with_name(name)
     serial = 1
     while candidate.exists() or candidate.is_symlink():

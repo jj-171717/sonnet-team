@@ -68,7 +68,8 @@ class PerformanceTests(unittest.TestCase):
             row['result_file'] = f'run-{index}.json'
             data = dict(type='result',session_id=str(index),is_error=False,result='private text',
                         duration_ms=1000*row.pop('seconds'),total_cost_usd=float(row.pop('usd')))
-            data['modelUsage'] = {f"claude-{'opus' if row['arm']=='opus' else 'sonnet'}-x":{}}
+            models = ['claude-opus-x'] if row['arm']=='opus' else ['claude-sonnet-x','claude-haiku-5-5']
+            data['modelUsage'] = dict.fromkeys(models,{})
             (self.root/row['result_file']).write_text(json.dumps(data))
 
     def test_archive_replay_and_duplicate_prevention(self):
@@ -78,6 +79,14 @@ class PerformanceTests(unittest.TestCase):
         self.assertEqual(result['arms']['hybrid']['p95_seconds'],86)
         self.rows[4]['result_file']=self.rows[0]['result_file']
         self.run_gate('--results',str(self.root),code=2)
+
+    def test_solo_sonnet_cannot_qualify_as_hybrid(self):
+        self.archive()
+        path = self.root/self.rows[1]['result_file']
+        record = json.loads(path.read_text())
+        record['modelUsage'] = {'claude-sonnet-x':{}}
+        path.write_text(json.dumps(record))
+        self.assertEqual(self.run_gate('--results',str(self.root),code=2)['status'],'invalid')
 
     def test_archive_disallows_paths(self):
         self.archive()

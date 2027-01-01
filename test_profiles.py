@@ -22,7 +22,7 @@ class ProfileTests(unittest.TestCase):
 
     def test_native_dispatch(self):
         plan = self.plan('complex')
-        self.assertEqual(plan['version'],'4.0.0')
+        self.assertEqual(plan['version'],'4.0.1')
         self.assertEqual(plan['decision'],'dispatch')
         self.assertEqual(plan['waves'],[[job['role'] for job in wave] for wave in plan['jobs']])
         jobs = {job['role']:job for wave in plan['jobs'] for job in wave}
@@ -76,5 +76,5 @@ class ProfileTests(unittest.TestCase):
         roles = [roster.profile(key) for key in roster.LIMITS]
         self.assertEqual(len({job['agent'] for job in roles}),28)
         self.assertEqual({job['effort'] for job in roles},{'low','medium','high','xhigh'})
-        self.assertEqual(sum(r['model']=='claude-haiku-5-5' for r in roles),25)
-        self.assertEqual(sum(r['model']=='sonnet' for r in roles),3)
+        self.assertEqual(sum(r['model']=='claude-haiku-5-5' for r in roles),28)
+        self.assertEqual(sum(r['model']=='sonnet' for r in roles),0)

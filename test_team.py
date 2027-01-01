@@ -1,24 +1,24 @@
 import unittest, tempfile, contextlib, io
 from pathlib import Path
-import install, team, bench
+import install, team, bench, roster
 
 class Tests(unittest.TestCase):
     def test_roster(self):
         agents = [v for k,v in install.files().items() if k.startswith('agents/')]
         self.assertEqual(len(agents),28)
         self.assertEqual(sum("Bash" in a for a in agents),1)
-        self.assertEqual(sum('model: claude-haiku-5-5' in a for a in agents),25)
-        self.assertEqual(sum('model: sonnet' in a for a in agents),3)
+        self.assertEqual(sum('model: claude-haiku-5-5' in a for a in agents),28)
+        specialists = {'planner','engineer','auditor'}
         waves = team.plan('complex','balanced',0)
-        self.assertEqual(set(install.SONNET).intersection(sum(waves,[])),set(install.SONNET))
-        self.assertFalse(set(install.SONNET).intersection(sum(team.plan('complex','eco',0),[])))
+        self.assertEqual(specialists.intersection(sum(waves,[])),specialists)
+        self.assertFalse(specialists.intersection(sum(team.plan('complex','eco',0),[])))
 
     def test_routes(self):
         self.assertFalse(team.plan('trivial','eco',0))
         for mode,limit in zip(team.MODES,[2,4,8]):
             waves=team.plan('audit',mode,0)
             self.assertLessEqual(max(map(len,waves)),limit)
-            self.assertTrue(all(role in install.LIMITS for w in waves for role in w))
+            self.assertTrue(all(role in roster.LIMITS for w in waves for role in w))
         self.assertEqual(team.plan('bug','eco',1),[['debug']])
         self.assertFalse(team.plan('bug','eco',2))
 

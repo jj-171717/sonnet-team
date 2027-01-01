@@ -1,6 +1,7 @@
 {
   "focus": {
     "unittest": [
+      "test_one_lead",
       "test_revision.RevisionTests.test_stale_after_commit",
       "test_team.Tests.test_bug_reproduces_before_editing",
       "test_suite.SuiteTests.test_red_regression_then_green",
@@ -43,6 +44,7 @@
     "test_profiles.py",
     "test_research.py",
     "test_v4.py",
-    "fixture/scout-3.9.txt"
+    "fixture/scout-3.9.txt",
+    "test_one_lead.py"
   ]
 }

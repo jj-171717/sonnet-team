@@ -4,6 +4,7 @@ from decimal import Decimal, DecimalException
 import json
 from pathlib import Path
 import random
+import re
 import sys
 import compare
 
@@ -42,13 +43,16 @@ def result_file(root,name):
     return record
 
 
+def model_family(name):
+    parts = set(re.split('[^a-z0-9]+',name.lower()))
+    families = parts & {'sonnet','haiku','opus'}
+    return families.pop() if len(families)==1 else None
+
+
 def check_models(record,arm):
     models = record.get('modelUsage')
-    names = [name.lower() for name in models] if isinstance(models,dict) else []
-    if arm=='opus':
-        valid = any('opus' in name for name in names)
-    else:
-        valid = bool(names) and all('sonnet' in name or 'haiku' in name for name in names)
+    families = {model_family(name) for name in models} if isinstance(models,dict) else set()
+    valid = 'opus' in families if arm=='opus' else families=={'sonnet','haiku'}
     if not valid:
         raise ValueError('Session models do not match the arm')
 

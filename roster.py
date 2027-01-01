@@ -1,14 +1,18 @@
 """Native worker definitions and offline installation checks."""
 import argparse
 import json
+import os
+from collections import Counter
 from pathlib import Path
 
 TEAM = 'sonnet'
-VERSION = '4.0.0'
+VERSION = '4.0.1'
+WORKER_MODEL = 'claude-haiku-5-5'
 PREFIX = 'st-'
 WRITERS = {'engineer','builder','tests','unity','docs'}
 RUNTIME = ('team.py','check.py','board.py','guard.py','brief.py','loop.py',
-           'routing.py','spending.py','suite.py','roster.py','research.py','compare.py','gate.py','WEB-GAMES.md')
+           'routing.py','spending.py','suite.py','roster.py','research.py','compare.py','gate.py',
+           'WEB-GAMES.md','RUNBOOK.md','RESEARCH.md')
 
 ROLES = {
     "low": {
@@ -35,6 +39,8 @@ ROLES = {
 }
 ROLES['medium']['unity'] = 'Implement scoped Unity changes. Respect serialization, prefab references and lifecycle.'
 ROLES['high'].update({
+    'planner':'Map dependencies, constraints and acceptance checks. Return only decisions the lead must make.',
+    'auditor':'Independently challenge the patch with counterexamples and verify the evidence.',
     'mobile':'Check safe areas, input targets, allocations and frame spikes. Identify needed device tests.',
     'gameplay':'Trace first action, feedback, failure recovery and end conditions.',
     'ux':'Trace touch and keyboard flows, accessibility and ambiguous affordances.',
@@ -44,28 +50,19 @@ ROLES['high'].update({
     'monetization':'Inspect purchase clarity, free progression and duplicate grants. Never make purchases.',
 })
 ROLES['xhigh'] = {
+    'engineer':'Implement the hardest scoped change. For web games own the playable code under the lead’s brief.',
     'critic':'Evaluate the player journey independently. Rank three fixes using observable evidence.',
     'critical':'Challenge the design with failure scenarios and check each requirement against the diff.',
 }
 LIMIT = dict(low=6, medium=14, high=22, xhigh=28)
-LIMITS = {name: LIMIT[level] for level,roles in ROLES.items() for name in roles}
-SONNET = {
-    'planner': 'Define dependencies, constraints, alternatives and falsifiable acceptance checks.',
-    'engineer': 'Resolve the hardest implementation issue in assigned files and justify the tradeoff.',
-    'auditor': 'Independently challenge the patch with counterexamples and verify the evidence.',
-}
-LIMITS.update(dict.fromkeys(SONNET,22))
 JOBS = {name:(level,job) for level,roles in ROLES.items() for name,job in roles.items()}
-JOBS.update({name:('high',job) for name,job in SONNET.items()})
-
-
-def model(name):
-    return 'sonnet' if name in SONNET else 'claude-haiku-5-5'
+LIMITS = {name:LIMIT[level] for name,(level,job) in JOBS.items()}
+LIMITS['engineer'] = 22
 
 
 def profile(name):
     effort,job = JOBS[name]
-    return dict(role=name,agent=PREFIX+name,model=model(name),effort=effort,
+    return dict(role=name,agent=PREFIX+name,model=WORKER_MODEL,effort=effort,
                 write=name in WRITERS,max_turns=LIMITS[name],brief=job)
 
 
@@ -112,14 +109,40 @@ def definitions():
     return {filename(name):claude(profile(name)) for name in JOBS}
 
 
-def listing():
-    return ''.join(f'- {PREFIX}{name} ({model(name)} {level}) {job}\n'
-                   for name,(level,job) in JOBS.items())
+def check_override():
+    force = os.getenv('CLAUDE_CODE_SUBAGENT_MODEL_FORCE','').strip().lower()
+    if force in ('','0','false','no','off'):
+        return
+    forced = os.getenv('CLAUDE_CODE_SUBAGENT_MODEL','').strip().lower()
+    if forced=='haiku':
+        forced = os.getenv('ANTHROPIC_DEFAULT_HAIKU_MODEL',WORKER_MODEL).strip().lower()
+    if forced!=WORKER_MODEL:
+        raise ValueError('Forced worker model can bypass the Haiku-only policy')
 
 
-def audit(root):
+def check_workers(waves):
+    if not waves:
+        return
+    check_override()
+    names = {role for wave in waves for role in wave}
+    if any(profile(role)['model']!=WORKER_MODEL for role in names):
+        raise ValueError('Only Haiku workers are allowed')
+    # In a deployed skill, check the exact files the host will load before booking.
+    folder = Path(__file__).resolve().parent
+    if folder.parent.name=='skills' and folder.name=='sonnet-team':
+        issues = audit(folder.parents[1]/'agents',names)
+        if issues:
+            raise ValueError('Check worker definitions: '+', '.join(issues))
+
+
+def counts(waves):
+    return dict(Counter(profile(name)['model'] for wave in waves for name in wave))
+
+
+def audit(root,names=None):
     issues = []
-    for name,expected in definitions().items():
+    for role in sorted(JOBS if names is None else names):
+        name,expected = filename(role),claude(profile(role))
         path = root/name
         try:
             if path.is_symlink() or path.read_text(encoding='utf8')!=expected:

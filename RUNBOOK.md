@@ -1,0 +1,174 @@
+# Sonnet Team operations
+
+Read only the section for the current task. The original Sonnet session is the sole
+lead. All workers use Haiku. No Opus calls or automatic Sonnet escalation.
+
+## Complex work
+On the full route, debug and edge challenge the suspected cause independently.
+The planner consolidates evidence into one short plan for the lead. The tests
+author and runner demonstrate the failure. The engineer makes one scoped fix.
+The runner retests. Critical and auditor independently challenge the change.
+Use a concrete counterexample to resolve disagreements. Keep raw logs with
+the workers. Send the lead only decisive evidence, uncertainty and next action.
+All these assignments use Haiku. Keep the same allocation through retries.
+
+## Refinement loop
+For iterative implementation requests use loop.py in this skill directory. Use
+the session ID from SKILL.md as SID. Only arm in a trusted Git project with permission for local commits
+and a trusted check command. Otherwise use the same bounded steps manually.
+Respect user cancellation immediately. Do not start a new loop after a terminal
+decision for the same request. Never change the schedule or start paid services.
+
+1. Freeze scope, acceptance checks and token CAP. Use the planning steps in SKILL.md.
+   Stop on budget-stop. Never dispatch a preview. Set ROUTE from the delivery plan after research.
+   For iterative work freeze a reproduction before production edits. Have the
+   runner demonstrate the original failure. A setup error is not a reproduction.
+   Preserve the test and its inputs. Prepare SUITE using Test plan below.
+2. From the project root start exactly once with the approved test file.
+   python3 -B .claude/skills/sonnet-team/loop.py start SID LEVEL CAP AUTHOR --route ROUTE --suite SUITE
+   Choose trivial/easy/medium/hard/extreme for 1/2/3/5/8 total passes. Skip direct
+   answers. Keep one budget across all passes. Do not retry an identical approach.
+3. For each clean committed candidate require independent review. Score the frozen
+   requirements as percent satisfied, rounded down. Never award 100 with an open
+   issue. SPENT includes the lead and workers for this pass. Run the entire pinned
+   suite on every pass, including after fixes, without supplying another command.
+   python3 -B .claude/skills/sonnet-team/loop.py check SID SCORE REVIEWER SPENT
+4. Read JSON even on exit 1. Inspect the first failed stage in history[-1].tests.
+   On continue, fix the failure and rerun the same suite immediately. The next
+   pass starts with focus again. Send workers only changed evidence, the unmet
+   check and the best verified revision. Replan after two failed approaches.
+   Missing tools, timeouts, changed checks or dirty worktrees block acceptance.
+   Cancel and report if blocked. Never skip or weaken a check to force success.
+5. For a pinned retry, require a new clean revision addressing the failed check.
+   Never rescore unchanged code. At delivery run loop.py verify SID from the root.
+   Require exit 0 before reporting this checkout as verified. Status shows history.
+   After a merge test the combined revision separately. Never reuse a previous pass.
+   On accepted, stalled, budget, limit, expired or cancelled stop. Report the
+   revision, checks run, skips and failures, unverified scope and remaining risk.
+   Never reset a checkout. For a blocker or user stop run loop.py cancel SID.
+   The Stop hook can remind you once per recorded pass. It never runs tests.
+   If a suite cannot be armed, run the focused and regression commands manually
+   after every repair and state which automated protections were unavailable.
+
+## Test plan
+Use the repository's reviewed loop-tests.json when developing Sonnet Team itself.
+For other projects read their instructions, inspect and adapt trusted local tests.
+Use an explicitly reviewed project-relative JSON file with focus and regression
+as distinct argv arrays, plus protect listing stable project-relative test files.
+For Python each stage also accepts {"unittest":["test_module.TestClass.test_case"]}
+or {"unittest":["discover"]}. An optional extra object maps stage names to commands.
+No shell expansion. Avoid secrets, external services and automatic paid runs.
+Protect test sources and fixed inputs, never the implementation under repair.
+For an applicable benchmark with real matched trials, add gate.py as an extra
+check and pin the evidence. Without real trials mark Opus comparison unverified.
+Do not use cached tests or review scores as substitutes for current results.
+
+## Quality
+Use Ponytail if installed. Otherwise apply its simplicity principle locally. Reuse
+existing code, remove duplication, avoid speculative abstractions. Prefer descriptive
+names, simple comments for tricky logic and <=15 lines per function excluding braces.
+Check Python with python3 .claude/skills/sonnet-team/check.py PATH ...
+For other languages review equivalent rules manually. Explain any exceptions.
+Only give st-runner trusted local commands. Require exact exits, reproducible steps
+and fresh results. Give reviewers the diff and requirements without the author's verdict.
+For audits require cited findings and a second check. Label simulated play separately.
+After one failed approach use --failures 1. For web games this sends the
+observed issue to the same writer for repair, retest and fresh review. For
+other changes obtain a fresh diagnosis.
+After two, the original lead replans within the same budget. Never repeat a failed approach unchanged.
+
+## Memory
+Sonnet alone appends sanitized JSON via team.py record using a safely quoted argument.
+Never include credentials, raw logs or personal data. Record task, kind and concise
+evidence at each wave boundary. Kinds include decision, failure, proposed-rule, open,
+accepted and verified-rule. On repeated failure propose a regression test. Adopt a rule
+only after a passing regression and independent review. Never rewrite instructions
+automatically. For accepted changes and verified-rule include tests and review both
+set to pass, distinct author and reviewer IDs, and proof with the actual result.
+If checks are missing use open. Finish with files, verified results, risks and next check.
+
+## Checkpoints for multi-stage Git tasks
+When the plan lists st-planner, use that worker as read-only planner to map dependencies,
+failure cases and tests. The lead makes the final decisions. Avoid duplicate planning.
+Use board.py beside this skill via a permitted shell for coordination. Consult
+COORDINATION.md in the source repository. Use status and history first. Add tasks
+with explicit owners, --file and --dep, then start independent writers with --worktree
+when authorized. Send each worker its own printed path. Record brief notes, token
+estimates and links to bugs or decisions. Require check on the clean candidate,
+independent review and approve by a distinct reviewer ID. On failure diagnose,
+repair and repeat up to three attempts. Retest integration. If Git, tool access or
+commit permission is unavailable, use manual notes and report unverified gates.
+
+## Routing and usage controls
+Use low risk only for bounded, reversible work with clear tests. Normal is the default.
+Use high for cross-system changes, money, saves or unexplained regressions. Use
+--verified only after all acceptance checks and required independent review pass.
+Direct means no further worker after research. On replan the lead inspects evidence before any new work.
+Do not launch a second planner or repeat a completed investigation.
+
+Run guard.py beside team.py in Git projects. Before a repeated lookup use recall KIND
+KEY. Include scope, inputs and environment in the key. Cache only verified sanitized
+findings with remember KIND KEY PROOF. Recheck mutable external facts and never
+substitute cached findings for fresh tests. Use history for failures, the board for
+current tasks, and verified rules for procedures. Keep routine reports near 100 tokens,
+implementation near 250, hard diagnosis near 500 and active summaries near 2000.
+Preserve critical evidence even when longer.
+
+With a matched archived Opus reference, add --opus-usd BASELINE to preview the
+whole pass. Use only a verified USD amount for comparable work. Never start Opus.
+The planner uses the selected route's historical 90th percentile for normal-risk
+complex work with 12+ fresh pairs. Add --estimate-usd AMOUNT for any higher estimate
+or when required. Include the lead, context, workers and verification. If unavailable
+report the uncertainty and stop priced dispatch. Do not ignore a denial or invent a cost.
+
+Preview is advisory. To dispatch the plan rerun with the same flags and --book KEY.
+Use one stable key per distinct pass. Inspect the returned waves again. Require
+decision dispatch and spend.status reserved. Do not also use guard.py reserve for
+the same work. Duplicate means reuse the previous work or wait. All other denials
+stop dispatch. Keep the same RUN and mode on retries and include --remaining N.
+If no comparable reference exists use unpriced token planning and disclose it.
+Before every worker launch also run guard.py claim KEY RUN CAP in Git projects.
+Keep CAP fixed at the initial mode allowance in tokens across retries. Use distinct
+keys for expected failing tests and post-change checks. On duplicate wait or reuse,
+on blocked stop. Each claim accounts for 2000 estimated tokens. Use one RUN per task.
+Without USD metrics use only claims and disclose that dollar savings are unknown.
+If the board is unavailable keep a manual ledger and disclose the limitation.
+Follow only returned waves. On compact complex routes the lead plans, the scout
+or debug worker diagnoses, tests and runner establish red, builder implements, runner verifies green,
+and critical reviews independently. Compact audits are sampled. State omitted areas
+and never describe partial coverage as complete.
+Use guard.py stats KIND for historical context, never as proof of individual worker cost.
+Import only authorized final results, once per fresh session. Do not start paid runs without authorization.
+
+When both are scheduled have debug find a root cause and edge independently try to disprove
+it. Keep the auditor blind to the author's verdict. Capture predicted result and
+observed outcome. Trial new rules separately on held-out examples. Reject changes
+that introduce regressions or raise cost without improving quality. Keep the last
+verified workflow active until new rules pass review. Never edit installed rules silently.
+
+## Compact handoffs
+For long or repeated worker notes run brief.py beside team.py before forwarding.
+Pipe sanitized JSON with goal (string), checks (required nonempty list), risks and
+evidence (lists of strings). Put scope, dependencies and mandatory constraints in
+goal or checks, all blockers and uncertainties in risks. Rank optional evidence
+by relevance. Use --chars 400 for routine, 1000 for code or 2000 for diagnosis.
+Keep the original locally. Inspect omitted indices or return to the original for omitted_count before dispatch. Restore any
+essential evidence or split the task if required fields exceed the allowance.
+Do not spend a tool call on an already concise handoff.
+
+## Evidence-based route selection
+Use the actual waves emitted by team.py plan. In Balanced normal-risk complex work
+the planner may replace the full route with six Haiku calls when local matched
+evidence qualifies. Keep independent review and both test passes. Never treat a
+budget fallback as evidence of equal quality. For high risk select Balanced or
+Performance unless the user specifically requires Eco. Flag Eco's limited review.
+Stop on budget-stop. Do not remove mandatory checks to fit the budget.
+When compact has higher P90 cost than full and both fit the token allowance,
+the normal Balanced plan keeps the full route. Never remove review to fit a USD cap.
+Report forecasts as estimates only. No provider billing limit is enforced.
+Import only measured, independently checked, matched normal-risk complex comparisons
+from this project via routing.py --add PATH. Never generate extra paid trials.
+Include failures. Do not record synthesized pairs or treat unmatched work as paired.
+A terminal compact regression suspends this route across worktrees. Never override
+a suspension by switching to Eco or relabeling the route. History is re-evaluated
+at planning time. Never modify production rules from a score.

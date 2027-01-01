@@ -18,7 +18,7 @@ ROUTES = {
     'lookup': ['scout'],
     'bug': CHANGE,
     'feature': CHANGE,
-    'web-game': ['review'],
+    'web-game': ['runner','engineer','runner','review'],
     'complex': ['debug','tests','runner','builder','runner','critical'],
     'game': ['gameplay ux art mobile','tests','runner','unity','runner','review'],
     'audit': ['scope inventory coverage logs compat performance edge architecture',
@@ -41,12 +41,14 @@ def research_cost(kind,failures,researched):
     return 2000 if kind in RESEARCHED and not failures and not researched else 0
 
 def split_stages(kind, mode, failures, budget):
-    stages = ['debug'] if failures and kind!='web-game' else ROUTES[kind]
-    if kind == 'complex' and not failures and mode != 'eco' and budget>=18000:
+    if failures:
+        return ROUTES[kind][1:] if kind=='web-game' else ['debug']
+    stages = ROUTES[kind]
+    if kind == 'complex' and mode != 'eco' and budget>=18000:
         stages = ['debug edge','planner','tests','runner','engineer','runner','critical auditor']
-    if kind == 'audit' and (mode == 'eco' or budget<34000) and not failures:
+    if kind == 'audit' and (mode == 'eco' or budget<34000):
         stages = ['scope coverage','gameplay mobile','critic critical']
-    if kind=='game' and not failures and budget<18000:
+    if kind=='game' and budget<18000:
         stages = ['gameplay', *ROUTES['game'][1:]]
     return stages
 
@@ -102,12 +104,19 @@ def budgeted(kind,mode,failures,remaining,risk,researched):
     return waves,'dispatch' if waves else 'direct'
 
 def candidate(args,remaining):
+    result = task_plan(args,remaining)
+    roster.check_workers(result['waves'])
+    return result
+
+
+def task_plan(args,remaining):
     note = research.status(args)
     if not note:
         return research.request(args,remaining)
     result = implement(args,remaining)
     if args.kind=='web-game' and result['decision']=='dispatch':
-        result.update(creative_owner=roster.TEAM,before_review=['build','play','inspect','refine','retest'])
+        result.update(creative_owner=roster.TEAM,code_owner=roster.profile('engineer')['agent'],
+                      before_review=['build','play','inspect','refine','retest'])
     if args.kind=='lookup' and not args.failures and not args.verified:
         result.update(waves=[],decision='direct',reserved=0)
     return dict(result,division='delivery',research=dict(agent=note['agent'],check=note['check'],
@@ -129,7 +138,8 @@ def delivery(args,remaining):
 
 def implement(args,remaining):
     waves,decision = delivery(args,remaining)
-    is_complex = ['engineer'] in waves or (['critical'] in waves and ['builder'] in waves)
+    # The web-game engineer does not share the complex-task quality or cost history.
+    is_complex = args.kind!='web-game' and (['engineer'] in waves or ['critical'] in waves and ['builder'] in waves)
     stats = routing.history() if is_complex else None
     if stats:
         waves = routing.select(waves,args.risk,args.mode,stats)
@@ -143,7 +153,8 @@ def implement(args,remaining):
 
 def show(args):
     result = spending.plan(args,MODES[args.mode][1],candidate)
-    result.update(version=roster.VERSION,team=roster.TEAM)
+    result.update(version=roster.VERSION,team=roster.TEAM,lead_model=roster.TEAM,
+                  worker_calls=roster.counts(result['waves']))
     if args.details:
         result['jobs'] = [[roster.profile(name) for name in wave] for wave in result['waves']]
     print(json.dumps(result))
