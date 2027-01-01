@@ -1,4 +1,4 @@
-# 4.5.0-rc1 engineering checkpoint
+# 4.6.0-rc1 engineering checkpoint
 
 One Sonnet lead and 28 Haiku profiles across five divisions. The original
 scout remains the only research entry. See RUNBOOK.md for assignment,
@@ -26,8 +26,8 @@ this board version across all cooperating worktrees. Older clients do not
 enforce reservations.
 
 ## Next steps
-Offline development continues with seeded defects and clean controls for
-reviewers. Keep the effort profiles and standard audit unchanged pending
+Next compare compact and full routing on offline development fixtures for
+4.7. Keep the effort profiles and standard audit unchanged pending
 matched cost and quality records. The following live steps remain on hold.
 
 

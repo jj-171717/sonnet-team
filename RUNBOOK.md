@@ -298,3 +298,23 @@ execution or consistency problems. Record the probe and result separately.
 A negative replay covers only this assertion. Keep all mandatory checks.
 Use disposable local state, no external writes and no secrets. A Git cleanliness
 check cannot isolate ignored files or external services. Stop on budget limits.
+
+## Reversible regression reminders
+Use from a clean project root. After a pinned failure, repair and successful
+verification, confirm the changed source caused the failed assertion.
+Run these commands separately when saving, inspecting or removing a reminder.
+
+    python3 -B "$S/lessons.py" save SID src/price.py
+    python3 -B "$S/lessons.py" show src/price.py
+    python3 -B "$S/lessons.py" forget src/price.py
+
+A save replaces the previous reminder for this exact path. The most recent
+failed check must have exited 1 on an unchanged candidate. A clean first
+attempt has nothing to teach here. Inspect the failure yourself because a
+command exit alone cannot establish cause. Reuse on another task requires
+a clean descendant of the repair, matching source contents, skill version,
+test manifest and protected files. Recheck unpinned dependencies manually.
+Availability expires after seven days. The local Git loop database retains
+the record until replaced or forgotten. A miss means proceed without the
+hint. This stores a stage, file identity, test pin, time and revision metadata.
+It never imports reviewer prose, prompts or executable commands into lessons.

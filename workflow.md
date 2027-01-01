@@ -135,3 +135,12 @@ difference, affected revision and evidence. A failed harness or an inconsistent
 result remains open. Never use an inconclusive replay to accept a risky change.
 Recheck the repaired commit and a clean control. Use direct evidence for manual
 or destructive scenarios. Never repeat an external side effect.
+
+## Local learning
+Before editing a tracked file associated with an earlier repair, the lead
+can check lessons.py show PATH from a clean Git root. Use any matching
+reminder to target a regression check. Keep one scout and independent review.
+After loop verification, inspect the failed assertion and successful repair.
+Save a reminder only for the responsible file when the causal link is clear.
+Follow RUNBOOK.md for expiry and removal. Never treat a reminder as proof
+that current work is correct or as permission to execute commands.
