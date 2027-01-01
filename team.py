@@ -1,6 +1,8 @@
 """Plan worker waves and keep a local, append-only evidence log."""
 import sys
 sys.dont_write_bytecode = True
+import research
+import roster
 import routing
 import spending
 import argparse
@@ -10,12 +12,13 @@ from pathlib import Path
 
 MODES = {'eco': (2, 14000), 'balanced': (4, 36000), 'performance': (8, 90000)}
 CHANGE = ['tests','runner','builder','runner','review']
-RESEARCHED = ('bug','feature','complex','game')
+RESEARCHED = ('bug','feature','complex','game','web-game','audit')
 ROUTES = {
     'trivial': [],
     'lookup': ['scout'],
     'bug': CHANGE,
     'feature': CHANGE,
+    'web-game': ['review'],
     'complex': ['debug','tests','runner','builder','runner','critical'],
     'game': ['gameplay ux art mobile','tests','runner','unity','runner','review'],
     'audit': ['scope inventory coverage logs compat performance edge architecture',
@@ -27,8 +30,9 @@ def plan(kind, mode, failures, remaining=None, researched=False):
     budget = default if remaining is None else min(default, remaining)
     if failures >= 2 or not ROUTES[kind]:
         return []
-    stages = split_stages(kind, mode, failures, budget-research_cost(kind,failures,researched))
-    if research_cost(kind,failures,researched):
+    cost = research_cost(kind,failures,researched)
+    stages = split_stages(kind,mode,failures,budget-cost)
+    if cost:
         stages = ['scout', *stages]
     return pack(stages,width,budget)
 
@@ -37,7 +41,7 @@ def research_cost(kind,failures,researched):
     return 2000 if kind in RESEARCHED and not failures and not researched else 0
 
 def split_stages(kind, mode, failures, budget):
-    stages = ['debug'] if failures else ROUTES[kind]
+    stages = ['debug'] if failures and kind!='web-game' else ROUTES[kind]
     if kind == 'complex' and not failures and mode != 'eco' and budget>=18000:
         stages = ['debug edge','planner','tests','runner','engineer','runner','critical auditor']
     if kind == 'audit' and (mode == 'eco' or budget<34000) and not failures:
@@ -98,7 +102,33 @@ def budgeted(kind,mode,failures,remaining,risk,researched):
     return waves,'dispatch' if waves else 'direct'
 
 def candidate(args,remaining):
-    waves,decision = adaptive(args.kind,args.mode,args.failures,remaining,args.risk,args.verified,args.researched)
+    note = research.status(args)
+    if not note:
+        return research.request(args,remaining)
+    result = implement(args,remaining)
+    if args.kind=='web-game' and result['decision']=='dispatch':
+        result.update(creative_owner=roster.TEAM,before_review=['build','play','inspect','refine','retest'])
+    if args.kind=='lookup' and not args.failures and not args.verified:
+        result.update(waves=[],decision='direct',reserved=0)
+    return dict(result,division='delivery',research=dict(agent=note['agent'],check=note['check'],
+                finding=note['finding'],approach=note['approach'],sources=list(note['sources'])))
+
+
+def delivery(args,remaining):
+    shared = research.shared_job(args)
+    if not shared or args.failures or args.verified:
+        return adaptive(args.kind,args.mode,args.failures,remaining,args.risk,args.verified,researched=True)
+    # The scout already did one discovery job. Preserve every test and review.
+    waves = plan(args.kind,'eco',0,researched=True)
+    pending = [[name for name in wave if name!=shared] for wave in waves]
+    pending = [wave for wave in pending if wave]
+    if remaining is not None and sum(map(len,pending))*2000>remaining:
+        return [],'budget-stop'
+    return pending,'dispatch'
+
+
+def implement(args,remaining):
+    waves,decision = delivery(args,remaining)
     is_complex = ['engineer'] in waves or (['critical'] in waves and ['builder'] in waves)
     stats = routing.history() if is_complex else None
     if stats:
@@ -113,6 +143,9 @@ def candidate(args,remaining):
 
 def show(args):
     result = spending.plan(args,MODES[args.mode][1],candidate)
+    result.update(version=roster.VERSION,team=roster.TEAM)
+    if args.details:
+        result['jobs'] = [[roster.profile(name) for name in wave] for wave in result['waves']]
     print(json.dumps(result))
 
 
@@ -134,7 +167,10 @@ def configure_route(commands):
     route.add_argument('--remaining',type=int)
     route.add_argument("--risk",choices=["low","normal","high"],default="normal")
     route.add_argument("--verified",action="store_true")
-    route.add_argument('--researched',action='store_true',help='This task was already researched')
+    route.add_argument('--details',action='store_true',help='Include native worker briefs for each wave')
+    route.add_argument('--current',action='store_true',help='Require a current external source')
+    route.add_argument('--researched',action='store_true',help='Resume research, still require its note')
+    route.add_argument('--refresh',action='store_true',help='Replace an invalidated handoff with one new scout')
     spending.configure(route)
     route.set_defaults(run=show)
 

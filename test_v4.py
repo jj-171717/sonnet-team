@@ -143,10 +143,8 @@ class BenchmarkTests(unittest.TestCase):
 
 
 def released_scout():
-    source = subprocess.check_output(['git','show','e927f50:install.py'],cwd=ROOT,text=True)
-    old = dict(__file__=str(ROOT/'install.py'),__name__='old')
-    exec(compile(source,'install39','exec'),old)
-    return old['agent']('scout',old['ROLES']['low']['scout'],'low')
+    # Keep offline testing usable in shallow checkouts and source archives.
+    return (ROOT/'fixture/scout-3.9.txt').read_text(encoding='utf8')
 
 
 class UpgradeTests(unittest.TestCase):

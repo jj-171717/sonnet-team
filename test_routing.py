@@ -1,3 +1,5 @@
+from test_research import ready
+from pathlib import Path
 import unittest
 import routing
 import team
@@ -44,11 +46,11 @@ class RoutingTests(unittest.TestCase):
 
     def test_planner_with_local_history(self):
         import contextlib, tempfile, subprocess, sys, json, sqlite3
-        from pathlib import Path
         script = Path(__file__).with_name('team.py').resolve()
         with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp):
             subprocess.run(['git','init','-q'],check=True)
-            cmd = [sys.executable,str(script),'plan','complex']
+            ready(Path(tmp),'routing','complex')
+            cmd = [sys.executable,str(script),'plan','complex','--run','routing']
             plan = lambda: json.loads(subprocess.check_output(cmd))
             self.assertIn(['engineer'],plan()['waves'])
             self.populate()
@@ -101,7 +103,7 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(result['status'],'limit')
 
     def test_insufficient_budget_after_regression(self):
-        waves = team.plan('complex','balanced',0,12000)
+        waves = team.plan('complex','balanced',0,14000)
         evidence = routing.policy(self.rows[:-1]+[dict(self.rows[-1],critical=True)])
         self.assertFalse(routing.select(waves,'normal','balanced',evidence))
 

@@ -20,6 +20,8 @@ class SpendTests(unittest.TestCase):
         self.addCleanup(workspace.cleanup)
         self.root = Path(workspace.name)
         subprocess.run(['git','init','-q'],cwd=self.root,check=True)
+        from test_research import ready
+        ready(self.root,'run1','complex','feature','game')
         self.metrics = self.root/'.git'/'sonnet-metrics.db'
 
     def seed(self,compact=.30,full=.80,count=12,tail=None,critical=False):
@@ -108,8 +110,9 @@ class SpendTests(unittest.TestCase):
         self.assertEqual(self.plan()['decision'],'budget-stop')
         self.assertEqual(self.plan('--remaining','35000')['decision'],'budget-stop')
         self.assertEqual(self.plan('--mode','performance')['decision'],'budget-stop')
-        # 10000 tokens left: research plus five workers no longer fits.
-        self.assertEqual(self.plan(kind='feature')['decision'],'budget-stop')
+        # A first plan includes research. Delivery alone uses the remaining 10k.
+        import team
+        self.assertEqual(team.plan('feature','balanced',0,10000),[])
         self.assertEqual(self.plan('--researched',kind='feature')['reserved'],10000)
 
     def test_preview_cannot_issue_dispatch(self):

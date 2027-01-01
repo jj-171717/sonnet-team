@@ -1,0 +1,142 @@
+"""Native worker definitions and offline installation checks."""
+import argparse
+import json
+from pathlib import Path
+
+TEAM = 'sonnet'
+VERSION = '4.0.0'
+PREFIX = 'st-'
+WRITERS = {'engineer','builder','tests','unity','docs'}
+RUNTIME = ('team.py','check.py','board.py','guard.py','brief.py','loop.py',
+           'routing.py','spending.py','suite.py','roster.py','research.py','compare.py','gate.py','WEB-GAMES.md')
+
+ROLES = {
+    "low": {
+        "scout": "Research the task first. Compare plausible solutions, cite sources, recommend one and give a test.",
+        "inventory": "Map dependencies, versions and relevant configuration.",
+        "logs": "Extract the earliest causal error and remove secrets.",
+        "coverage": "Find existing tests and identify uncovered requirements.",
+        "scope": "Turn the request into observable acceptance checks and exclusions.",
+    },
+    "medium": {
+        "builder": "Implement the smallest change in assigned source files.",
+        "tests": "Write deterministic regression tests in assigned test files.",
+        "docs": "Update assigned documentation with verified examples.",
+        "runner": "Run only the lead-approved local test commands and report exit codes.",
+        "compat": "Trace callers for breaking changes and missing migration steps.",
+    },
+    "high": {
+        "debug": "Rank causes, trace the failing path and propose a discriminating check.",
+        "review": "Independently inspect the patch against acceptance checks and cite defects.",
+        "edge": "Construct counterexamples involving empty inputs, retries and state changes.",
+        "performance": "Identify repeated work, estimate scaling and propose a benchmark.",
+        "architecture": "Compare two designs against actual project constraints and failure modes.",
+    },
+}
+ROLES['medium']['unity'] = 'Implement scoped Unity changes. Respect serialization, prefab references and lifecycle.'
+ROLES['high'].update({
+    'mobile':'Check safe areas, input targets, allocations and frame spikes. Identify needed device tests.',
+    'gameplay':'Trace first action, feedback, failure recovery and end conditions.',
+    'ux':'Trace touch and keyboard flows, accessibility and ambiguous affordances.',
+    'art':'Review visual hierarchy, lighting and consistency against supplied references.',
+    'economy':'Calculate resource sources, sinks and progression bottlenecks from actual values.',
+    'retention':'Identify reasons to return and likely early exits. Mark behavioral predictions as hypotheses.',
+    'monetization':'Inspect purchase clarity, free progression and duplicate grants. Never make purchases.',
+})
+ROLES['xhigh'] = {
+    'critic':'Evaluate the player journey independently. Rank three fixes using observable evidence.',
+    'critical':'Challenge the design with failure scenarios and check each requirement against the diff.',
+}
+LIMIT = dict(low=6, medium=14, high=22, xhigh=28)
+LIMITS = {name: LIMIT[level] for level,roles in ROLES.items() for name in roles}
+SONNET = {
+    'planner': 'Define dependencies, constraints, alternatives and falsifiable acceptance checks.',
+    'engineer': 'Resolve the hardest implementation issue in assigned files and justify the tradeoff.',
+    'auditor': 'Independently challenge the patch with counterexamples and verify the evidence.',
+}
+LIMITS.update(dict.fromkeys(SONNET,22))
+JOBS = {name:(level,job) for level,roles in ROLES.items() for name,job in roles.items()}
+JOBS.update({name:('high',job) for name,job in SONNET.items()})
+
+
+def model(name):
+    return 'sonnet' if name in SONNET else 'claude-haiku-5-5'
+
+
+def profile(name):
+    effort,job = JOBS[name]
+    return dict(role=name,agent=PREFIX+name,model=model(name),effort=effort,
+                write=name in WRITERS,max_turns=LIMITS[name],brief=job)
+
+
+def filename(name):
+    return PREFIX+name+'.md'
+
+
+def handoff(job):
+    scope = 'Edit only assigned files.' if job['write'] else 'Do not edit project files.'
+    network = ('Use only public sources. Never send private code, queries or data.' if job['role']=='scout'
+               else 'Avoid network access.')
+    return f"""{job['brief']}
+{network}
+Start fresh. {scope} Follow project rules. Never delegate, publish, spend, install
+or access secrets. Use only approved tools and local checks. Stop if blocked.
+Return the task ID, status, changed paths, evidence with exact check results,
+uncertainty and next check in under 180 words. Stop after {job['max_turns']} turns.
+"""
+
+
+def tools(job):
+    if job['write']:
+        return 'Read, Grep, Glob, Edit, Write'
+    if job['role']=='scout':
+        return 'Read, Grep, Glob, WebSearch, WebFetch'
+    if job['role']=='runner':
+        return 'Read, Grep, Glob, Bash'
+    return 'Read, Grep, Glob'
+
+
+def claude(job):
+    return f"""---
+name: {job['agent']}
+description: {job['brief']}
+model: {job['model']}
+effort: {job['effort']}
+maxTurns: {job['max_turns']}
+tools: {tools(job)}
+---
+{handoff(job)}"""
+
+
+def definitions():
+    return {filename(name):claude(profile(name)) for name in JOBS}
+
+
+def listing():
+    return ''.join(f'- {PREFIX}{name} ({model(name)} {level}) {job}\n'
+                   for name,(level,job) in JOBS.items())
+
+
+def audit(root):
+    issues = []
+    for name,expected in definitions().items():
+        path = root/name
+        try:
+            if path.is_symlink() or path.read_text(encoding='utf8')!=expected:
+                issues.append(name)
+        except (OSError,UnicodeError):
+            issues.append(name)
+    return issues
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action',choices=['verify'])
+    parser.add_argument('agents',type=Path)
+    problems = audit(parser.parse_args().agents)
+    print(json.dumps(dict(team=TEAM,version=VERSION,checked=len(JOBS),mismatches=problems)))
+    raise SystemExit(int(bool(problems)))
+
+
+if __name__=='__main__':
+    main()

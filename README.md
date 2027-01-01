@@ -1,19 +1,40 @@
 # Sonnet Team 4.0.0
 
-## New in 4.0.0
-
-- Each new change task is researched once by st-scout before implementation. Replans
-  pass `team.py plan --researched`. Eco's allowance rose from 12,000 to 14,000 estimated
-  tokens to fit it, and other token thresholds are 2,000 higher for a first plan.
-- A skipped or expected-failure test now fails a `unittest` focus stage. Plain
-  command arrays cannot be inspected this way.
-- `gate.py` rows need `tests` (pass or fail) and `revision`. Archived sessions need
-  `modelUsage` matching their arm.
-- Unmodified 3.9 installs upgrade in place, with `.pre-v4-0-0` backups.
-
 One Sonnet lead, three optional Sonnet specialists and 25 on-demand Haiku 5.5 agents. Requires Python 3.11+ and
 current Claude Code with access to those models and per-agent effort settings.
 No dependencies or API keys in the installer.
+
+## Simple web games
+
+Try the [browser game pilot](WEB-GAMES.md) with one creative owner.
+Choose `web-game` for this pilot. The existing `game` route targets Unity.
+The scout researches once, the lead builds and plays, and an independent reviewer
+checks the result. A rematch against solo Sonnet is still needed.
+
+## What changed in 4.0.0
+
+This version identifies every planned worker and brings the same repair protocol
+to [Opus Team](https://github.com/jj-171717/opus-team) and
+[Astra Team](https://github.com/jj-171717/astra-team). Each team retains its own
+models and usage ledger. A shared Git board coordinates file ownership. Unity
+implementation now has scoped edit tools. New route evidence starts with this
+version. Earlier benchmark results cannot qualify a new route.
+
+    python3 -B .claude/skills/sonnet-team/roster.py verify .claude/agents
+    python3 -B .claude/skills/sonnet-team/team.py plan complex --run task-01 --details
+
+The first command compares the 28 local profiles with their definitions. The
+second shows what to launch. Neither contacts a model. After a pinned repair
+run `loop.py verify SID` from the project root to confirm the tested revision.
+The version describes the tooling. **Live quality and cost are unverified.**
+
+## One research pass per new task
+
+The existing scout handles research, even for a quick answer. The first plan
+with a fresh run ID sends only that scout. The lead records the finding with
+research.py and repeats the plan. Lookups finish from the note. Other tasks
+move on to implementation when the budget permits. See [the research guide](RESEARCH.md).
+All later examples of implementation costs assume research is already accounted for.
 
 ## Testing in every repair pass
 
@@ -47,7 +68,7 @@ illustrative. No command here contacts a model.
 
 The first command previews. The second rechecks the budget and reserves the
 whole pass under a database lock. For a $2.00 baseline the planned ceiling is
-$0.98. A $0.72 reservation leaves $0.26 for retries. A $0.30 retry would stop
+$0.98. A $0.72 reservation with no earlier holds leaves $0.26. A $0.30 retry would stop
 before dispatch. Use a distinct key only for genuinely new work. A repeated key
 cannot reserve twice. Dollar reservations persist even if a launch fails.
 
@@ -71,6 +92,15 @@ cannot reserve twice. Dollar reservations persist even if a launch fails.
 These forecasts estimate workload cost. They cannot limit actual Claude billing,
 measure subscription quota or establish parity with Opus. See [the benchmark
 criteria](EVALUATION.md) for the separate performance target.
+
+## Compatibility
+
+This revision keeps the 4.0.0 allowance of 14k tokens for Eco. The first
+research wave has its own planning step. A research claim prevents duplicate
+launches. A valid note is required for delivery even with --researched.
+The focused unittest stage rejects any skipped or expected-failure test.
+Archive comparisons require modelUsage, tests and a frozen starting revision.
+Upgrades preserve previous backups, including earlier 4.0.0 installations.
 
 ## Start
 Extract the archive. From the project where you want the team, run the following
@@ -103,7 +133,7 @@ No hard spend limit. The record command checks reported evidence fields only.
 Ponytail is optional and not bundled. The Python checker flags long functions and
 exact repeated bodies. Review names, semantics and non-Python code manually.
 
-    python3 .claude/skills/sonnet-team/team.py plan feature --mode balanced
+    python3 .claude/skills/sonnet-team/team.py plan feature --mode balanced --run feature-01
     python3 .claude/skills/sonnet-team/team.py record '{"task":"shop","kind":"open","note":"check retries"}'
 
 ## Compare four setups
@@ -133,7 +163,7 @@ See [the local board guide](COORDINATION.md) for worktrees, checkpoints, live st
 
 The complex route adds a Sonnet planner, engineer and independent auditor. The
 25 Haiku roles retain low, medium, high and xhigh effort. Eco uses Haiku helpers
-only. Start with python3 team.py plan complex. See [the evaluation plan](EVALUATION.md).
+only. Start with python3 team.py plan complex --run task-01. See [the evaluation plan](EVALUATION.md).
 
 ## 3.1 usage controls
 
@@ -172,8 +202,9 @@ allowance across retries. Duplicate or over-budget claims exit 2. A claim reserv
 is intercepted. The lead must follow the workflow. A failed launch retains its claim.
 
 Feature plans sequence failing and passing tests separately. Complex work can fall
-back to six Haiku calls on a smaller allowance. Below 12,000 estimated tokens the
-complex plan stops. Reduced audits cover a sample only. Reinstall after updating.
+back to six Haiku calls on a smaller allowance. For normal Eco work the scout covers the first diagnosis,
+leaving 10,000 estimated tokens for delivery. If a separate diagnosis is required,
+the complex route needs 12,000 tokens after research. Reduced audits cover a sample only. Reinstall after updating.
 
 ### 3.2.1 game routing
 
@@ -208,7 +239,7 @@ the supplied commands directly, with a five-minute total test budget. Suite
 checks return 0 only for acceptance. In legacy single-command mode read status
 from JSON even on exit 0.
 
-The controller supports start, check, status and cancel. See loop.py --help.
+The controller supports start, check, status, verify and cancel. See loop.py --help.
 Each session has one current record in the common Git directory, sonnet-loop.db.
 A new start replaces a finished record. Expiry is one hour. Retain the best clean
 passing revision by ID. No automatic revert, merge, or push. Before a new pass,

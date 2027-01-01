@@ -9,7 +9,7 @@ import time
 from decimal import Decimal
 from pathlib import Path
 
-VERSION = '3.5'
+from roster import VERSION
 AGE = 30*86400
 
 
