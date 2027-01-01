@@ -12,13 +12,14 @@ from pathlib import Path
 
 MODES = {'eco': (2, 14000), 'balanced': (4, 36000), 'performance': (8, 90000)}
 CHANGE = ['tests','runner','builder','runner','review']
+GAME_BUILD = ['engineer','runner','review']
 RESEARCHED = ('bug','feature','complex','game','web-game','audit')
 ROUTES = {
     'trivial': [],
     'lookup': ['scout'],
     'bug': CHANGE,
     'feature': CHANGE,
-    'web-game': ['runner','engineer','runner','review'],
+    'web-game': ['runner',*GAME_BUILD],
     'complex': ['debug','tests','runner','builder','runner','critical'],
     'game': ['gameplay ux art mobile','tests','runner','unity','runner','review'],
     'audit': ['scope inventory coverage logs compat performance edge architecture',
@@ -42,7 +43,7 @@ def research_cost(kind,failures,researched):
 
 def split_stages(kind, mode, failures, budget):
     if failures:
-        return ROUTES[kind][1:] if kind=='web-game' else ['debug']
+        return GAME_BUILD if kind=='web-game' else ['debug']
     stages = ROUTES[kind]
     if kind == 'complex' and mode != 'eco' and budget>=18000:
         stages = ['debug edge','planner','tests','runner','engineer','runner','critical auditor']
@@ -113,17 +114,37 @@ def task_plan(args,remaining):
     note = research.status(args)
     if not note:
         return research.request(args,remaining)
-    result = implement(args,remaining)
+    entry = note.get('new_entry')
+    result = implement(args,remaining,entry)
     if args.kind=='web-game' and result['decision']=='dispatch':
         result.update(creative_owner=roster.TEAM,code_owner=roster.profile('engineer')['agent'],
                       before_review=['build','play','inspect','refine','retest'])
     if args.kind=='lookup' and not args.failures and not args.verified:
         result.update(waves=[],decision='direct',reserved=0)
-    return dict(result,division='delivery',research=dict(agent=note['agent'],check=note['check'],
+    return dict(result,division='delivery',research=dict(new_entry=entry,agent=note['agent'],check=note['check'],
                 finding=note['finding'],approach=note['approach'],sources=list(note['sources'])))
 
 
-def delivery(args,remaining):
+def scout_covers_baseline(args,entry):
+    if not entry or args.verified or args.failures>=2:
+        return False
+    if args.failures:
+        research.entry_path(entry)
+        return False
+    research.fresh_entry(args.kind,entry)
+    return args.risk!='high'
+
+
+def game_build(mode,remaining):
+    width,cap = MODES[mode]
+    budget = cap if remaining is None else min(cap,remaining)
+    waves = pack(GAME_BUILD,width,budget)
+    return waves,'dispatch' if waves else 'budget-stop'
+
+
+def delivery(args,remaining,entry):
+    if scout_covers_baseline(args,entry):
+        return game_build(args.mode,remaining)
     shared = research.shared_job(args)
     if not shared or args.failures or args.verified:
         return adaptive(args.kind,args.mode,args.failures,remaining,args.risk,args.verified,researched=True)
@@ -136,8 +157,8 @@ def delivery(args,remaining):
     return pending,'dispatch'
 
 
-def implement(args,remaining):
-    waves,decision = delivery(args,remaining)
+def implement(args,remaining,entry):
+    waves,decision = delivery(args,remaining,entry)
     # The web-game engineer does not share the complex-task quality or cost history.
     is_complex = args.kind!='web-game' and (['engineer'] in waves or ['critical'] in waves and ['builder'] in waves)
     stats = routing.history() if is_complex else None

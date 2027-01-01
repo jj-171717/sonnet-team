@@ -42,11 +42,41 @@ def key(run,kind):
     return guard.digest(json.dumps([roster.VERSION,label(run),kind]))
 
 
+def entry_path(value):
+    name = label(value)
+    path = Path(name)
+    if path.is_absolute() or ':' in name or chr(92) in name or path.suffix.lower() not in ('.html','.htm'):
+        raise ValueError('Use a project-relative HTML entry')
+    if any(part.startswith('.') for part in path.parts) or not name.isprintable():
+        raise ValueError('Choose a visible game path inside the project')
+    if any(item.is_symlink() for item in (path,*path.parents)):
+        raise ValueError('Game entry cannot use symlinks')
+    if any(item.exists() and not item.is_dir() for item in path.parents):
+        raise ValueError('Game parent must be a directory')
+    return path
+
+
+def fresh_entry(kind,value):
+    if kind!='web-game':
+        raise ValueError('Only a new standalone web-game can use --new-entry')
+    path = entry_path(value)
+    if path.exists():
+        raise ValueError('Entry already exists. Inspect the build and record a normal handoff.')
+    if path.parent.exists():
+        for item in path.parent.iterdir():
+            if item.name in {'.git','.claude','.sonnet-team','.gitignore','.gitattributes'}:
+                continue
+            if item.is_symlink() or not item.is_file() or item.suffix.lower()!='.md':
+                raise ValueError('Game directory contains existing work. Use the normal baseline.')
+    return str(path)
+
+
 def save(root,args):
     refs = {label(item):reference(item) for item in args.source}
-    if not 1<=len(refs)<=6:
+    entry = fresh_entry(args.kind,args.new_entry) if args.new_entry is not None else None
+    if len(refs)>6 or not (refs or entry):
         raise ValueError('Supply one to six sources')
-    note = dict(sources=refs,finding=label(args.finding),approach=label(args.approach),
+    note = dict(sources=refs,new_entry=entry,finding=label(args.finding),approach=label(args.approach),
                 check=label(args.check),time=time.time(),agent=roster.profile('scout')['agent'])
     with sqlite3.connect(database(root)) as db:
         db.execute('CREATE TABLE IF NOT EXISTS notes(id PRIMARY KEY,data)')
@@ -58,7 +88,9 @@ def valid(note,current):
         return False
     if current and 'external' not in note['sources'].values():
         return False
-    return bool(note['sources']) and all(reference(k)==v for k,v in note['sources'].items())
+    if not note.get('new_entry') and not note['sources']:
+        return False
+    return all(reference(k)==v for k,v in note['sources'].items())
 
 
 def lookup(root,run,kind,current):
@@ -108,7 +140,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run')
     parser.add_argument('kind')
-    parser.add_argument('--source',action='append',required=True)
+    parser.add_argument('--source',action='append',default=[])
+    parser.add_argument('--new-entry',help='Missing HTML entry for a new standalone web game')
     for name in ('finding','approach','check'):
         parser.add_argument('--'+name,required=True)
     args = parser.parse_args()

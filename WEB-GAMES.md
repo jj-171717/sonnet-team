@@ -2,8 +2,9 @@
 
 Choose `web-game` for a small original browser game and `game` for Unity.
 Give the existing Sonnet lead two decisions, the creative brief and acceptance.
-The normal first pass uses five Haiku launches across four profiles, including
-the single research pass. Reuse its findings for any active art guide.
+A new standalone game can use four Haiku launches. Existing games and
+high-risk work use five. Both include the same scout and independent review.
+Reuse the scout's findings for any active art guide.
 Budget the lead, all launches, context, tools, review and any repairs together.
 
 ## One brief and one code owner
@@ -13,9 +14,10 @@ Budget the lead, all launches, context, tools, review and any repairs together.
    and a concrete test. The lead chooses the player fantasy, first input and
    feedback, skill to master, failure and retry. Define one focal object,
    a color or lighting rule and three features that must read on a phone.
-2. **Establish the baseline.** st-runner (medium) runs approved local checks
-   against the real entry point. Record a failing action or the missing entry
-   for a new game. Save comparable views if there is an existing build.
+2. **Establish the baseline.** For an existing game, st-runner (medium) runs
+   approved checks, reproduces a failure and captures comparable views.
+   For a new game, the scout can confirm that no build exists as described
+   below. High-risk work keeps the separate runner.
 3. **Build one playable slice.** st-engineer (xhigh) is the only writer. Keep
    camera, controls, art, feedback and UI consistent. Finish start, play, lose
    and restart before adding menus or upgrades. Respect the project's asset
@@ -36,6 +38,35 @@ pass the evidence to the same writer. Use `--failures 1` for one authorized
 repair, replay and fresh review. Keep the stronger working version and rerun
 regressions. On `--failures 2` stop dispatch and replan with the original lead.
 Respect the remaining budget and loop limits. Never start a paid run implicitly.
+
+## Starting from an empty directory
+
+Only use this for a new standalone game. From the Git root, plan and claim
+the existing scout as usual. Inspect the target directory and the actual
+request. Record the missing entry together with the scout's findings.
+Replace the example paths and observations with the real ones.
+
+    python3 -B "$S/research.py" race-01 web-game --new-entry arcade/index.html \
+      --finding "No playable entry exists. The brief asks for one tight bend." \
+      --approach "Start before the bend with one braking decision." \
+      --check "Steer, miss the exit and restart on keyboard and touch."
+    python3 -B "$S/team.py" plan web-game --run race-01 --details
+
+Add `--source` for relevant files or URLs. A missing entry can stand alone
+when the brief is in chat and there is no file to cite. Keep `--current` for
+facts requiring a current online source. In that case include the source.
+
+The planner checks for a missing HTML entry in a new directory, allowing
+Markdown briefs and standard Git and team metadata. It rechecks before
+booking and stops if other work appeared. Keep the original target.
+For an existing build use the usual source note and baseline check.
+Never move to another directory merely to avoid tests.
+
+After a successful check the lead gives the engineer the exact path in
+`research.new_entry`. Recheck before writing. If it is occupied, stop and
+inspect the new work. Never overwrite another writer's change. Run the
+post-build playtest and independent review even for a small game. Use
+`--failures 1` for a real repair, with evidence of the failed attempt.
 
 ## Racing example
 

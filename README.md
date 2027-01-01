@@ -1,4 +1,4 @@
-# Sonnet Team 4.0.2
+# Sonnet Team 4.0.3
 
 **One Sonnet lead, 28 on-demand Haiku 5.5 profiles, zero Opus calls.** The same
 lead sets direction and accepts the work. Every worker, including the planner,
@@ -9,10 +9,27 @@ these models and effort settings. The installer uses no API keys.
 ## Simple web games
 
 Try the [browser game pilot](WEB-GAMES.md) with `web-game`. Keep `game` for Unity.
-The lead sets one creative brief. One Haiku scout researches, a runner checks
-the baseline, one Haiku engineer writes the whole playable slice, the runner
-tests it and a fresh Haiku reviewer checks the evidence. A blinded rematch
-against solo Sonnet is still needed.
+The Sonnet lead sets a short brief and decides acceptance. One Haiku
+engineer writes the playable game. A Haiku runner tests it and a fresh
+Haiku reviewer checks the evidence. A blinded comparison with solo Sonnet
+is still needed.
+
+## What changed in 4.0.3
+
+For a [new standalone game](WEB-GAMES.md#starting-from-an-empty-directory),
+the scout records the missing HTML entry during the normal research pass.
+The planner checks this before booking. A separate pre-build launch is
+unnecessary when there is no previous build to test.
+
+| First pass | Haiku launches including research | Estimated worker token allowance |
+|---|---:|---:|
+| Confirmed new game, low or normal risk | 4 | 8,000 |
+| Existing game or high risk | 5 | 10,000 |
+
+Both routes retain the playtest and independent review. Counts are planning
+estimates. Measure all actual usage, including the lead and repairs, separately.
+A [browser integration test](TESTING.md#blind-playtest-browser-check) can
+check the offline ballot on a host with Chromium.
 
 ## What changed in 4.0.2
 
@@ -144,7 +161,7 @@ Restart existing sessions. Check /agents for st-critical and st-builder. Try:
 Inspect /tasks to verify the selected models. An environment effort override can
 supersede worker settings. Use a clean project without conflicting Opus instructions.
 The installer leaves global settings alone. It upgrades recognized unmodified
-files through v4.0.1, backing up changes with .pre-v4-0-2. Modified files
+files through v4.0.2, backing up changes with .pre-v4-0-3. Modified files
 stop preflight. Back up .claude first for full rollback. Restore that snapshot to undo installation.
 Keep .sonnet-team/ local and exclude it from version control before recording private notes.
 

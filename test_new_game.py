@@ -1,0 +1,112 @@
+"""One real scout can establish that a brand-new game has no build to run."""
+import json
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).parent.resolve()
+BUILD = [['engineer'],['runner'],['review']]
+
+
+class EmptyProjectTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        subprocess.run(['git','init','-q'],cwd=self.root,check=True)
+        self.command('install.py')
+
+    def command(self,name,*args,ok=True):
+        base = ROOT if name=='install.py' else self.root/'.claude/skills/sonnet-team'
+        result = subprocess.run([sys.executable,'-B',str(base/name),*args],cwd=self.root,
+                                capture_output=True,text=True)
+        self.assertEqual(result.returncode,0 if ok else 2,result.stderr)
+        return result.stdout
+
+    def handoff(self,path='index.html',*sources,kind='web-game',ok=True):
+        self.command('research.py','trial',kind,'--new-entry',path,*sources,
+                     '--finding','Fresh game with one bend','--approach','Start on the road',
+                     '--check','Drive, miss and retry',ok=ok)
+
+    def plan(self,*args):
+        return json.loads(self.command('team.py','plan','web-game','--run','trial',*args))
+
+    def test_scout_and_three_haiku_launches(self):
+        self.assertEqual(self.plan()['waves'],[['scout']])
+        self.command('guard.py','claim','research','trial','36000')
+        self.handoff()
+        result = self.plan('--remaining','6000','--details')
+        self.assertEqual(result['waves'],BUILD)
+        self.assertEqual(result['worker_calls'],{'claude-haiku-5-5':3})
+        self.assertEqual(result['research']['new_entry'],'index.html')
+        self.assertEqual(result['reserved'],6000)
+        self.assertEqual(result['code_owner'],'st-engineer')
+        self.assertEqual(self.plan('--remaining','5999')['decision'],'budget-stop')
+
+    def test_all_modes_and_high_risk(self):
+        self.handoff()
+        for mode in ('eco','balanced','performance'):
+            self.assertEqual(self.plan('--mode',mode)['waves'],BUILD)
+            cautious = self.plan('--mode',mode,'--risk','high')
+            self.assertEqual(cautious['waves'],[['runner'],*BUILD])
+
+    def test_cannot_use_an_existing_build_or_another_kind(self):
+        self.handoff(kind='bug',ok=False)
+        (self.root/'index.html').write_text('existing game')
+        self.handoff(ok=False)
+        self.handoff('other.html',ok=False)
+        self.assertEqual(self.plan()['division'],'research')
+
+    def test_no_escaped_paths_symlinks_or_private_folders(self):
+        (self.root/'redirect').symlink_to(self.root.parent,target_is_directory=True)
+        (self.root/'dangling.html').symlink_to('absent')
+        for path in ('../game.html','/game.html','.git/game.html','redirect/game.html',
+                     '.claude/game.html','dangling.html','game.js','C:\\game.html'):
+            self.handoff(path,ok=False)
+
+    def test_new_build_invalidates_cheap_preview_before_booking(self):
+        self.handoff()
+        flags = ('--opus-usd','1','--estimate-usd','.2')
+        self.assertEqual(self.plan(*flags)['decision'],'preview')
+        (self.root/'index.html').write_text('unrelated work')
+        stopped = self.plan(*flags,'--book','build')
+        self.assertEqual(stopped['decision'],'budget-stop')
+        self.assertFalse(stopped['waves'])
+        with sqlite3.connect(self.root/'.git/sonnet-metrics.db') as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM holds').fetchone()[0],0)
+
+    def test_retry_uses_the_same_scout_note_after_creation(self):
+        self.handoff('arcade/start.html')
+        (self.root/'arcade').mkdir()
+        (self.root/'arcade/start.html').write_text('first attempt')
+        self.assertEqual(self.plan('--failures','1')['waves'],BUILD)
+        self.assertEqual(self.plan('--failures','2')['decision'],'replan')
+        self.assertEqual(self.plan('--verified')['decision'],'complete')
+
+    def test_new_game_does_not_override_source_requirements(self):
+        (self.root/'brief.md').write_text('no drift')
+        self.handoff('race.html','--source','brief.md')
+        self.assertEqual(self.plan()['waves'],BUILD)
+        self.assertEqual(self.plan('--current')['division'],'research')
+        (self.root/'brief.md').write_text('with drift')
+        self.assertEqual(self.plan()['division'],'research')
+
+    def test_booking_keeps_research_and_repair_in_the_same_budget(self):
+        plan = self.plan('--opus-usd','1','--estimate-usd','.05','--book','research')
+        self.assertEqual(plan['waves'],[['scout']])
+        self.handoff()
+        approved = self.plan('--estimate-usd','.44','--book','build')
+        self.assertEqual(approved['waves'],BUILD)
+        self.assertEqual(approved['spend']['remaining_usd'],'0.00')
+        denied = self.plan('--failures','1','--estimate-usd','.01','--book','repair')
+        self.assertEqual(denied['decision'],'budget-stop')
+        self.assertEqual(denied['waves'],[])
+
+    def test_no_evidence_without_a_real_source_or_missing_entry(self):
+        for kind in ('web-game','bug','lookup'):
+            self.command('research.py','trial',kind,'--finding','empty','--approach','build',
+                         '--check','test',ok=False)
+        self.assertEqual(self.plan()['division'],'research')

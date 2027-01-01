@@ -40,6 +40,11 @@ A missing run ID returns no work. Keep the same allowance and run ID on retries.
 A blocked budget stops dispatch. Avoid squeezing tests out of a smaller mode.
 
 Record one to six project-relative file paths or public HTTPS references.
+For a [new standalone web game](WEB-GAMES.md#starting-from-an-empty-directory),
+the same scout can supply `--new-entry` as evidence of a missing build. This
+is the only case where a file or URL is optional for local work. The planner
+checks the target again before the first build. Keep the original handoff for
+the first repair. A changed cited source still requires fresh evidence.
 Never store secrets, signed links or raw user prompts. Notes live in a separate
 team database in the common Git directory. They expire for planning after 24
 hours. A changed or missing file, new task, new task kind or new toolkit version

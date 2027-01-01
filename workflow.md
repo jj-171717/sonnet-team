@@ -53,6 +53,9 @@ pass the literal placeholder. Keep the task RUN stable across retries.
    Use --current for changing external facts and verify primary sources. Reuse
    this same research for any domain guide. Record one real handoff and replan.
    python3 -B "$S/research.py" RUN KIND --source PATH --finding FACT --approach PLAN --check TEST
+   For a new standalone web-game in a fresh directory, read WEB-GAMES.md
+   and record --new-entry PATH on that same note. Include actual sources
+   when available. Keep the runner after the build and independent review.
    See RESEARCH.md for refreshes. A claim alone cannot release work. Outside
    Git use the same one-scout sequence with manual notes and a manual budget.
    If a worker cannot run, report that gap. Never invent work or evidence.

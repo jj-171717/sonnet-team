@@ -3,6 +3,7 @@
     "unittest": [
       "test_one_lead",
       "test_rematch",
+      "test_new_game",
       "test_spending.SpendTests.test_overrun_reduces_retry_room",
       "test_revision.RevisionTests.test_stale_after_commit",
       "test_team.Tests.test_bug_reproduces_before_editing",
@@ -48,6 +49,7 @@
     "test_v4.py",
     "fixture/scout-3.9.txt",
     "test_one_lead.py",
-    "test_rematch.py"
+    "test_rematch.py",
+    "test_new_game.py"
   ]
 }

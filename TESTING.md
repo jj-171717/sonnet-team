@@ -80,3 +80,20 @@ The deliberate bug in fixture/shop.py is a negative control. Do not repair it.
 Before publishing, verify a fresh install and an upgrade from the previous release
 in separate temporary folders. Confirm custom files trigger a preflight conflict.
 Use [benchmark replay](EVALUATION.md#benchmark-replay) separately for product claims.
+
+## Blind playtest browser check
+
+From the repository root on a development host with Python Playwright and
+its matching Chromium installed, run the following command separately.
+
+    python3 -B verify_playtest.py
+
+This creates six temporary standalone fixtures, opens the generated ballot
+offline and exercises the games, restart, voting, file download and scoring
+at 1366 × 800 and a 360 × 740 touch viewport. It checks that an unpriced
+fixture cannot qualify. It never uses a real player's ballot or calls a model.
+
+For a browser release test, add this command under `extra` in a reviewed
+suite and protect the script before starting the loop. The standard library
+suite runs independently. Report a missing browser as unverified. Emulation
+leaves physical device performance open.
