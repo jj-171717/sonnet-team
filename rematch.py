@@ -56,6 +56,30 @@ def prepare(source,out,pilot=None):
     (out/'play.html').write_text(page,encoding='utf8')
 
 
+REPAIRS = {
+    'playability':'Reproduce the failed start, input or restart. Replay twice on both target sizes.',
+    'readability':'Strengthen contrast at the next decision. Check the moving target at phone size.',
+    'controls':'Tune one input response. Repeat the same maneuver on touch and keyboard.',
+    'feedback':'Make one success or miss immediately visible. Replay it with sound off.',
+    'style':'Unify the focal silhouette and lighting. Compare the same action frame at phone size.',
+    'challenge':'Change one obstacle timing. Replay the opening and the first recovery.',
+    'other':'Read the cited notes and reproduce the moment before choosing a change.'
+}
+
+
+def repair(trials,failed):
+    if failed:
+        return dict(factor='playability',pairs=failed,test=REPAIRS['playability'])
+    losses = {}
+    for number,(label,row) in enumerate(trials,1):
+        if row['pick'] not in (label,'tie') and row['a'] and row['b']:
+            losses.setdefault(row.get('factor','other'),[]).append(number)
+    if not losses:
+        return None
+    factor = max(losses,key=lambda name:len(losses[name]))
+    return dict(factor=factor,pairs=losses[factor],test=REPAIRS[factor])
+
+
 def validate(key,ballot):
     if not key['id'] or key['id']!=ballot['id']:
         raise ValueError('Wrong playtest ID')
@@ -64,12 +88,18 @@ def validate(key,ballot):
     if type(labels)!=list or type(rows)!=list or len(labels)!=count or len(rows)!=count:
         raise ValueError('Supply one ballot row per matched pair')
     for label,row in zip(labels,rows):
-        if label not in ('A','B') or row['pick'] not in ('A','B','tie'):
-            raise ValueError('Invalid label or choice')
-        if type(row['a'])!=bool or type(row['b'])!=bool:
-            raise ValueError('Record both playability checks')
-        if not isinstance(row['why'],str) or not row['why'].strip():
-            raise ValueError('Give a reason for each choice')
+        validate_vote(label,row)
+
+
+def validate_vote(label,row):
+    if label not in ('A','B') or row['pick'] not in ('A','B','tie'):
+        raise ValueError('Invalid label or choice')
+    if type(row['a'])!=bool or type(row['b'])!=bool:
+        raise ValueError('Record both playability checks')
+    if row.get('factor','other') not in REPAIRS or row.get('factor')=='playability':
+        raise ValueError('Invalid preference factor')
+    if not isinstance(row['why'],str) or not row['why'].strip():
+        raise ValueError('Give a reason for each choice')
 
 
 def budget(costs,key):
@@ -107,6 +137,7 @@ def evaluate(key,ballot,costs):
     solo = [i for i,(label,row) in enumerate(trials,1) if not row['b' if label=='A' else 'a']]
     status = verdict(len(trials),wins,failed,price['budget'])
     return dict(status=status,team_wins=wins,ties=ties,solo_wins=len(trials)-wins-ties,
+                repair=repair(trials,failed),
                 failed_team_pairs=failed,failed_solo_pairs=solo,team_labels=key['team'],**price)
 
 

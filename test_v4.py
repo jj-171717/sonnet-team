@@ -157,7 +157,7 @@ class UpgradeTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(target.read_text().encode()).hexdigest(),
                              previous['agents/st-scout.md'])
             install.install(Path(folder),False)
-            self.assertTrue(target.with_suffix('.md.pre-v4-2-0-rc2').exists())
+            self.assertTrue(target.with_suffix('.md.pre-v4-2-0-rc3').exists())
             target.write_text('edited by hand')
             with self.assertRaises(SystemExit):
                 install.install(Path(folder),False)

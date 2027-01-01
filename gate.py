@@ -149,12 +149,48 @@ def verdict(report):
     return 'pass' if all(report[key] for key in fields) else 'unverified'
 
 
-def main():
+def reference_keys(rows):
+    tasks = {}
+    for row in rows:
+        task,trial = row['task'].strip(),row['trial'].strip()
+        if row['arm']!='opus' or not task or not trial or trial in tasks.setdefault(task,set()):
+            raise ValueError('Require unique Opus reference trials')
+        tasks[task].add(trial)
+        compare.metrics_row(row)
+    if len(tasks)!=30 or any(len(ids)!=3 for ids in tasks.values()):
+        raise ValueError('Expected thirty tasks with three trials each')
+
+
+def preflight(path,results):
+    rows = compare.read_rows(path)
+    names = {r['baseline'].strip() for r in rows}
+    if not results or len(names)!=1 or not next(iter(names)).removeprefix('opus-team@').strip():
+        raise ValueError('Require one named Opus Team archive')
+    if not next(iter(names)).startswith('opus-team@'):
+        raise ValueError('Wrong baseline family')
+    import_sessions(rows,Path(results))
+    reference_keys(rows)
+    check_evidence(rows)
+    check_flags(rows)
+    compare.first_pass_rate(rows)
+    metrics = compare.performance(rows,'opus')
+    return dict(status='reference ready',sessions=len(rows),baseline=names.pop(),reference=metrics)
+
+
+def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('path',type=Path)
     parser.add_argument('--results',type=Path,help='Folder of previously captured session JSON files')
-    args = parser.parse_args()
+    parser.add_argument('--reference-only',action='store_true',help='Check the 90 archived Opus Team trials')
+    return parser.parse_args()
+
+
+def main():
+    args = arguments()
     try:
+        if args.reference_only:
+            print(json.dumps(preflight(args.path,args.results),allow_nan=False))
+            return 0
         report = evaluate(args.path,args.results)
         print(json.dumps(report,allow_nan=False))
         return {'pass':0,'fail':1,'unverified':3}[report['status']]

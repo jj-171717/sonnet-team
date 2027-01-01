@@ -39,6 +39,7 @@ def vote(page,pick,touch):
     require(page.evaluate('document.documentElement.scrollWidth <= innerWidth'),'Viewport overflow')
     for name,value in [('pick',pick),('a','yes'),('b','yes')]:
         page.locator(f'label:has(input[name="{name}"][value="{value}"])').click()
+    page.locator('#factor').select_option('controls')
     page.locator('textarea').fill('Synthetic input for ballot validation')
     page.locator('#next').click()
 

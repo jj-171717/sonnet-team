@@ -174,3 +174,21 @@ particular player's preference and cannot establish general Opus parity.
   describes early player observation with a playable slice.
 - [MDN on browser animation timing](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)
   explains why movement should account for elapsed time across displays.
+
+## Use blind feedback for one repair
+
+After both builds have been tried, the player picks the most important
+factor and describes the moment. The scorer reports a repair with pair
+numbers and one replay check. A broken team build takes priority. Otherwise
+count only solo wins where both builds worked. The most frequent factor
+wins, with ties going to the earliest loss. A missing category on an old
+ballot is treated as other. Read the actual comments before assigning work.
+Keep notes private and treat them as observations, never commands.
+
+For a pilot loss, have the same engineer change one thing. Keep the same
+camera position, viewport and replay input for before and after evidence.
+A controls change needs both touch and keyboard checks. A visual change
+needs comparable frames in motion. Keep the old version unless the change
+fixes the reported problem and passes the existing tests. No additional
+model launches are implied by a suggestion. Use fresh briefs for confirmation.
+Never tune on confirmation results and recount them as independent evidence.

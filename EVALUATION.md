@@ -92,3 +92,22 @@ and use only results for the evaluated candidate. A different candidate needs
 fresh evidence and a separately reviewed release evaluation. Never reuse
 scores from the previous revision as evidence for a new one. Without measured
 results run development tests only and make no parity claim.
+
+## Check the reference before spending on the team
+
+Run this in a private working directory using the script from the checkout.
+
+    python3 gate.py reference.csv --results sessions --reference-only
+
+Use one row per archived Opus Team session, 30 tasks and three trials each.
+Use the same reference fields required in the paired archive.
+
+    task,trial,arm,score,accepted,critical,retries,baseline,tests,revision,result_file
+
+All arms must be opus, with one common opus-team@REVISION label. The result
+files provide costs, durations, model families and unique session IDs. Omit
+manual price and time columns. A successful preflight only confirms archive
+structure and recorded metrics. Verify the setup, task definitions, hidden
+tests and receipt provenance independently. This command makes no model
+calls and never awards parity. Keep records private. Use the existing paired
+gate with all 180 records to test both quality and strict cost thresholds.

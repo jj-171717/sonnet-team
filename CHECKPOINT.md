@@ -1,4 +1,4 @@
-# 4.2.0-rc2 engineering checkpoint
+# 4.2.0-rc3 engineering checkpoint
 
 One Sonnet lead and 28 Haiku profiles across five divisions. The original
 scout remains the only research entry. See RUNBOOK.md for assignment,
@@ -28,7 +28,7 @@ enforce reservations.
 ## Next steps
 
 1. Run verify_playtest.py on a host with Chromium and confirm the configured models.
-2. Inventory compatible archived Opus Team trials. Keep baseline identities separate.
+2. Run gate.py with --reference-only on the private Opus Team archive. Keep baseline identities separate.
 3. With authorization and a fixed budget, compare three pairs of original games
    using identical briefs, tools, art guidance and time limits. Record actual costs.
    Separately compare the normal board and optional hub on matched team runs.

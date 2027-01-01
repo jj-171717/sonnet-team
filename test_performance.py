@@ -157,3 +157,22 @@ class PerformanceTests(unittest.TestCase):
         record['modelUsage']={'claude-opus-x':{}}
         path.write_text(json.dumps(record))
         self.run_gate('--results',str(self.root),code=2)
+
+    def test_preflight_validates_only_complete_team_reference(self):
+        self.archive()
+        self.rows=[row for row in self.rows if row['arm']=='opus']
+        args=['--results',str(self.root),'--reference-only']
+        report=self.run_gate(*args,code=0)
+        self.assertEqual(report['status'],'reference ready')
+        self.assertEqual(report['sessions'],90)
+        self.assertNotIn('cost_ratio',report)
+        self.rows.pop()
+        self.run_gate(*args,code=2)
+
+    def test_preflight_rejects_mixed_and_duplicate_trials(self):
+        self.archive()
+        args=['--results',str(self.root),'--reference-only']
+        self.run_gate(*args,code=2)
+        self.rows=[row for row in self.rows if row['arm']=='opus']
+        self.rows[0]['trial']=self.rows[1]['trial']
+        self.run_gate(*args,code=2)

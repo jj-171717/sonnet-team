@@ -19,7 +19,8 @@ small,.counter{font:650 12px/1.2 ui-monospace,monospace;text-transform:uppercase
 nav,footer{padding:10px 0}
 nav{border-top:1px solid var(--line)}
 footer{color:#bac2bc;font-size:14px;min-height:60px}
-button,input,textarea{font:inherit}
+button,input,textarea,select{font:inherit}
+select{display:block;width:100%;margin:6px 0 14px;padding:10px;border-radius:8px}
 button,label{cursor:pointer;min-height:44px;background:#242a2a;border:1px solid var(--line);border-radius:8px;padding:10px 16px;font-weight:650;font-size:15px;color:inherit}
 button:hover,label:hover{border-color:var(--paper)}
 button:focus-visible,label:focus-within,textarea:focus-visible{outline:2px solid white;outline-offset:3px}
@@ -62,6 +63,16 @@ textarea{background:#121616;border-radius:8px;padding:10px;width:100%;color:whit
 <small class="counter"></small>
 <h1>Which would you replay?</h1>
 <div id="questions"></div>
+<label for="factor">Which mattered most?</label>
+<select id="factor" name="factor" required>
+<option value="">Choose one</option>
+<option value="readability">Seeing what to do next</option>
+<option value="controls">How the controls felt</option>
+<option value="feedback">Feedback after an action</option>
+<option value="style">Art and atmosphere</option>
+<option value="challenge">Challenge and pacing</option>
+<option value="other">Something else or no difference</option>
+</select>
 <span id="reason">What made the difference?</span>
 <textarea required aria-labelledby="reason" rows="2" maxlength="400" placeholder="Mention a specific moment or problem."></textarea>
 <div class="group"><button type="button" id="back">Play more</button><button class="primary push" id="next">Save &amp; continue →</button></div>
@@ -116,7 +127,7 @@ function submit(event){
   const why=notes.value.trim()
   if(!why){notes.focus();return}
   const choice=new FormData(form)
-  votes.push({pick:choice.get('pick'),why,a:choice.get('a')==='yes',b:choice.get('b')==='yes'})
+  votes.push({factor:choice.get('factor'),pick:choice.get('pick'),why,a:choice.get('a')==='yes',b:choice.get('b')==='yes'})
   get('compare').close()
   if(votes.length<data.pairs.length) return begin()
   get('stage').replaceChildren()

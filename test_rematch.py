@@ -123,3 +123,21 @@ class BlindTests(unittest.TestCase):
     def test_no_pilot_reuse(self):
         with self.assertRaises(ValueError):
             rematch.prepare(self.root,self.root/'wrong',self.key)
+
+    def test_creative_changes_need_losing_votes(self):
+        for row in self.rows:
+            row['factor']='controls'
+        self.assertIsNone(self.result()['repair'])
+        for row in self.rows[:2]:
+            row['pick']='A' if row['pick']=='B' else 'B'
+            row['factor']='readability'
+        repair=self.result()['repair']
+        self.assertEqual(repair['pairs'],[1,2])
+        self.assertEqual(repair['factor'],'readability')
+        self.rows[2][self.key['team'][2].lower()]=False
+        self.assertEqual(self.result()['repair']['factor'],'playability')
+
+    def test_unknown_factor_rejected(self):
+        self.rows[0]['factor']='invalid'
+        with self.assertRaises(ValueError):
+            self.result()
