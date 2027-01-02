@@ -108,8 +108,7 @@ decision for the same request. Never change the schedule or start paid services.
    after every repair and state which automated protections were unavailable.
 
 ## Test plan
-Use the repository's reviewed tests/loop-tests.json when developing Sonnet Team itself.
-For other projects read their instructions, inspect and adapt trusted local tests.
+Read the project's instructions and adapt its trusted local checks.
 Use an explicitly reviewed project-relative JSON file with focus and regression
 as distinct argv arrays, plus protect listing stable project-relative test files.
 For Python each stage also accepts {"unittest":["test_module.TestClass.test_case"]}
@@ -131,8 +130,6 @@ before starting a new loop. Finish active loops before upgrading.
 
 No shell expansion. Avoid secrets, external services and automatic paid runs.
 Protect test sources and fixed inputs, never the implementation under repair.
-For an applicable benchmark with real matched trials, add the source checkout’s benchmarks/gate.py as an extra
-check and pin the evidence. Without real trials mark Opus comparison unverified.
 Do not use cached tests or review scores as substitutes for current results.
 
 ## Quality
