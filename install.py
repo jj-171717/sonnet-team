@@ -7,8 +7,10 @@ from pathlib import Path
 import json
 import hashlib
 import sys
+import subprocess
 
 
+sys.dont_write_bytecode=True
 BASE = Path(__file__).resolve().parent
 SOURCE = BASE/'skill'
 sys.path.insert(0,str(SOURCE))
@@ -17,11 +19,28 @@ import roster
 SKILL = (SOURCE/'workflow.md').read_text(encoding='utf8')
 
 
+def source_revision():
+    def git(*args):
+        return subprocess.check_output(['git',*args],cwd=BASE,stderr=subprocess.DEVNULL,text=True).strip()
+    try:
+        if Path(git('rev-parse','--show-toplevel')).resolve()!=BASE.resolve():
+            return None
+        git('ls-files','--error-unmatch','install.py','skill/workflow.md','skill/roster.py')
+        if not git('status','--porcelain','--','install.py','skill','docs'):
+            return git('rev-parse','HEAD')
+    except (OSError,subprocess.CalledProcessError):
+        pass
+    return None
+
+
 def files():
     result = {'agents/'+key:body for key,body in roster.definitions().items()}
     result['skills/sonnet-team/SKILL.md'] = SKILL
     for script in roster.RUNTIME:
         result['skills/sonnet-team/'+script] = ((BASE/'docs' if script.endswith('.md') else SOURCE)/script).read_text(encoding='utf8')
+    hashes={path:hashlib.sha256(body.encode()).hexdigest() for path,body in result.items()}
+    manifest=dict(version=roster.VERSION,commit=source_revision(),files=hashes)
+    result['skills/sonnet-team/install.json']=json.dumps(manifest,sort_keys=True,indent=2)+'\n'
     return result
 
 

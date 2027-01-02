@@ -1,97 +1,84 @@
-# Claude Code retest
+# Midnight Velocity · verified trial
 
-Use a fresh Git project. Install from this checkout as described in README.md.
-Restart Claude Code with Sonnet, verify the installed version and worker profiles,
-then paste the following prompt. Keep the report and game private. This is a
-development test. No paid API runs or publication are required.
+Use Claude Code in a terminal. A chat-only plugin cannot run this trial.
+Use Python 3.11+, Pillow, Python Playwright with its Chromium binary, Git
+and Claude Code with access to Sonnet and the configured Haiku model.
+Keep transcripts and the project private. This setup creates a new local
+folder, installs the project skill and starts Claude only if checks pass.
+Review the public repository first. No remote project or paid API is needed.
 
-```text
-/sonnet-team Run one v4.10.7 web-game development trial in this fresh project.
-Use my existing Claude Code session. No Opus, extra Sonnet, paid APIs, remote
-services or publishing. Verify the installed version, actual model assignments,
-available browser and remaining allowance first. Stop if unavailable. Use a single low-effort Haiku scout and --new-entry index.html in the research
-handoff. Use the planner question. Confirm an unchanged replan reuses the note
-without another launch or booking. You are the sole Sonnet. Write the core yourself at lead_after_waves.
-Use Balanced, --max-parallel 2 and --focus art --focus mobile. Work in the foreground.
-Give art the corner visibility check and mobile the touch layout check. Only run
-them together if independent. Compare planned peak with actual overlap.
-Sync disjoint host results when available. Report missing usage as UNKNOWN.
-Before implementation, have the scout independently predict one edge case
-beyond the standard checks. Pin its challenge in the suite per RUNBOOK.md.
-Start with --web-run RUN. Report both observations or mark incomplete. Use --game-minutes 60 from the
-first plan and one stable run ID. Keep the original deadline on retry.
+## 1. In a terminal
 
-Build one self-contained index.html. Make an original dusk harbor street
-race with three laps, five rivals, keyboard and touch, visible turns, collisions,
-a finish order and immediate restart. Keep the car readable on a 360px phone.
-Prioritize responsive steering, a road that visibly bends and recovery after
-impact. No external assets or libraries.
+From a parent directory where you want the new game folder, run this Bash block.
+Use a new folder name if midnight-test already exists.
 
-Save a playable checkpoint by minute 18. Reduce scope before missing the
-checkpoint. Freeze the first playable and immediately send it to st-runner
-and a fresh st-critical before polishing. Ask which moment disappoints most,
-what one change would improve it and how to replay it. You own the repair.
-
-Test at 360x740 and 1366x800. Hold gas for ten seconds from rest on the road
-and near each shoulder. Log speed and distance before and after. Hit a wall,
-recover and rejoin. Capture approach, apex and exit for left and right bends.
-Verify that the road visibly changes direction before the player needs to turn.
-Test keyboard, touch, restart and a full finish. Check console errors. Never
-infer a visual pass from track data. Label emulation and any missing evidence.
-
-By minute 33 collect the runner observations and independent verdict. For a
-failure, submit one consolidated --play-report repair request. Allow at most
-two repairs, starting the second before minute 33. Freeze edits by minute 45 and repeat the checks with a fresh
-reviewer. Stop at minute 60 or the approved usage limit, whichever comes first.
-Use frame_sample.js during active play, with CSS-scale screenshots and Pillow
-verification. Include both raw samples, capture paths, six visual observations
-and challenge per WEB-GAMES.md. Report callback FPS and p95 for each view.
-Check every commit with loop.py check --review FILE --play-report REPORT.
-Require verify and release. On a first pass or confirmed repair include
---learn index.html at release and report the learned outcome. Use the final
---verified --play-report gate on the exact build. Require review_bound at
-release, then complete with zero new worker calls at finalization. Do not invent
-worker IDs or results. Mark missing checks, missed deadline or absent review
-INCOMPLETE and preserve the last build. Do not restart a timed-out trial.
-
-Return the playable file, evidence, timings by stage, actual workers and
-models, retries, defects, outstanding issues and measured usage including
-failures. Separate unknown costs from measured costs. Do not grade yourself.
+```bash
+(
+  set -eu
+  command -v claude >/dev/null || { echo "Claude Code is required"; exit 1; }
+  mkdir midnight-test
+  cd midnight-test
+  git clone --depth 1 https://github.com/jj-171717/sonnet-team.git toolkit
+  git -C toolkit rev-parse HEAD
+  grep -Fx "VERSION = '4.10.8'" toolkit/skill/roster.py
+  git init -q game
+  cd game
+  python3 -B ../toolkit/install.py
+  python3 -B .claude/skills/sonnet-team/preflight.py check --web
+  claude --model sonnet
+)
 ```
 
-For a comparison, use a separate fresh solo Sonnet session with the identical
-game brief, tools, time cap and test conditions. Keep the same art guidance
-on both sides. Randomize the two filenames and collect a blind preference
-before revealing authorship. One trial cannot establish a lasting advantage.
+Check the printed SHA against the published 4.10.8 commit. If main has moved,
+use the exact reviewed checkout. A browser error means fix the local Python
+environment first. Reuse the existing game folder and repeat the check before
+starting Claude. Do not send the game brief to a different chatbot as a fallback.
 
-## Solo control
+## 2. In fresh Claude Code
 
-Use another empty Git project with the same Sonnet version, effort, allowed
-tools, art guidance and spending limit. In a clean session paste this block.
+Paste the whole block as one command. If the command is missing, the wrong
+version appears or the check fails, stop. Do not switch to /sonnet-team.
 
 ```text
-Work solo without team instructions or delegation. Use the existing session
-only. No paid APIs, Opus, remote services or publishing. Stop at 60 minutes
-or the approved usage limit, whichever comes first.
-Build one self-contained index.html. Make an original dusk harbor street
-race with three laps, five rivals, keyboard and touch, visible turns, collisions,
-a finish order and immediate restart. Keep the car readable on a 360px phone.
-Prioritize responsive steering, a road that visibly bends and recovery after
-impact. No external assets or libraries.
+/sonnet-team-verified Run Midnight Velocity with project v4.10.8 only.
+Before any build, show version, toolkit SHA and the result of ready SID --web.
+Check Agent exposes st-scout, st-runner and st-critical. No substitutes.
+Stop on missing hooks, wrong identity, missing browser or unavailable allowance.
+Use one Sonnet writer, Balanced, --max-parallel 1, one low-effort Haiku scout,
+one runner and fresh critic per candidate. No Opus, paid APIs, remote tools,
+hosting, publishing or pushes. Local commits in this fresh project are OK.
 
-Test at 360x740 and 1366x800. Hold gas for ten seconds from rest on the road
-and near each shoulder. Log speed and distance before and after. Hit a wall,
-recover and rejoin. Capture approach, apex and exit for left and right bends.
-Verify that the road visibly changes direction before the player needs to turn.
-Test keyboard, touch, restart and a full finish. Check console errors. Never
-infer a visual pass from track data. Label emulation and any missing evidence.
+Use one RUN and --game-minutes 60. Have st-scout predict one edge case.
+Record --new-entry index.html and replan before creating files. Confirm the
+real scout receipt. Freeze its challenge, feature list and trusted tests.
+Start the installed loop with --web-run RUN and repeat --feature per promise.
+Follow the Verified browser session section of WEB-GAMES.md exactly.
+If start fails, STOP before production edits. Never simulate a missing receipt.
 
-Return index.html, evidence, time, retries, outstanding issues and measured
-usage. Preserve failures and label unverified results. Do not grade yourself.
+Build an original single-file offline 3D Japanese coastal night racer.
+Wet neon streets, a tunnel, a mountain pass and an unmistakable skyline.
+Give the cars distinctive silhouettes. Prioritize readable bends and steering
+feel. Three laps, five AI rivals, drift, nitro, collisions, recovery, engine
+audio, mute, pause, restart, finish order, keyboard and multitouch controls.
+
+First playable by minute 18. Test at 1366x800 and 360x740. Aim for 60 and
+30 callback FPS respectively and report p95, hardware and emulation honestly.
+Check every control, simultaneous inputs, fair starts, lap boundaries, HUD
+overlap and a complete race. Retest after final edits. Keep replay scripts.
+Give st-critical the current diff, test results and both screenshots to open.
+Fix reviewer findings within the time and usage limits. Report every omission.
+
+Require verify, release with the original hook review, then --verified with
+the same report and a complete decision. Otherwise label INCOMPLETE.
+Return index.html locally, the private report.json location and a short verdict.
+Do not start a comparison or claim savings.
 ```
 
-Record preference before opening logs. Score controls and gameplay /25,
-visuals /25, reliability /25, mobile /15 and code /10. Keep the label key
-private. Repeat with three matched pairs for the pilot. Use fresh briefs for
-confirmation. Compare total spend including failed trials per accepted build
-against a separately matched Opus Team reference before making a savings claim.
+## 3. Check what actually ran
+
+After Claude stops, inspect report.json in the printed evidence directory.
+Require the correct commit, observed Sonnet lead and separate Haiku scout,
+runner and critic, release_bound and browser_complete both true, feature
+observations and both timing summaries. Review all omissions. Missing data
+stays unknown. Share a sanitized report only. One trial cannot establish
+a win over solo Sonnet or the Opus Team. See [evaluation](EVALUATION.md).

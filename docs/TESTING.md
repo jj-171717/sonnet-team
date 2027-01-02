@@ -91,6 +91,12 @@ can finish using the old API, which has no suite protections.
 
 ## For contributors to Sonnet Team
 
+Run `python3 -B -m unittest tests.test_activation` to replay the same-name
+collision, absent hooks and a full simulated browser release. The fixture
+uses generated images, synthetic host events and a simulated browser receipt.
+Use `preflight.py check --web` in the actual installed project for browser
+availability. A real Claude Code session remains necessary to verify the hooks.
+
 The full development suite needs Pillow and Node.js 18+ for image decoding
 and the synthetic frame clock. Use `python3 -B benchmarks/verify_frames.py`
 for an optional real browser smoke test with Playwright and its Chromium

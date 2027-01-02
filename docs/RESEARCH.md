@@ -19,7 +19,11 @@ include the discovery job in the plan's includes field if present. It replaces
 one overlapping discovery call, preserving the 14k allowance and all
 test and review stages. High-risk work keeps separate checks. Ask what the
 source establishes, which option fits best and what result would disprove it.
-Prefer local code and tests for implementation questions. For a changing
+Prefer local code and tests for implementation questions. Open a live public
+page only when it can change a decision, for example an interactive demo.
+Use an authorized browser if available, including Obscura if already configured.
+Never require it, install it automatically or submit private project material.
+Keep the same scout. Use the target browser for product acceptance. For a changing
 external fact use a current authoritative reference and add --current to
 each plan. Provide a verified excerpt if the scout lacks access. Avoid posting
 private inputs to external services. Use one short note for a simple request.

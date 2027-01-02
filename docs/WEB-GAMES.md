@@ -10,6 +10,33 @@ research.py RUN web-game --new-entry index.html --finding FACT --approach PLAN
 --check TEST. Include relevant --source flags. Recheck research.new_entry before
 writing. Stop on unexpected files. Existing builds require a baseline replay.
 
+## Verified browser session
+
+Require preflight ready SID --web per RUNBOOK.md before the scout. The probe
+checks local desktop and emulated phone interaction and timing with a simple
+page. Only the final game captures can measure game performance.
+
+- Use the exact host session SID as author, writer and loop session. At start
+  pin each promised feature separately, for example `--feature restart --feature mute`.
+  Do this before producing the build. Keep trusted test and probe scripts in the project.
+- Commit a clean candidate locally when authorized. Keep a separate private
+  evidence folder per commit. Launch st-runner first. Use its hook ID as runner.
+  Have the runner exercise every promise. Use the same commit for st-critical.
+- Give st-critical the current diff, tests, complete feature checklist, both
+  absolute capture paths and the required review fields. Instruct it to use
+  Read for both original images, report any unread material and return plain
+  JSON. Include runner observations and failures without the author's opinion.
+  If defects remain, choose repair and list them in the report's issues field.
+- Wait for worker-ID.json and review-ID.json in the session evidence directory.
+  Use the critic's actual ID as reviewer. Use the exact hook-generated review
+  file for both check and release. It normalizes the observed agent output,
+  model and output tokens for the existing checker. It is not a billing receipt.
+- An approval report also requires `"features":{"restart":"Returned to grid after finish","mute":"Sound stopped and resumed"}`
+  with exactly your pinned names and concrete observations, plus `"open_findings":[]`.
+  Test each claim on the current revision. Label untested items and deferred
+  findings in the repair report and final answer. The script checks structure
+  and evidence identities. A reviewer must judge the observations themselves.
+
 ## First playable deadline
 
 Use one RUN throughout. In the first plan set --game-minutes to the agreed

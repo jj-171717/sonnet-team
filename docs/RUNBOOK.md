@@ -3,6 +3,48 @@
 Read only the section for the current task. The original Sonnet session is the sole
 lead. All workers use Haiku. No Opus calls or automatic Sonnet escalation.
 
+## Verified sessions
+
+Use one fresh Claude Code conversation per trial, from the Git root. Use
+/sonnet-team-verified explicitly. Never fall back to another plugin, paste role
+text into generic agents or manufacture hook outputs. Require the installed
+version and project source commit. The installer records the clean toolkit
+checkout revision, separate from the game's Git revision. File digests catch
+accidental changes. They cannot authenticate a hostile local environment.
+
+1. The injected check must show matched files. The first Bash action triggers
+   the skill's PreToolUse hook. Set S and SID using the expanded values in
+   SKILL.md, then run `python3 -B "$S/preflight.py" ready "$SID"` in that same
+   action. Append --web for games and static browser work. Stop on any error.
+   Check the returned commit against the requested checkout and confirm the Agent
+   tool offers the exact registered roles before production. A disk audit
+   cannot prove host registration. Report remaining unknowns explicitly.
+2. Keep the returned evidence directory private. Check the context warning,
+   use short briefs and read only relevant files. Above 80k starting tokens,
+   disclose the overhead. Do not silently disable user settings. For an
+   isolated benchmark start fresh without unrelated tools when authorized.
+3. For browsers run the planned st-scout and confirm its worker-ID.json in
+   the evidence folder before edits. Use that actual ID as challenge designer.
+   Record the handoff and repeat the plan before creating any test files in
+   a new game directory. Start the pinned loop before implementation.
+4. SubagentStop records observed model use and IDs. For browser work use the
+   runner and critic receipts as described in WEB-GAMES.md. Wait for hooks
+   to finish. A missing or unreadable transcript, substituted role, unavailable
+   model, blocked hook or absent review means incomplete. Never manually run
+   host.py in place of a Claude Code event.
+5. The Stop hook writes report.json under the returned folder after the answer.
+   It can update after another turn. It summarizes available assistant message
+   usage by message ID, peak input context, recorded workers, tests, findings,
+   feature evidence and release state. Records cover the fresh session up to
+   the hook. Hidden calls, actual effort and billing can remain unknown.
+   Costs from guard.py sync cover only submitted receipts. Never infer a bill.
+   Review the report before sharing. It may contain project details.
+
+Use the installed scripts for real trials. Source-tree test fixtures can exercise
+individual gates independently and cannot establish a live skill run.
+For troubleshooting check the [skill command](https://code.claude.com/docs/en/skills)
+and [Claude Code hooks](https://code.claude.com/docs/en/hooks) in the host.
+
 ## Ownership
 
 Follow planner waves. Use --focus ROLE for explicit needs on every pass.

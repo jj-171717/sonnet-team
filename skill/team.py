@@ -92,6 +92,9 @@ def budgeted(kind,mode,failures,remaining,risk,researched):
     return waves,'dispatch' if waves else 'direct'
 
 def candidate(args,remaining):
+    import preflight
+    if preflight.deployed():
+        preflight.check()
     assignments.validate(args)
     result = task_plan(args,remaining)
     principal.apply(args,result)

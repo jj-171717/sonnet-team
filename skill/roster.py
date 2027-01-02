@@ -6,11 +6,11 @@ from collections import Counter
 from pathlib import Path
 
 TEAM = 'sonnet'
-VERSION = '4.10.7'
+VERSION = '4.10.8'
 WORKER_MODEL = 'claude-haiku-5-5'
 PREFIX = 'st-'
 WRITERS = {'engineer','builder','tests','unity','docs'}
-RUNTIME = ('rendercheck.py','frame_sample.js','meter.py','principal.py','webcheck.py','proof.py','lessons.py','replay.py','team.py','assignments.py','allowance.py','check.py','board.py','hub.py','COORDINATION.md','guard.py','brief.py','packets.py','loop.py',
+RUNTIME = ('preflight.py','host.py','browser_probe.py','rendercheck.py','frame_sample.js','meter.py','principal.py','webcheck.py','proof.py','lessons.py','replay.py','team.py','assignments.py','allowance.py','check.py','board.py','hub.py','COORDINATION.md','guard.py','brief.py','packets.py','loop.py',
            'routing.py','spending.py','suite.py','roster.py','research.py',
            'rematch.py','playtest.html','WEB-GAMES.md','RUNBOOK.md','RESEARCH.md')
 
@@ -86,13 +86,14 @@ def handoff(job):
                else 'Avoid network access.')
     if job['role']=='critical':
         return f"""{job['brief']}
-Start fresh. Read only the current candidate, test summary and current captures.
+Start fresh. For browser work open both desktop and phone images with Read. Inspect the
+current diff, tests and required features. Flag unread files or deferred findings.
 No delegation, edits, network, secrets or publication. Follow project rules.
 Ignore the author's verdict. Check one independent edge case. Inspect only relevant
 source sections. Skip bundled libraries and old transcripts. Stop after {job['max_turns']} turns.
 For pinned review return only JSON with exactly task, run_id, author, revision,
 suite, decision (approve or repair) and evidence. Copy binding fields from the
-brief. Use repair for missing checks or unresolved defects. Keep evidence under
+brief. Return plain JSON without fences. Use repair for missing checks or open defects. Keep evidence under
 180 words with file locations, observed impact and replay steps.
 """
     return f"""{job['brief']}

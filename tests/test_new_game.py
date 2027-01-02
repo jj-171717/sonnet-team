@@ -169,9 +169,10 @@ class EmptyProjectTests(unittest.TestCase):
         self.assertEqual(self.verify_row(row),'budget-stop')
         self.assertEqual(self.plan('--failures','1','--play-report','.git/report')['waves'],BUILD)
 
-    def play_fixture(self,body):
+    def play_fixture(self,body,researched=False):
         import hashlib
-        self.handoff()
+        if not researched:
+            self.handoff()
         (self.root/'index.html').write_bytes(body)
         row=dict(run='trial',entry='index.html',sha256=hashlib.sha256(body).hexdigest(),
                  writer='a',runner='b',reviewer='c',decision='approve')

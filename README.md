@@ -1,30 +1,40 @@
-# Sonnet Team 4.10.7
+# Sonnet Team 4.10.8
 
 One Sonnet lead designs, implements and polishes the core. Haiku handles research, testing and independent review. The planner selects only the needed workers from 28 on-demand Haiku 5.5 profiles. No other Sonnet or Opus workers run.
 
 ## Start
 
-Requires Python 3.11+ and Claude Code with access to the configured models and per-agent effort settings. From the Git project where you want the team, run:
+Use a fresh Claude Code session in a trusted Git project with Python 3.11+.
+Install from a clean Git clone of this repository, outside the target project.
+Back up any existing .claude folder and finish prior runs before upgrading.
 
 ```sh
-python3 /path/to/sonnet-team/install.py --dry-run
-python3 /path/to/sonnet-team/install.py
+python3 -B /path/to/sonnet-team/install.py --dry-run
+python3 -B /path/to/sonnet-team/install.py
+python3 -B .claude/skills/sonnet-team/preflight.py check
 claude --model sonnet
 ```
 
-The installer uses no API keys and leaves global settings alone. Back up the project's `.claude/` first. Upgrades replace recognized files and keep backups; a modified file stops preflight. Rerun an interrupted upgrade. Restore your snapshot for rollback.
-
-Restart an existing session after installing. Check `/agents` for `st-scout` and `st-builder`, then try:
+Check the version and full source commit against your clone. Use this exact command in Claude Code.
 
 ```text
-/sonnet-team Reproduce the duplicate purchase bug, add a regression test, fix it and verify the result independently.
+/sonnet-team-verified Reproduce the duplicate purchase bug, add a regression test, fix it and verify the result independently.
 ```
+
+Do not substitute a similarly named plugin. File checks cannot prove which
+workflow Claude loaded. The [session checks](docs/RUNBOOK.md#verified-sessions)
+require working skill hooks and local transcript access. Missing evidence stops
+the verified trial. The installer leaves global settings alone, backs up known
+files and stops on unrecognized edits. Restore your snapshot for rollback.
 
 ## Browser verification
 
-Visual checks require Pillow. Browser game approvals also require desktop and
-phone frame samples. See [capture instructions](docs/WEB-GAMES.md#frame-sampling).
-Finish active runs before upgrading. No browser or package is installed automatically.
+**[Midnight Velocity setup and retest prompt](docs/CLAUDE-TEST.md)**
+
+Use Python Playwright, its Chromium binary and Pillow. Append `--web` to
+the preflight check for a real browser smoke test before starting Claude.
+No browser or package is installed automatically. Keep local session evidence
+private. Only share a reviewed, sanitized summary.
 
 ## Parallel checks
 

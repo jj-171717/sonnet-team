@@ -84,6 +84,9 @@ def attach(args,state):
     row=read_report(args.play_report,run,args.verdict=='approve',metrics=args.metrics)
     if row['writer']!=args.session or row['reviewer']!=args.reviewer:
         raise ValueError('Play and independent review sessions differ')
+    if state.get('activation'):
+        import host
+        host.confirm(args,state,row)
     args.play_hash=fingerprint(row)
 
 
@@ -103,6 +106,12 @@ def linked(args,report,final):
     if final:
         if not loop.verify(state)['verified']:
             raise ValueError('Missing independent approval or tests')
+        if state.get('activation'):
+            import host
+            import preflight
+            if preflight.check()['commit']!=state['activation']:
+                raise ValueError('Skill changed before completion')
+            host.write(host.folder(report['writer'])/'complete.json',dict(run_id=state['run_id']))
     elif report['decision']=='approve' and last.get('tests_passed') is not False:
         raise ValueError('Retry requires a failed test or reviewer repair')
     elif state['status']!='continue' or len(state['history'])!=args.failures or loop.git('status','--porcelain'):

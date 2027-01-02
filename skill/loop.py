@@ -166,6 +166,10 @@ def check(args,state,prepared=None,active=lambda:True):
     advance(state,args.score,passed,args.reviewer,revision,args.spent)
     if verdict=='unreviewed' and green and args.score==100 and state['status']=='continue':
         state['status']='tested'
+    if getattr(args,'issues',None):
+        state['history'][-1]['issues']=args.issues
+    if getattr(args,'features',None):
+        state['history'][-1]['features']=args.features
     if metrics:
         state['history'][-1]['performance']=metrics
     state['history'][-1].update(decision=verdict,play_hash=getattr(args,'play_hash',None),tests_passed=green,review_hash=getattr(args,'digest',None))
@@ -200,6 +204,10 @@ def start(args):
         state['baseline']=baseline()
         if state['suite']['designer'] in {args.author.strip().casefold(),args.session.strip().casefold()}:
             raise ValueError('Challenge must come from outside the author session')
+        import preflight
+        if preflight.deployed() and (state.get('web_run') or state.get('visual_run')):
+            import host
+            host.arm(args,state)
     return state
 
 
@@ -362,6 +370,7 @@ def arguments():
 
 
 def start_fields(sub):
+    sub.add_argument('--feature',action='append',dest='features')
     browser=sub.add_mutually_exclusive_group()
     browser.add_argument('--web-run')
     browser.add_argument('--visual-run')

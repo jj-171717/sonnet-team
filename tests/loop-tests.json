@@ -33,7 +33,8 @@
       "tests.test_v4.BenchmarkTests",
       "tests.test_v4.UpgradeTests",
       "tests.test_challenge",
-      "tests.test_render"
+      "tests.test_render",
+      "tests.test_activation"
     ]
   },
   "regression": {
@@ -90,7 +91,8 @@
     "tests/test_challenge.py",
     "tests/budget_probe.py",
     "tests/test_render.py",
-    "tests/frame_sample.mjs"
+    "tests/frame_sample.mjs",
+    "tests/test_activation.py"
   ],
   "challenge": {
     "designer": "offline-boundary-fixture",
