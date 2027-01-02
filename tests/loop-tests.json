@@ -31,7 +31,8 @@
       "tests.test_v4.ResearchTests",
       "tests.test_v4.FocusTests",
       "tests.test_v4.BenchmarkTests",
-      "tests.test_v4.UpgradeTests"
+      "tests.test_v4.UpgradeTests",
+      "tests.test_challenge"
     ]
   },
   "regression": {
@@ -80,6 +81,18 @@
     "tests/test_packets.py",
     "tests/test_structure.py",
     "tests/__init__.py",
-    "tests/style.py"
-  ]
+    "tests/style.py",
+    "tests/test_challenge.py",
+    "tests/budget_probe.py"
+  ],
+  "challenge": {
+    "designer": "offline-boundary-fixture",
+    "check": "budget-boundary",
+    "expected": "preview/blocked",
+    "command": [
+      "python3",
+      "-B",
+      "tests/budget_probe.py"
+    ]
+  }
 }

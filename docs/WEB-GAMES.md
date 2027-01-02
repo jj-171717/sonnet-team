@@ -24,7 +24,10 @@ the cutoffs, keep workers in the foreground and check host wait limits.
 | 75% | 45 min | Freeze edits after at most two consolidated repairs. |
 | 100% | 60 min | Finish retest and fresh review or report incomplete. |
 
-Before production edits pin trusted tests per RUNBOOK.md. Start with medium or
+Before production edits pin trusted tests per RUNBOOK.md. Have the scout select
+an independent, repeatable action such as a seeded side impact. Measure the
+outcome on the playable build. The suite challenge is separate from the
+play report’s visual challenge text. Start with medium or
 hard and append --web-run RUN. Use the actual Sonnet session SID as author and
 writer. Without a trusted suite or original reviewer record report incomplete.
 For each clean commit create a private evidence folder keyed by RUN and SHA.
@@ -36,6 +39,9 @@ Use the host review format in RUNBOOK.md. Copy its decision and reviewer ID
 into REPORT. For repair require continue and plan again with --failures 1,
 then --failures 2 only before 55% elapsed and with sufficient remaining budget.
 Use the same --play-report REPORT in each corresponding planner call.
+If the critic approves but a pinned test fails, keep the original approval
+report unchanged and use the failed stage to guide the repair. Replan with
+--failures as above. Never treat that approval alone as acceptance.
 Rerun all tests with a new reviewer on each changed build. Never reset the
 clock. After approval require verify, release and the --verified plan.
 Missing evidence, exhausted attempts or any outstanding repair means incomplete.

@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 TEAM = 'sonnet'
-VERSION = '4.10.3'
+VERSION = '4.10.4'
 WORKER_MODEL = 'claude-haiku-5-5'
 PREFIX = 'st-'
 WRITERS = {'engineer','builder','tests','unity','docs'}
@@ -16,7 +16,7 @@ RUNTIME = ('meter.py','principal.py','webcheck.py','proof.py','lessons.py','repl
 
 ROLES = {
     "low": {
-        "scout": "Research the task first. Compare plausible solutions, cite sources, recommend one and give a test.",
+        "scout": "Research the task first. Compare plausible solutions, cite sources, recommend one and independently predict a deterministic edge case with its expected result before edits.",
         "inventory": "Map dependencies, versions and relevant configuration.",
         "logs": "Extract the earliest causal error and remove secrets.",
         "coverage": "Find existing tests and identify uncovered requirements.",

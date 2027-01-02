@@ -71,6 +71,21 @@ Use an explicitly reviewed project-relative JSON file with focus and regression
 as distinct argv arrays, plus protect listing stable project-relative test files.
 For Python each stage also accepts {"unittest":["test_module.TestClass.test_case"]}
 or {"unittest":["discover"]}. An optional extra object maps stage names to commands.
+Every pinned plan also requires challenge with exactly designer (the actual
+scout session ID), check (case ID), expected (finite JSON scalar, excluding null)
+and command (distinct argument array containing a script listed in protect).
+The scout chooses the case and predicts the result from requirements before
+seeing the implementation. Keep the designer separate from author, lead and
+critic. Verify identities in the host. A supplied ID cannot prove independence.
+
+Review the local script before pinning. Measure the actual artifact. Reset the
+fixture each time. Print only {"check":"case-id","actual":true} with the matching
+ID and measured scalar. Exit zero on successful measurement. The loop compares
+type and value twice after all ordinary tests pass. Each attempt has up to 30
+seconds within the shared timeout. Any mismatch or missing result blocks
+acceptance. Keep the original probe through repairs. Older plans need this field
+before starting a new loop. Finish active loops before upgrading.
+
 No shell expansion. Avoid secrets, external services and automatic paid runs.
 Protect test sources and fixed inputs, never the implementation under repair.
 For an applicable benchmark with real matched trials, add the source checkout’s benchmarks/gate.py as an extra

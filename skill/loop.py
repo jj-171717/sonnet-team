@@ -135,6 +135,8 @@ def prepare_check(args,state):
     if 'suite' in state:
         if not args.review:
             raise ValueError('Pinned checks require check --review FILE before the session ID')
+        if args.reviewer.strip().casefold()==state['suite']['designer']:
+            raise ValueError('Require a fresh critic separate from the challenge designer')
         current=dict(revision=revision,reviewer=args.reviewer)
         snapshot=dict(state,history=[current])
         args.verdict=proof.review(args.review,snapshot,args.session,checking=True)
@@ -178,6 +180,8 @@ def start(args):
         if git('rev-parse','--show-prefix'):
             raise ValueError('Start from the Git project root')
         state['suite'] = suite.load(args.suite)[0]
+        if state['suite']['designer'] in {args.author.strip().casefold(),args.session.strip().casefold()}:
+            raise ValueError('Challenge must come from outside the author session')
     return state
 
 
@@ -272,7 +276,8 @@ def verify(state):
     current = git('rev-parse','HEAD')
     clean = not git('status','--porcelain')
     pinned = 'suite' in state and suite.intact(state['suite'])
-    valid = (state['status']=='accepted' and pinned and clean and latest.get('passed')
+    independent=any(t['name']=='challenge' and t['status']=='passed' for t in latest.get('tests',[]))
+    valid = (independent and state['status']=='accepted' and pinned and clean and latest.get('passed')
              and latest.get('decision')=='approve' and latest.get('review_hash')
              and latest.get('revision')==current and latest.get('score')==100)
     return dict(verified=bool(valid),status=state['status'],tested_revision=latest.get('revision'),

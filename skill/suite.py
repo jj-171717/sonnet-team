@@ -41,10 +41,10 @@ def command(spec):
 
 def steps(plan):
     required = {'focus','regression','protect'}
-    if not isinstance(plan,dict) or set(plan)-{'extra'}!=required:
+    if not isinstance(plan,dict) or set(plan)-{'extra','challenge'}!=required:
         raise ValueError('Expected focus, regression, protect and optional extra')
     extras = plan.get('extra',{})
-    if not isinstance(extras,dict) or set(extras)&required:
+    if not isinstance(extras,dict) or set(extras)&(required|{'challenge'}):
         raise ValueError('Invalid extra checks')
     if not all(re.fullmatch(r'[a-z][a-z0-9_-]{0,47}',key) for key in extras):
         raise ValueError('Use short lowercase test names')
@@ -61,17 +61,34 @@ def strict_focus(spec,checks):
     return checks
 
 
+def challenge(plan,checks):
+    import replay
+    case=plan.get('challenge')
+    if not isinstance(case,dict) or set(case)!={'designer','check','expected','command'}:
+        raise ValueError('Pin an independent challenge before editing')
+    if not strings([case['designer'],case['check']]) or not replay.scalar(case['expected']):
+        raise ValueError('Specify designer, check and a scalar expected result')
+    argv=case['command']
+    if not strings(argv) or argv in [cmd for _,cmd in checks]:
+        raise ValueError('Use a distinct challenge command')
+    if not set(argv).intersection(plan['protect']):
+        raise ValueError('List the challenge script under protect and in its command')
+    checks.append(('challenge',case))
+    return case['designer'].strip().casefold()
+
+
 def load(name):
     raw = project_file(name).read_bytes()
     plan = json.loads(raw,object_pairs_hook=unique_fields)
     checks = steps(plan)
     if not strings(plan['protect']):
         raise ValueError('Pin at least one test source')
+    designer=challenge(plan,checks)
     fingerprint = hashlib.sha256(raw)
     for source in plan['protect']:
         with project_file(source).open('rb') as handle:
             fingerprint.update(hashlib.file_digest(handle,'sha256').digest())
-    pin = dict(file=name,digest=fingerprint.hexdigest(),stages=[key for key,_ in checks])
+    pin = dict(designer=designer,file=name,digest=fingerprint.hexdigest(),stages=[key for key,_ in checks])
     return pin,checks
 
 
@@ -106,10 +123,35 @@ def execute(steps,run,unchanged,seconds=300):
     return failed or results[-1],results
 
 
+def challenge_result(case,unchanged,deadline):
+    import replay
+    import subprocess
+    for _ in range(2):
+        remaining=deadline-time.monotonic()
+        if remaining<=0 or not unchanged():
+            return None,'interrupted challenge'
+        try:
+            result=subprocess.run(case['command'],stdin=subprocess.DEVNULL,capture_output=True,
+                                  timeout=min(30,remaining))
+            row=json.loads(result.stdout,object_pairs_hook=unique_fields) if len(result.stdout)<=4096 else None
+        except (ValueError,OSError,RecursionError,subprocess.TimeoutExpired):
+            return None,'inconclusive challenge'
+        if not isinstance(row,dict) or set(row)!={'check','actual'} or row['check']!=case['check']:
+            return None,'invalid challenge output'
+        if not replay.scalar(row['actual']) or result.returncode:
+            return result.returncode,'inconclusive challenge'
+        if replay.mismatch(dict(expected=case['expected'],actual=row['actual'])):
+            return 1,'challenge mismatch'
+    return 0,None
+
+
 def stage(name,argv,run,unchanged,deadline):
     start = time.monotonic()
     remaining = deadline-start
-    code,error = run(argv,remaining) if remaining>0 else (None,'timeout')
+    if name=='challenge':
+        code,error=challenge_result(argv,unchanged,deadline)
+    else:
+        code,error = run(argv,remaining) if remaining>0 else (None,'timeout')
     clean = unchanged()
     status = 'passed' if code==0 and clean and not error else 'failed'
     return dict(name=name,status=status,exit_code=code,error=error,unchanged=clean,

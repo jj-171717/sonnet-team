@@ -22,7 +22,7 @@ class RecoveryTests(unittest.TestCase):
         case.spec['focus']=[sys.executable,'-c',probe]
         case.spec['regression']=[sys.executable,'-c',"open('.git/ran-regression','w').close()"]
         case.write_plan()
-        case.commit()
+        case.candidate(test_suite.CANDIDATE)
         case.start()
         p=subprocess.Popen([*test_suite.PYTHON,test_suite.LOOP,'check','--review',case.report(),'task','100','reviewer','2000'],
                            cwd=case.root,stdout=subprocess.PIPE,stderr=subprocess.PIPE)

@@ -78,13 +78,15 @@ class EmptyProjectTests(unittest.TestCase):
         with sqlite3.connect(self.root/'.git/sonnet-metrics.db') as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM holds').fetchone()[0],0)
 
-    def checked(self,row,start=True):
+    def checked(self,row,start=True,failed=False):
         from tests import test_suite
         case=test_suite.SuiteTests()
         case.root=self.root
         if start:
             case.spec=dict(focus=[sys.executable,'-c','pass'],regression=[sys.executable,'-c','exit(0)'],
-                           protect=['suite.json'])
+                           protect=['probe.py'],challenge=dict(designer='scout',check='canvas',expected=True,
+                           command=[sys.executable,'-B','probe.py']))
+            (self.root/'probe.py').write_text("import json,pathlib\nprint(json.dumps(dict(check='canvas',actual=any('<canvas' in p.read_text() for p in pathlib.Path('.').rglob('*.html')))))")
             case.write_plan()
             case.cli('start','a','hard','12000','a','--suite','suite.json','--web-run','trial')
         case.commit()
@@ -97,7 +99,7 @@ class EmptyProjectTests(unittest.TestCase):
         path.write_text(json.dumps(record))
         (self.root/'.git/report').write_text(json.dumps(row))
         return case.cli('check','--review',path,'--play-report','.git/report','a','100',row['reviewer'],
-                        '2000',code=int(row['decision']=='repair'))
+                        '2000',code=int(failed or row['decision']=='repair'))
 
     def test_retry_uses_the_same_scout_note_after_creation(self):
         self.handoff('arcade/start.html')
@@ -160,11 +162,18 @@ class EmptyProjectTests(unittest.TestCase):
         self.assertEqual(late['decision'],'budget-stop')
         self.assertFalse(late['waves'])
 
-    def test_play_proof(self):
+    def test_approval_with_failed_challenge_allows_repair_only(self):
+        row=self.play_fixture(b'<div></div>')
+        entry=self.checked(row,failed=True)['history'][-1]
+        self.assertEqual(entry['error'],'challenge mismatch')
+        self.assertEqual(self.verify_row(row),'budget-stop')
+        self.assertEqual(self.plan('--failures','1','--play-report','.git/report')['waves'],BUILD)
+
+    def play_fixture(self,body):
         import hashlib
         self.handoff()
-        (self.root/'index.html').write_bytes(b'<canvas></canvas>')
-        row=dict(run='trial',entry='index.html',sha256=hashlib.sha256(b'<canvas></canvas>').hexdigest(),
+        (self.root/'index.html').write_bytes(body)
+        row=dict(run='trial',entry='index.html',sha256=hashlib.sha256(body).hexdigest(),
                  writer='a',runner='b',reviewer='c',decision='approve')
         row['checks']={k:dict(passed=True,evidence=k) for k in 'primary_input hard_case restart desktop touch'.split()}
         self.assertEqual(self.verify_row(row),'budget-stop')
@@ -172,6 +181,10 @@ class EmptyProjectTests(unittest.TestCase):
                    frames=dict(desktop='wide',phone='small'),challenge='Exit is visible after the bend')
         for name in ('wide','small'):
             (self.root/name).write_bytes(b'\x89PNG\r\n\x1a\n'+name.encode()*10)
+        return row
+
+    def test_play_proof(self):
+        row=self.play_fixture(b'<canvas></canvas>')
         self.assertEqual(self.verify_row(row),'budget-stop')
         self.checked(row)
         self.assertEqual(self.verify_row(row),'complete')

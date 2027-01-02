@@ -19,6 +19,10 @@ class SuiteTests(unittest.TestCase):
         self.git('init','-q')
         self.spec = dict(focus={'unittest':['test_price.Price.test_pair']},
                          regression={'unittest':['discover']},protect=['test_price.py'])
+        self.spec['protect'].append('negative.py')
+        self.spec['challenge']=dict(designer='scout',check='negative',expected=-1,
+                                    command=[*PYTHON,'negative.py'])
+        (self.root/'negative.py').write_text("import json,price\nprint(json.dumps(dict(check='negative',actual=price.total(-2,1))))")
         self.write_plan()
         self.write_tests()
         self.candidate('def total(a,b): return 0\n')
@@ -83,7 +87,9 @@ class SuiteTests(unittest.TestCase):
 
     def assertStages(self,state,statuses):
         tests = state['history'][-1]['tests']
-        self.assertEqual([test['status'] for test in tests],statuses)
+        expected='skipped' if 'failed' in statuses else 'passed'
+        self.assertEqual(tests[-1]['name'],'challenge')
+        self.assertEqual([test['status'] for test in tests],[*statuses,expected])
         self.assertEqual([test['name'] for test in tests[:2]],['focus','regression'])
         self.assertTrue(all(test['duration_ms']>=0 for test in tests))
 

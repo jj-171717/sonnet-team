@@ -41,12 +41,13 @@ def validate(args,result,times):
     if not args.play_report or times['now']>=times['deadline']:
         raise ValueError('Need a current play report before deadline')
     final=result['decision']=='complete'
-    report=read_report(args.play_report,args.run_id,final,result['research']['new_entry'])
+    report=read_report(args.play_report,args.run_id,final,result['research']['new_entry'],
+                       retry=not final and args.kind=='web-game')
     if args.kind=='web-game':
         linked(args,report,final)
 
 
-def read_report(path,run,final,expected=None):
+def read_report(path,run,final,expected=None,retry=False):
     report=json.loads(Path(path).read_text(),object_pairs_hook=suite.unique_fields)
     if not isinstance(report,dict) or report.get('run')!=run:
         raise ValueError('Wrong play report')
@@ -58,7 +59,7 @@ def read_report(path,run,final,expected=None):
         raise ValueError('Expected a nonempty HTML build')
     if hashlib.sha256(page.read_bytes()).hexdigest()!=report.get('sha256'):
         raise ValueError('Build changed after playtest')
-    evidence(report,final)
+    evidence(report,final or (retry and report.get('decision')=='approve'))
     return report
 
 
@@ -82,6 +83,8 @@ def linked(args,report,final):
     if final:
         if not loop.verify(state)['verified']:
             raise ValueError('Missing independent approval or tests')
+    elif report['decision']=='approve' and last.get('tests_passed') is not False:
+        raise ValueError('Retry requires a failed test or reviewer repair')
     elif state['status']!='continue' or len(state['history'])!=args.failures or loop.git('status','--porcelain'):
         raise ValueError('Repair attempt does not match the live loop')
 

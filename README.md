@@ -1,4 +1,4 @@
-# Sonnet Team 4.10.3
+# Sonnet Team 4.10.4
 
 One Sonnet lead designs, implements and polishes the core. Haiku handles research, testing and independent review. The planner selects only the needed workers from 28 on-demand Haiku 5.5 profiles. No other Sonnet or Opus workers run.
 
@@ -29,7 +29,9 @@ separate Claude result files and block further work after an overrun.
 ## Acceptance
 
 One scout researches each task. Retries reuse valid findings and flag changed sources. Sonnet builds and repairs. Haiku runs tests
-and reviews independently. A failed test or repair verdict blocks acceptance.
+and reviews independently. A failed test or repair verdict blocks acceptance. The scout predicts an edge
+case before implementation. Its protected test must match twice.
+Existing pinned test plans need a [challenge entry](docs/TESTING.md) for new runs.
 The cost target is below half the matched Opus Team cost per accepted task.
 Live savings remain unverified.
 

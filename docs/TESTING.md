@@ -17,9 +17,22 @@ trusted plan. A failing command, timeout or working tree change prevents accepta
 {
   "focus": {"unittest": ["test_shop.Shop.test_replay"]},
   "regression": {"unittest": ["discover"]},
-  "protect": ["test_shop.py"]
+  "protect": ["test_shop.py", "probe.py"],
+  "challenge": {
+    "designer": "replace-with-actual-scout-session",
+    "check": "balance-after-retry",
+    "expected": 90,
+    "command": ["python3", "-B", "probe.py"]
+  }
 }
 ```
+
+The existing scout selects a case before the author starts. For example, start
+with 100 coins and replay the same 10-coin purchase twice. The trusted probe
+prints only `{"check":"balance-after-retry","actual":90}` using the observed
+balance. Reset state for each run. Keep predictions outside the probe.
+See [Test plan](RUNBOOK.md#test-plan) for limits and identity checks.
+Migrate older plans before starting a new loop.
 
 For another runner use separate argument arrays, for example
 `["npm","test","--","shop"]` and `["npm","test"]`. The two commands must be
