@@ -42,6 +42,10 @@ def write(path,data):
     os.replace(handle.name,path)
 
 
+class PendingTranscript(ValueError):
+    """Claude can dispatch a hook before writing the assistant event."""
+
+
 def messages(path):
     # Streaming events can repeat the same model response. Count its final usage once.
     seen={}
@@ -55,12 +59,21 @@ def messages(path):
                 continue
             seen[msg['id']]=(msg['model'],msg.get('usage',{}))
     if not seen:
-        raise ValueError('No model evidence in the host transcript')
+        raise PendingTranscript('No model evidence in the host transcript')
     return list(seen.values())
 
 
+def recorded_calls(path):
+    for delay in (0.05,0.1,0.2,0.3,0.4):
+        try:
+            return messages(path)
+        except (FileNotFoundError,PendingTranscript,json.JSONDecodeError):
+            time.sleep(delay)
+    return messages(path)
+
+
 def usage(path,worker=False):
-    calls=messages(path)
+    calls=recorded_calls(path)
     models=sorted({model for model,_ in calls})
     if worker and models!=[roster.WORKER_MODEL]:
         raise ValueError('Unexpected worker model')
@@ -268,8 +281,11 @@ def finish(event,root,identity):
 
 
 def main(action,event):
-    identity=preflight.check()
     root=folder(event['session_id'])
+    # Project hooks also see workers outside a Sonnet Team invocation.
+    if action=='worker' and not (root/'active.json').exists():
+        return
+    identity=preflight.check()
     if action=='begin':
         return begin(event,root,identity)
     active(root,identity)

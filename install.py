@@ -15,6 +15,7 @@ BASE = Path(__file__).resolve().parent
 SOURCE = BASE/'skill'
 sys.path.insert(0,str(SOURCE))
 import roster
+import preflight
 
 SKILL = (SOURCE/'workflow.md').read_text(encoding='utf8')
 
@@ -57,6 +58,14 @@ def changes(root):
             if hashlib.sha256(old.encode()).hexdigest() not in known.get(rel, ()):
                 raise SystemExit(f"Conflict, no changes made: {path}")
         yield path,body
+    settings=root/'settings.json'
+    try:
+        update=preflight.settings_update(settings)
+    except (OSError,ValueError) as error:
+        raise SystemExit(f"Cannot merge {settings}. No changes made. {error}") from error
+    if update:
+        yield settings,update
+
 
 def backup_path(path):
     name = path.name+'.pre-v'+roster.VERSION.replace('.','-')
@@ -93,6 +102,8 @@ def install(root, dry):
         if path.exists():
             backup = backup_path(path)
             with backup.open('xb') as copy:
+                if hasattr(os,'fchmod'):
+                    os.fchmod(copy.fileno(),0o600)
                 copy.write(path.read_bytes())
         atomic_write(path,body)
 

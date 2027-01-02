@@ -1,7 +1,7 @@
 ---
-name: sonnet-team-verified
+name: sonnet-team
 metadata:
-  version: "4.10.8"
+  version: "4.10.9"
 description: Coordinate Haiku specialists from a Sonnet session on explicit request.
 disable-model-invocation: true
 hooks:
@@ -12,12 +12,6 @@ hooks:
           command: 'python3 -B "${CLAUDE_PROJECT_DIR}/.claude/skills/sonnet-team/host.py" begin'
           once: true
           timeout: 10
-  SubagentStop:
-    - matcher: "^st-"
-      hooks:
-        - type: command
-          command: 'python3 -B "${CLAUDE_PROJECT_DIR}/.claude/skills/sonnet-team/host.py" worker'
-          timeout: 20
   Stop:
     - hooks:
         - type: command
@@ -27,7 +21,7 @@ hooks:
           command: 'python3 -B "${CLAUDE_PROJECT_DIR}/.claude/skills/sonnet-team/loop.py" stop'
           timeout: 10
 ---
-Sonnet Team 4.10.8 project check
+Sonnet Team 4.10.9 project check
 !`python3 -B "${CLAUDE_SKILL_DIR}/preflight.py" check`
 
 Stop if the check is missing, disabled or failed. No lite fallback.
@@ -38,6 +32,7 @@ paid runs or live comparisons without applicable authorization. Never change mod
 
 ## Plan
 S is ${CLAUDE_SKILL_DIR}. SID is ${CLAUDE_SESSION_ID}. Keep one RUN per task.
+Use Read on the first 45 lines of RUNBOOK.md in S before any Bash call.
 First Bash command runs python3 -B "$S/preflight.py" ready SID (append --web for
 browser work). Check registered Agent types, including st-scout, st-runner and st-critical, before work. Print version,
 commit and status first. Stop on any gap. Follow RUNBOOK.md under Verified sessions.

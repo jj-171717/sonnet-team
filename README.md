@@ -1,4 +1,4 @@
-# Sonnet Team 4.10.8
+# Sonnet Team 4.10.9
 
 One Sonnet lead owns the core implementation. Haiku handles research, checks and independent review. The planner selects the roles needed for each task from 28 profiles.
 
@@ -13,7 +13,9 @@ python3 -B .claude/skills/sonnet-team/preflight.py check
 claude --model sonnet
 ```
 
-Check the version and commit against the clean source clone. Start a fresh Claude Code session. Use **`/sonnet-team-verified`** followed by your request. Stop if that command or the required agent types are missing.
+The installer adds one worker receipt hook to project `.claude/settings.json`. Review the changes and keep backup files private. An identical existing hook is reused.
+
+Check the version and commit against the clean source clone. Start a fresh Claude Code session. Use **`/sonnet-team`** followed by your request. Require the versioned project check and registered agents. Stop if a lite plugin answers instead.
 
 Browser work requires Pillow, Python Playwright and its Chromium binary. Run the preflight command with `--web` before starting Claude. The installer leaves global settings alone and does not install dependencies.
 

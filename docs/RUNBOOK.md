@@ -6,13 +6,15 @@ lead. All workers use Haiku. No Opus calls or automatic Sonnet escalation.
 ## Verified sessions
 
 Use one fresh Claude Code conversation per trial, from the Git root. Use
-/sonnet-team-verified explicitly. Never fall back to another plugin, paste role
+/sonnet-team explicitly. Never fall back to another plugin, paste role
 text into generic agents or manufacture hook outputs. Require the installed
 version and project source commit. The installer records the clean toolkit
 checkout revision, separate from the game's Git revision. File digests catch
 accidental changes. They cannot authenticate a hostile local environment.
 
-1. The injected check must show matched files. The first Bash action triggers
+1. The injected check must show matched files and the project receipt hook.
+   Use Read on this section before Bash so the host can record the first
+   Sonnet response. The first Bash action triggers
    the skill's PreToolUse hook. Set S and SID using the expanded values in
    SKILL.md, then run `python3 -B "$S/preflight.py" ready "$SID"` in that same
    action. Append --web for games and static browser work. Stop on any error.
@@ -27,7 +29,7 @@ accidental changes. They cannot authenticate a hostile local environment.
    the evidence folder before edits. Use that actual ID as challenge designer.
    Record the handoff and repeat the plan before creating any test files in
    a new game directory. Start the pinned loop before implementation.
-4. SubagentStop records observed model use and IDs. For browser work use the
+4. The project SubagentStop hook records observed model use and IDs. For browser work use the
    runner and critic receipts as described in WEB-GAMES.md. Wait for hooks
    to finish. A missing or unreadable transcript, substituted role, unavailable
    model, blocked hook or absent review means incomplete. Never manually run

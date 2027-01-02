@@ -12,6 +12,45 @@ import suite
 HERE=Path(__file__).resolve().parent
 
 
+WORKER_COMMAND='python3 -B "${CLAUDE_PROJECT_DIR}/.claude/skills/sonnet-team/host.py" worker'
+WORKER_HOOK=dict(matcher='^st-',hooks=[dict(type='command',command=WORKER_COMMAND,timeout=20)])
+
+
+def receipt_groups(settings):
+    if not isinstance(settings,dict) or settings.get('disableAllHooks',False):
+        raise ValueError('Require a project settings object with hooks enabled')
+    hooks=settings.setdefault('hooks',{})
+    if not isinstance(hooks,dict) or not isinstance(hooks.setdefault('SubagentStop',[]),list):
+        raise ValueError('Invalid project hooks or SubagentStop list')
+    return hooks['SubagentStop']
+
+
+def has_receipt_hook(groups):
+    matches=[]
+    for group in groups:
+        if not isinstance(group,dict) or not isinstance(group.get('hooks'),list):
+            raise ValueError('Invalid SubagentStop group')
+        for action in group['hooks']:
+            if not isinstance(action,dict):
+                raise ValueError('Invalid SubagentStop action')
+            if 'sonnet-team/host.py' in str(action.get('command','')):
+                matches.append(group)
+    if matches and matches!=[WORKER_HOOK]:
+        raise ValueError('Conflicting Sonnet Team worker hook in project settings')
+    return bool(matches)
+
+
+def settings_update(path):
+    if path.is_symlink():
+        raise ValueError('Redirected project settings')
+    text=path.read_text(encoding='utf8') if path.exists() else '{}'
+    settings=json.loads(text,object_pairs_hook=suite.unique_fields)
+    groups=receipt_groups(settings)
+    if not has_receipt_hook(groups):
+        groups.append(WORKER_HOOK)
+        return json.dumps(settings,indent=2,ensure_ascii=False,allow_nan=False)+'\n'
+
+
 def deployed():
     return HERE.name=='sonnet-team' and HERE.parent.name=='skills'
 
@@ -41,9 +80,11 @@ def check():
         raise ValueError('Run from the Git root')
     record=json.loads((HERE/'install.json').read_text(),object_pairs_hook=suite.unique_fields)
     validate_files(record,root)
+    if settings_update(root/'settings.json'):
+        raise ValueError('Missing project SubagentStop hook. Run the installer and restart.')
     roster.check_workers([list(roster.JOBS)])
     return dict(version=roster.VERSION,commit=record['commit'],profiles=len(roster.JOBS),
-                files='matched',host='pending')
+                files='matched',worker_hook='configured',host='pending')
 
 
 def browser():
