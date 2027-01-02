@@ -40,6 +40,10 @@ A missing run ID returns no work. Keep the same allowance and run ID on retries.
 A blocked budget stops dispatch. Avoid squeezing tests out of a smaller mode.
 
 Record one to six project-relative file paths or public HTTPS references.
+When relevant include the main source file. On a clean checkout the delivery
+plan can include one local lesson for an exact match. Compare the failed and
+approved revisions if supplied. Keep the new challenge independent and do
+not send prior verdicts to reviewers. See RUNBOOK.md for expiry and removal.
 For a [new standalone web game](WEB-GAMES.md),
 the same scout can supply `--new-entry` as evidence of a missing build. This
 is the only case where a file or URL is optional for local work. The planner

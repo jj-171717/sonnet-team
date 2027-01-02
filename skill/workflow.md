@@ -49,6 +49,8 @@ Research once through st-scout. Claim the returned claim_key and pass its questi
 Check local evidence first,
 use --current for changing facts. Follow RESEARCH.md, record and replan.
 Recheck flagged sources only. For replacement use --replace CLAIM_KEY.
+Treat any delivery lesson as one replay suggestion. Compare the cited revisions
+if relevant. Keep the scout independent and every planned test and review.
 Reuse valid findings on retries. Outside Git track manually without claiming verification.
 
 ## Deliver
@@ -65,4 +67,6 @@ Withhold author opinions. Require reproducible findings. Use loop.py check
 start and --play-report PATH at check. Follow WEB-GAMES.md for repair limits.
 On continue repair with the same owner, retest and review. Respect stop conditions.
 Require loop.py verify SID and loop.py release SID REVIEW before acceptance.
+For a first pass or confirmed repair add --learn SOURCE to release for the main
+changed file and --depends PATH for each dependency. Skip uncertain attribution.
 Report results, omissions, risks and next steps briefly.

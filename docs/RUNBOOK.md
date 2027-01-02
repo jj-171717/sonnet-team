@@ -292,24 +292,36 @@ Use disposable local state, no external writes and no secrets. A Git cleanliness
 check cannot isolate ignored files or external services. Stop on budget limits.
 
 ## Reversible regression reminders
-Use from a clean project root. After a pinned failure, repair and successful
-verification, confirm the changed source caused the failed assertion.
-Run these commands separately when saving, inspecting or removing a reminder.
 
-    python3 -B "$S/lessons.py" save SID src/price.py --depends src/policy.py
+For a first-pass approval or a confirmed repair, add one changed source to
+the normal release command. Repeat --depends for each relevant local dependency.
+
+    python3 -B "$S/loop.py" release SID /private/review.json --learn src/price.py --depends src/policy.py
     python3 -B "$S/lessons.py" show src/price.py
     python3 -B "$S/lessons.py" forget src/price.py
 
-A save replaces the previous reminder for this exact path. The most recent
-failed check must have exited 1 on an unchanged candidate. A clean first
-attempt has nothing to teach here. Inspect the failure yourself because a
-command exit alone cannot establish cause. Reuse on another task requires
-a clean descendant of the repair, matching source contents, skill version,
-test manifest and protected files. Repeat --depends for each relevant file. Recheck undeclared dependencies manually.
-Availability expires after seven days. The local Git loop database retains
-the record until replaced or forgotten. A miss means proceed without the
-hint. This stores a stage, file identity, test pin, time and revision metadata.
-It never imports reviewer prose, prompts or executable commands into lessons.
+Use show or forget with --positive for first-pass results. Release records
+at most one outcome per run. Repeating release cannot revive a forgotten hint
+or renew its seven-day lifetime. For a missed repair reminder after a plain
+release, use lessons.py save SID SOURCE [--depends PATH]. Keep technique tags
+manual. They never enter plans automatically.
+
+The source must differ from the starting commit and, for repairs, from the
+last failed revision. An unchanged candidate with a failing check, scout
+mismatch, missed frame target or explicit repair verdict can supply the
+previous observation. Inspect the cause yourself. A file change alone cannot
+prove causation. For uncertain cases, interruptions or unavailable evidence,
+omit --learn and release with the same verified review. Invalid learning
+requests roll back that release attempt.
+
+A delivery plan can suggest one replay after research. Earlier failures take
+priority over first-pass examples. Compare the two cited revisions for a repair.
+Use only on a clean descendant with identical source, declared dependencies,
+skill version, test plan and protected files. Recheck undeclared dependencies.
+Keep the same workers and all checks. A miss means proceed without a hint.
+The private Git loop database keeps file and test identities, outcome,
+timestamps and revisions until replaced or forgotten. Lessons omit reviewer
+prose, prompts and commands.
 
 ## Release evidence
 Every pinned check requires a fresh host review. Use the same unchanged file at release.

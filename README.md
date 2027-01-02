@@ -1,4 +1,4 @@
-# Sonnet Team 4.10.5
+# Sonnet Team 4.10.6
 
 One Sonnet lead designs, implements and polishes the core. Haiku handles research, testing and independent review. The planner selects only the needed workers from 28 on-demand Haiku 5.5 profiles. No other Sonnet or Opus workers run.
 
@@ -40,6 +40,12 @@ case before implementation. Its protected test must match twice.
 Existing pinned test plans need a [challenge entry](docs/TESTING.md) for new runs.
 The cost target is below half the matched Opus Team cost per accepted task.
 Live savings remain unverified.
+
+## Learning from verified runs
+
+Add `--learn SOURCE` to the [release command](docs/RUNBOOK.md#reversible-regression-reminders)
+to remember one changed file locally. When the scout cites that file again,
+the planner can suggest one replay. This adds no worker and skips no checks.
 
 ## Repository
 

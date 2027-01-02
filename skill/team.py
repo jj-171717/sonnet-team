@@ -137,6 +137,9 @@ def task_plan(args,remaining):
     entry = note.get('new_entry')
     research.verify_red(args,note)
     result = implement(args,remaining,entry)
+    if result['decision']=='dispatch' and not args.verified:
+        import lessons
+        lessons.suggest(result,note['sources'])
     if args.kind=='web-game' and result['decision']=='dispatch':
         result.update(creative_owner=roster.TEAM,code_owner=roster.profile('engineer')['agent'],
                       before_review=['build','play'],after_review=['batch-repair','retest','fresh-review'])

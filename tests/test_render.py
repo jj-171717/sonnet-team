@@ -60,6 +60,9 @@ class RenderTests(unittest.TestCase):
         row['performance']['phone']['frame_ms']=[20]*120
         self.assertEqual(case.checked(row,start=False)['status'],'accepted')
         self.assertEqual(case.verify_row(row),'complete')
+        import json
+        result=case.command('loop.py','release','a','.git/review','--learn','index.html')
+        self.assertEqual(json.loads(result)['learned'],'timing')
 
     def test_missing_sample(self):
         with self.assertRaises(ValueError):

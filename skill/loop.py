@@ -179,6 +179,14 @@ def check(args,state,prepared=None,active=lambda:True):
                                 error=outcome['error'],tests=tests)
 
 
+def baseline():
+    result=subprocess.run(['git','rev-parse','--verify','-q','HEAD'],text=True,capture_output=True)
+    if result.returncode==1:
+        return None  # The first commit may come after a greenfield task starts.
+    result.check_returncode()
+    return result.stdout.strip()
+
+
 def start(args):
     state = begin(args.level,args.cap,args.author)
     state['targets']=rendercheck.limits(args)
@@ -191,6 +199,7 @@ def start(args):
         if git('rev-parse','--show-prefix'):
             raise ValueError('Start from the Git project root')
         state['suite'] = suite.load(args.suite)[0]
+        state['baseline']=baseline()
         if state['suite']['designer'] in {args.author.strip().casefold(),args.session.strip().casefold()}:
             raise ValueError('Challenge must come from outside the author session')
     return state
@@ -308,7 +317,15 @@ def process(args,session):
         if args.action=='release':
             db.execute('BEGIN IMMEDIATE')
             state=read(db,key)
-            return proof.bind(db,state,args,verify(state))
+            result=proof.bind(db,state,args,verify(state))
+            state.setdefault('released_at',time.time())
+            if args.learn is not None:
+                import lessons
+                result['learned']=lessons.capture(db,state,args)
+            elif args.depends:
+                raise ValueError('Specify --learn SOURCE before its dependencies')
+            db.execute('UPDATE loops SET data=? WHERE id=?',(json.dumps(state),key))
+            return result
         return transition(db,key,args)
 
 
@@ -332,6 +349,9 @@ def arguments():
         sub.add_argument('session')
         if name in ('recover','release'):
             sub.add_argument('attempt' if name=='recover' else 'review')
+        if name=='release':
+            sub.add_argument('--learn',metavar='SOURCE')
+            sub.add_argument('--depends',action='append',default=[])
         if name=='start':
             start_fields(sub)
         if name=='check':
