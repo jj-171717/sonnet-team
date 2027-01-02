@@ -26,12 +26,6 @@ class Tests(unittest.TestCase):
         self.assertFalse(team.plan('feature','balanced',0,1))
         self.assertEqual(team.plan('feature','balanced',0)[-1],['review'])
 
-    def test_gate(self):
-        self.assertFalse(team.accept({'tests':'pass'}))
-        evidence=dict(tests='pass',review='pass',proof='pytest 4 passed',author='builder',reviewer='review')
-        self.assertTrue(team.accept(evidence))
-        self.assertFalse(team.accept(dict(evidence,reviewer='builder')))
-
     def test_install(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
             root=Path(d)
@@ -50,15 +44,13 @@ class Tests(unittest.TestCase):
             self.assertFalse(bench.grade(case,'wrong'))
             self.assertTrue(bench.grade(case,bench.CASES[case][1]))
 
-    def test_log(self):
-        import argparse
-        with tempfile.TemporaryDirectory() as d, contextlib.chdir(d):
-            args=argparse.Namespace(event='{"task":"1","kind":"accepted"}')
-            with self.assertRaises(SystemExit):
-                team.record(args)
-            args.event='{"task":"1","kind":"open"}'
-            team.record(args)
-            self.assertIn('open',Path('.sonnet-team/events.jsonl').read_text())
+    def test_manual_log_cannot_certify_work(self):
+        import subprocess,sys
+        with tempfile.TemporaryDirectory() as root:
+            payload='{"task":"task","kind":"accepted","author":"a","reviewer":"b","tests":"pass","review":"pass","proof":"ok"}'
+            result=subprocess.run([sys.executable,'-B',team.__file__,'record',payload],cwd=root,capture_output=True)
+            self.assertNotEqual(result.returncode,0)
+            self.assertFalse((Path(root)/'.sonnet-team').exists())
 
     def test_checker(self):
         import check

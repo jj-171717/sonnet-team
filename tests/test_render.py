@@ -59,10 +59,11 @@ class RenderTests(unittest.TestCase):
         row.update(sha256=hashlib.sha256((case.root/'index.html').read_bytes()).hexdigest(),reviewer='fresh')
         row['performance']['phone']['frame_ms']=[20]*120
         self.assertEqual(case.checked(row,start=False)['status'],'accepted')
-        self.assertEqual(case.verify_row(row),'complete')
+        self.assertEqual(case.verify_row(row),'budget-stop')
         import json
         result=case.command('loop.py','release','a','.git/review','--learn','index.html')
         self.assertEqual(json.loads(result)['learned'],'timing')
+        self.assertEqual(case.verify_row(row),'complete')
 
     def test_missing_sample(self):
         with self.assertRaises(ValueError):

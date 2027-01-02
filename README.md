@@ -1,4 +1,4 @@
-# Sonnet Team 4.10.6
+# Sonnet Team 4.10.7
 
 One Sonnet lead designs, implements and polishes the core. Haiku handles research, testing and independent review. The planner selects only the needed workers from 28 on-demand Haiku 5.5 profiles. No other Sonnet or Opus workers run.
 
@@ -46,6 +46,17 @@ Live savings remain unverified.
 Add `--learn SOURCE` to the [release command](docs/RUNBOOK.md#reversible-regression-reminders)
 to remember one changed file locally. When the scout cites that file again,
 the planner can suggest one replay. This adds no worker and skips no checks.
+
+## Before v5
+
+Finish active loops before upgrading. Use the scout note for retries and
+`loop.py release` for approval. The manual event log and duplicate lookup
+cache commands have been retired. Existing local records stay untouched.
+For static HTML use [the visual run option](docs/WEB-GAMES.md#play-report).
+
+The remaining evidence is a [blind solo Sonnet comparison](docs/EVALUATION.md#matched-rematch)
+and an [independently reviewed Opus Team comparison](docs/EVALUATION.md#benchmark-replay).
+Offline tests verify the workflow only.
 
 ## Repository
 

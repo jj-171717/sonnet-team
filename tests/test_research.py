@@ -79,7 +79,9 @@ class ResearchTests(unittest.TestCase):
     def test_no_free_pass_or_unpriced_book(self):
         self.assertFalse(self.plan(run=None)['waves'])
         self.assertEqual(self.plan('bug','--remaining','1999')['decision'],'budget-stop')
-        self.assertEqual(self.plan('trivial','--verified')['waves'],[['scout']])
+        final=self.plan('trivial','--verified')
+        self.assertEqual(final['decision'],'verify')
+        self.assertFalse(final['waves'])
         priced = self.plan('bug','--opus-usd','1','--estimate-usd','.05')
         self.assertEqual(priced['decision'],'preview')
         self.assertEqual(priced['division'],'research')

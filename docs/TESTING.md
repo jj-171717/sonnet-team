@@ -72,7 +72,9 @@ Use `cancel example-01` to stop. Just before delivery run
 clean, pinned revision. It exits 1 for stale or unaccepted evidence and 2 for
 invalid inputs. This read-only check never executes project tests. A historical
 `status` entry alone cannot qualify a different checkout.
-Never treat a score as a substitute for test evidence.
+Next run `python3 -B "$S/loop.py" release example-01 /private/review.json` with
+the exact successful review. Require review_bound. For browser work follow
+the additional [final check](WEB-GAMES.md#play-report).
 
 | Suite check exit | Meaning |
 | --- | --- |

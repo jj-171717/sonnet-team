@@ -5,6 +5,7 @@ from pathlib import Path
 import time
 import suite
 import principal
+import proof
 
 
 def clock(db,args):
@@ -23,8 +24,8 @@ def clock(db,args):
 
 def enforce(db,args,result):
     if args.kind!='web-game':
-        if args.visual and result['decision']=='complete':
-            validate(args,result,dict(now=0,deadline=1))
+        if args.visual and result['decision']=='verify':
+            validate(args,result)
         return
     times=clock(db,args)
     result['game_clock_unix']=times
@@ -33,18 +34,19 @@ def enforce(db,args,result):
         if times['now']>=times[cutoff]:
             result.update(decision='budget-stop',waves=[],reserved=0,worker_tokens={},
                           next='Stop editing. Preserve the build and report missing checks.')
-    if result['decision']=='complete' or (args.failures and result['decision']=='dispatch'):
+    if result['decision']=='verify' or (args.failures and result['decision']=='dispatch'):
         validate(args,result,times)
 
 
-def validate(args,result,times):
-    if not args.play_report or times['now']>=times['deadline']:
+def validate(args,result,times=None):
+    if not args.play_report or (times and times['now']>=times['deadline']):
         raise ValueError('Need a current play report before deadline')
-    final=result['decision']=='complete'
+    final=result['decision']=='verify'
     report=read_report(args.play_report,args.run_id,final,result['research']['new_entry'],
                        retry=not final and args.kind=='web-game')
-    if args.kind=='web-game':
-        linked(args,report,final)
+    linked(args,report,final)
+    if final:
+        result['decision']='complete'
 
 
 def read_report(path,run,final,expected=None,retry=False,metrics=None):
@@ -73,12 +75,27 @@ def fingerprint(report):
     return hashlib.sha256(json.dumps([report,frames],sort_keys=True).encode()).hexdigest()
 
 
+def attach(args,state):
+    run=state.get('web_run') or state['visual_run']
+    if not args.play_report or any(h['reviewer'].strip().casefold()==args.reviewer.strip().casefold()
+                                   for h in state['history']):
+        raise ValueError('Require a play report and fresh reviewer')
+    args.metrics={} if state.get('web_run') else None
+    row=read_report(args.play_report,run,args.verdict=='approve',metrics=args.metrics)
+    if row['writer']!=args.session or row['reviewer']!=args.reviewer:
+        raise ValueError('Play and independent review sessions differ')
+    args.play_hash=fingerprint(row)
+
+
 def linked(args,report,final):
     import loop
     key=hashlib.sha256(report['writer'].encode()).hexdigest()
     with loop.connect() as db:
         state=loop.read(db,key)
-    if not state or state.get('web_run')!=args.run_id or not state['history'] or 'pending' in state:
+        if final and not proof.released(db,state,report['writer']):
+            raise ValueError('Require loop.py release for this review')
+    field='web_run' if args.kind=='web-game' else 'visual_run'
+    if not state or state.get(field)!=args.run_id or not state['history'] or 'pending' in state:
         raise ValueError('Require a checked web loop for this run')
     last=state['history'][-1]
     if last.get('play_hash')!=fingerprint(report) or last['revision']!=loop.git('rev-parse','HEAD'):

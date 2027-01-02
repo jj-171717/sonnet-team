@@ -8,7 +8,6 @@ import hashlib
 import json
 import sqlite3
 import statistics
-import time
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 import subprocess
@@ -23,7 +22,6 @@ def setup(db):
     CREATE TABLE IF NOT EXISTS usage(session PRIMARY KEY,kind,cost,inputs,outputs,reads,writes,failed);
     CREATE TABLE IF NOT EXISTS holds(run,job,kind,baseline,amount,PRIMARY KEY(run,job));
     CREATE TABLE IF NOT EXISTS claims(run,job,cap,PRIMARY KEY(run,job));
-    CREATE TABLE IF NOT EXISTS memory(key PRIMARY KEY,proof,expires);
     """)
     return db
 
@@ -144,18 +142,6 @@ def claim(db,run,key,cap,role=None):
         return 'reserved'
 
 
-def remember(db,key,proof,now):
-    if not proof.strip() or len(proof)>800:
-        raise ValueError('Supply 1–800 characters of sanitized evidence')
-    db.execute('DELETE FROM memory WHERE expires<=?',(now,))
-    db.execute('INSERT OR REPLACE INTO memory VALUES(?,?,?)',(key,proof,now+86400))
-
-
-def recall(db,key,now):
-    row = db.execute('SELECT proof FROM memory WHERE key=? AND expires>?',(key,now)).fetchone()
-    return row[0] if row else None
-
-
 def summary(db,kind):
     rows = db.execute('SELECT cost,inputs,outputs,failed FROM usage WHERE kind=?',(kind,)).fetchall()
     if not rows:
@@ -163,16 +149,6 @@ def summary(db,kind):
     costs,inputs,outputs,errors = zip(*rows)
     return dict(sessions=len(rows),median_usd=statistics.median(costs),usd=sum(costs),
                 input_tokens=sum(inputs),output_tokens=sum(outputs),errors=sum(errors))
-
-
-def cache(db,args):
-    if git('status','--porcelain'):
-        return 'dirty checkout, skip cache'
-    key = digest(json.dumps([git('rev-parse','HEAD'),args.kind,args.key]))
-    if args.action=='remember':
-        remember(db,key,args.proof,time.time())
-        return 'stored'
-    return recall(db,key,time.time())
 
 
 def reconcile(db,run,key,amount):
@@ -218,7 +194,7 @@ def execute(db,args):
         return reconcile(db,args.run.strip(),args.key,args.usd)
     if args.action=='reserve':
         return reserve(db,args.run,digest(' '.join(args.key.split())),args.kind,args.baseline,args.usd)
-    return cache(db,args)
+    raise ValueError('Unknown ledger action')
 
 
 def configure_claim(commands):
@@ -252,14 +228,13 @@ def arguments():
     return parser.parse_args()
 
 def configure_metrics(commands):
-    for action in ('import','stats','reserve','remember','recall'):
+    for action in ('import','stats','reserve'):
         sub = commands.add_parser(action)
         sub.add_argument('kind')
-        if action in ('remember','recall','reserve'):
-            sub.add_argument('key')
-        if action in ('import','remember'):
-            sub.add_argument('file' if action=='import' else 'proof')
+        if action=='import':
+            sub.add_argument('file')
         if action=='reserve':
+            sub.add_argument('key')
             sub.add_argument('run')
             for name in ('baseline','usd'):
                 sub.add_argument(name,type=money)

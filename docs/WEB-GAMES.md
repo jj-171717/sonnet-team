@@ -71,6 +71,11 @@ as the independent critic’s strongest concern and replay outcome. Inspect actu
 rendered output and use interaction for motion. File signatures and distinct bytes
 cannot establish visual quality. For a visual HTML feature use --visual and the
 same evidence, interpreting restart as reopening or resetting the flow.
+Start the static HTML loop with --visual-run RUN instead of --web-run RUN.
+Include --play-report at check. After verify and release repeat the original
+plan with --visual --verified --play-report PATH. For games use web-game
+--verified --play-report PATH. Both require complete for the same build and
+review. Finalization dispatches no workers. Fix missing evidence before retrying.
 Recompute the digest after edits. Never invent IDs, observations or approval.
 If evidence is missing, report incomplete. The planner checks consistency,
 not identity or truth. Firmware, browser or device limits must be disclosed.

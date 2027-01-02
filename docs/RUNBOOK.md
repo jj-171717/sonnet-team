@@ -55,7 +55,8 @@ decision for the same request. Never change the schedule or start paid services.
    Cancel and report if blocked. Never skip or weaken a check to force success.
 5. For a pinned retry, require a new clean revision addressing the failed check.
    Never rescore unchanged code. At delivery run loop.py verify SID from the root.
-   Require exit 0 before reporting this checkout as verified. Status shows history.
+   Require exit 0, then run loop.py release SID REVIEW with the checked review.
+   Only release binds independent approval. See Release evidence below.
    After a merge test the combined revision separately. Never reuse a previous pass.
    On accepted, stalled, budget, limit, expired or cancelled stop. Report the
    revision, checks run, skips and failures, unverified scope and remaining risk.
@@ -109,16 +110,6 @@ gets a high-effort diagnosis. Keep audits read-only. Report a blocker when
 the complete repair cannot fit. Never split the budget across new run IDs.
 After two, the original lead replans within the same budget. Never repeat a failed approach unchanged.
 
-## Memory
-Sonnet alone appends sanitized JSON via team.py record using a safely quoted argument.
-Never include credentials, raw logs or personal data. Record task, kind and concise
-evidence at each wave boundary. Kinds include decision, failure, proposed-rule, open,
-accepted and verified-rule. On repeated failure propose a regression test. Adopt a rule
-only after a passing regression and independent review. Never rewrite instructions
-automatically. For accepted changes and verified-rule include tests and review both
-set to pass, distinct author and reviewer IDs, and proof with the actual result.
-If checks are missing use open. Finish with files, verified results, risks and next check.
-
 ## Checkpoints for multi-stage Git tasks
 When the plan lists st-planner, use that worker as read-only planner to map dependencies,
 failure cases and tests. The lead makes the final decisions. Avoid duplicate planning.
@@ -166,18 +157,16 @@ subscription quota. Keep unreported costs unknown.
 
 ## Routing and usage controls
 Use low risk only for bounded, reversible work with clear tests. Normal is the default.
-Use high for cross-system changes, money, saves or unexplained regressions. Use
---verified only after all acceptance checks and required independent review pass.
-Direct means no further worker after research. On replan the lead inspects evidence before any new work.
-Do not launch a second planner or repeat a completed investigation.
+Use high for cross-system changes, money, saves or unexplained regressions.
+Direct means answer after research. On replan inspect the existing evidence.
+For ordinary changes finish with loop.py verify and release. A --verified plan
+only points to those commands. For browsers run the additional final plan per
+WEB-GAMES.md. It checks the original target and exact released report without
+launching workers or treating prior research as fresh evidence.
 
-Run guard.py beside team.py in Git projects. Before a repeated lookup use recall KIND
-KEY. Include scope, inputs and environment in the key. Cache only verified sanitized
-findings with remember KIND KEY PROOF. Recheck mutable external facts and never
-substitute cached findings for fresh tests. Use history for failures, the board for
-current tasks, and verified rules for procedures. Keep routine reports near 100 tokens,
-implementation near 250, hard diagnosis near 500 and active summaries near 2000.
-Preserve critical evidence even when longer.
+Reuse the scout note within a task. Keep the board for current work and
+lessons for verified outcomes. Recheck changing external facts. Never store
+secrets, personal data or raw session logs in notes.
 
 With a matched archived Opus reference, add --opus-usd BASELINE to preview the
 whole pass. Use only a verified USD amount for comparable work. Never start Opus.

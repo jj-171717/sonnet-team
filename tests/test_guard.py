@@ -24,19 +24,17 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(guard.reserve(self.db,'x','b','feature',1,.1),'blocked')
         self.assertEqual(guard.reserve(self.db,'x','b','feature',1,.09),'reserved')
 
-    def test_cache(self):
-        guard.remember(self.db,'a','proof',10)
-        self.assertEqual(guard.recall(self.db,'a',11),'proof')
-        self.assertIsNone(guard.recall(self.db,'b',11))
-        self.assertIsNone(guard.recall(self.db,'a',90000))
+    def test_no_second_lookup_cache(self):
+        names={r[0] for r in self.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        self.assertNotIn('memory',names)
 
     def test_decisions(self):
         from team import adaptive
-        def choose(kind,risk,verified=False,budget=36000):
-            return adaptive(kind,'balanced',0,budget,risk,verified)
+        def choose(kind,risk,budget=36000):
+            return adaptive(kind,'balanced',0,budget,risk)
         self.assertEqual(choose('lookup','low')[1],'direct')
-        self.assertEqual(choose('feature','high',True)[1],'complete')
-        self.assertEqual(choose('bug','high',False,1)[1],'budget-stop')
+        self.assertEqual(choose('feature','high')[1],'dispatch')
+        self.assertEqual(choose('bug','high',1)[1],'budget-stop')
         self.assertIn(['engineer'],choose('bug','high')[0])
         self.assertNotIn(['engineer'],choose('bug','normal')[0])
 

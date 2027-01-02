@@ -26,7 +26,7 @@ class OneLeadTests(unittest.TestCase):
         cases = itertools.product(team.ROUTES,team.MODES,range(3),('low','normal','high'),
                                   (None,0,10000,14000,18000,36000),(False,True))
         for kind,mode,failures,risk,left,done in cases:
-            waves,_ = team.adaptive(kind,mode,failures,left,risk,False,done)
+            waves,_ = team.adaptive(kind,mode,failures,left,risk,done)
             for name in itertools.chain.from_iterable(waves):
                 self.assertEqual(roster.profile(name)['model'],HAIKU,(kind,mode,risk,name))
 

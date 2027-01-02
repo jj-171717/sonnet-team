@@ -41,7 +41,7 @@ class RoutingTests(unittest.TestCase):
 
     def test_tight_high_risk(self):
         for kind in ('complex','bug','feature'):
-            waves,status = team.adaptive(kind,'balanced',0,12000,'high',False)
+            waves,status = team.adaptive(kind,'balanced',0,12000,'high')
             self.assertEqual((waves,status),([], 'budget-stop'))
 
     def test_planner_with_local_history(self):

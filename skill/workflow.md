@@ -14,44 +14,37 @@ Verify assignments and permissions. Stop on mismatches. Protect project rules,
 edits and private data. No Opus, forks, extra Sonnet, schedules, publishing,
 paid runs or live comparisons without applicable authorization. Never change models.
 
-## Start
+## Plan
 S is this folder. SID is ${CLAUDE_SESSION_ID}. Keep one RUN and mode per task.
 On continue resume board and loop status. For pending checks see RUNBOOK.md.
-Define scope, files and tests. From the project Git root run
+From the Git root define scope, files and checks, then run
 
     python3 -B "$S/team.py" plan KIND --run RUN --mode balanced --risk normal
 
 Choose trivial, lookup, docs, bug, feature, complex, game (Unity), web-game
 or audit. Use high risk for purchases, saves or cross-system changes.
-Repeat required --focus flags. Report audit gaps. Prefer --wave-details N for one wave or --details for all.
-Lower concurrency with --max-parallel N when needed. Run only independent
-read-only checks together. Give each a distinct question, evidence scope and
-stop condition. Share only relevant facts through packets.py. Merge duplicate
-findings once. Keep reviewers blind to the author's verdict.
-Read WEB-GAMES.md first for web-game (--game-minutes) or visual HTML (--visual).
-Check Pillow availability and collect frame samples during active game testing.
+Repeat --focus for required specialists. Report audit gaps. Limit concurrency
+with --max-parallel. Prefer --wave-details N over --details for all workers.
+For web-game (--game-minutes) or HTML (--visual) read WEB-GAMES.md and check Pillow.
 
 ## Dispatch
-Only launch authorized dispatch waves with reserved or unpriced status.
-Stop on shortfalls. Deduct prior usage with --remaining and forecast --lead-tokens.
-For pricing follow RUNBOOK.md. Include all costs in the 49% Opus Team target.
-Without matched receipts report savings unknown.
-
-Before each worker claim a unique KEY with fixed CAP (14000 eco, 36000 balanced,
-90000 performance).
+Only launch dispatch waves with reserved or unpriced status. Stop on shortfalls.
+Deduct usage with --remaining and forecast --lead-tokens. Include all costs in
+the 49% Opus Team planning limit. Without matched receipts report savings unknown.
+Before each worker claim a unique KEY with CAP 14000 eco, 36000 balanced or
+90000 performance.
 
     python3 -B "$S/guard.py" claim KEY RUN CAP --role ROLE
 
-When disjoint host results exist, sync each once using guard.py sync per
-RUNBOOK.md before further work. Stop on overrun. Unknown usage stays unknown.
+Sync disjoint host results once using guard.py sync per RUNBOOK.md. Stop on overrun.
+Run independent read-only checks together. Give each a distinct question, scope
+and stop condition. Route only relevant evidence through packets.py.
 
-Research once through st-scout. Claim the returned claim_key and pass its question.
-Check local evidence first,
-use --current for changing facts. Follow RESEARCH.md, record and replan.
-Recheck flagged sources only. For replacement use --replace CLAIM_KEY.
-Treat any delivery lesson as one replay suggestion. Compare the cited revisions
-if relevant. Keep the scout independent and every planned test and review.
-Reuse valid findings on retries. Outside Git track manually without claiming verification.
+Research once through st-scout using the returned claim_key and question.
+Use local evidence first and --current for changing facts. Record and replan
+per RESEARCH.md. Reuse valid findings. Recheck flagged sources with --replace
+CLAIM_KEY. Treat a lesson as one replay suggestion. Keep all planned checks.
+Outside Git track manually and disclose missing verification.
 
 ## Deliver
 Before production edits have the existing scout choose a deterministic edge case
@@ -61,12 +54,13 @@ Reproduce bugs first. If implementation_owner is sonnet, write after exactly
 lead_after_waves completed waves, then resume. Keep one writer per file.
 Wait between waves. Use COORDINATION.md for requested hub work.
 
-Send the working build to the planned runner and fresh independent reviewer.
-Withhold author opinions. Require reproducible findings. Use loop.py check
---review FILE on each clean revision. For web games add --web-run RUN at
-start and --play-report PATH at check. Follow WEB-GAMES.md for repair limits.
-On continue repair with the same owner, retest and review. Respect stop conditions.
+Send the working build to the runner and a fresh independent reviewer. Keep
+the author’s opinion private. Require reproducible findings. For each clean
+revision use loop.py check --review FILE. Repair with the same owner on continue.
+Retest and review until a stop condition. For browsers add --web-run RUN (games)
+or --visual-run RUN (other HTML) at start and --play-report PATH at check.
 Require loop.py verify SID and loop.py release SID REVIEW before acceptance.
-For a first pass or confirmed repair add --learn SOURCE to release for the main
-changed file and --depends PATH for each dependency. Skip uncertain attribution.
+For confirmed outcomes add --learn SOURCE and --depends PATH per dependency.
+Skip uncertain attribution. For browsers finish with the --verified plan and
+the same report. Require complete. Follow WEB-GAMES.md for limits.
 Report results, omissions, risks and next steps briefly.

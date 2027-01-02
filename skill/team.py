@@ -1,4 +1,4 @@
-"""Plan worker waves and keep a local, append-only evidence log."""
+"""Plan Sonnet and Haiku work after one research pass."""
 import sys
 sys.dont_write_bytecode = True
 import research
@@ -10,8 +10,6 @@ import routing
 import spending
 import argparse
 import json
-from datetime import datetime, timezone
-from pathlib import Path
 
 MODES = {'eco': (2, 14000), 'balanced': (4, 36000), 'performance': (8, 90000)}
 CHANGE = ['tests','runner','builder','runner','review']
@@ -72,29 +70,9 @@ def pack(stages,width,budget):
         waves.extend(roles[i:i+width] for i in range(0,len(roles),width))
     return waves
 
-def accept(record):
-    return bool(record.get('proof','').strip() and record.get('author','').strip()
-                and record.get('reviewer','').strip()
-                and record['author'].strip().lower() != record['reviewer'].strip().lower()
-                and record.get('tests') == record.get('review') == 'pass')
-
-def record(args):
-    event = json.loads(args.event)
-    if not event.get('task') or not event.get('kind'):
-        raise SystemExit('Missing task or kind')
-    if event['kind'] in ('accepted','verified-rule') and not accept(event):
-        raise SystemExit('Need passing tests, independent review and proof')
-    event['time'] = datetime.now(timezone.utc).isoformat()
-    folder = Path('.sonnet-team')
-    if folder.is_symlink() or (folder/'events.jsonl').is_symlink():
-        raise SystemExit('Unsafe log path')
-    folder.mkdir(exist_ok=True)
-    with (folder/'events.jsonl').open('a',encoding='utf8') as log:
-        print(json.dumps(event),file=log)
-
-def adaptive(kind,mode,failures,remaining,risk,verified,researched=False):
-    if verified or failures>=2:
-        return [],'complete' if verified else 'replan'
+def adaptive(kind,mode,failures,remaining,risk,researched=False):
+    if failures>=2:
+        return [],'replan'
     if risk=='low' and kind in ('lookup','trivial') and not failures:
         return [],'direct'
     if risk=='high' and kind in ('bug','feature'):
@@ -130,27 +108,45 @@ def candidate(args,remaining):
     return result
 
 
+def completion(args):
+    # Finalization must never dispatch another worker or reuse a scout's old prose.
+    if args.kind!='web-game' and not args.visual:
+        return dict(decision='verify',waves=[],reserved=0,route='other',route_evidence=None,
+                    next='Use loop.py verify and loop.py release for the pinned revision.')
+    from guard import git
+    from pathlib import Path
+    if git('rev-parse','--show-prefix'):
+        raise ValueError('Verify at the Git root')
+    note=research.load_note(Path(git('rev-parse','--git-common-dir')),args.run_id,args.kind)
+    if not note:
+        raise ValueError('Missing research for this run')
+    return dict(decision='verify',waves=[],reserved=0,route='other',route_evidence=None,
+                division='delivery',research=dict(new_entry=note.get('new_entry')))
+
+
 def task_plan(args,remaining):
+    if args.verified:
+        return completion(args)
     note = research.status(args)
     if not note:
         return research.request(args,remaining)
     entry = note.get('new_entry')
     research.verify_red(args,note)
     result = implement(args,remaining,entry)
-    if result['decision']=='dispatch' and not args.verified:
+    if result['decision']=='dispatch':
         import lessons
         lessons.suggest(result,note['sources'])
     if args.kind=='web-game' and result['decision']=='dispatch':
         result.update(creative_owner=roster.TEAM,code_owner=roster.profile('engineer')['agent'],
                       before_review=['build','play'],after_review=['batch-repair','retest','fresh-review'])
-    if args.kind=='lookup' and not args.failures and not args.verified:
+    if args.kind=='lookup' and not args.failures:
         result.update(waves=[],decision='direct',reserved=0)
     return dict(result,division='delivery',research=dict(new_entry=entry,agent=note['agent'],check=note['check'],
                 finding=note['finding'],approach=note['approach'],sources=list(note['sources'])))
 
 
 def scout_covers_baseline(args,entry):
-    if not entry or args.verified or args.failures>=2:
+    if not entry or args.failures>=2:
         return False
     if args.failures:
         research.entry_path(entry)
@@ -177,8 +173,8 @@ def audit_delivery(args,remaining):
 
 def base_delivery(args,remaining,entry):
     second=args.kind=='web-game' and args.failures==2 and args.play_report
-    if args.verified or (args.failures>=2 and not second):
-        return [],'complete' if args.verified else 'replan'
+    if args.failures>=2 and not second:
+        return [],'replan'
     fresh = scout_covers_baseline(args,entry)
     if args.kind=='audit':
         return audit_delivery(args,remaining)
@@ -195,7 +191,7 @@ def base_delivery(args,remaining,entry):
 def standard_delivery(args,remaining):
     shared = research.shared_job(args)
     if not shared:
-        return adaptive(args.kind,args.mode,0,remaining,args.risk,False,researched=True)
+        return adaptive(args.kind,args.mode,0,remaining,args.risk,researched=True)
     waves = plan(args.kind,'eco',0,researched=True)
     pending = [[name for name in wave if name!=shared] for wave in waves]
     return [wave for wave in pending if wave],'dispatch'
@@ -238,11 +234,8 @@ def main():
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(required=True)
     configure_route(commands)
-    log = commands.add_parser("record")
-    log.add_argument("event")
-    log.set_defaults(run=record)
     args = parser.parse_args()
-    args.run(args)
+    show(args)
 
 def configure_route(commands):
     route = commands.add_parser('plan')
@@ -251,7 +244,7 @@ def configure_route(commands):
     route.add_argument('--failures',type=int,choices=[0,1,2],default=0)
     route.add_argument('--remaining',type=int)
     route.add_argument("--risk",choices=["low","normal","high"],default="normal")
-    route.add_argument("--verified",action="store_true")
+    route.add_argument('--verified',action='store_true',help='Check the released browser build without dispatch')
     detail=route.add_mutually_exclusive_group()
     detail.add_argument('--wave-details',type=int,help='Show briefs only for this one-based wave')
     detail.add_argument('--details',action='store_true',help='Include native worker briefs for each wave')
@@ -260,7 +253,6 @@ def configure_route(commands):
     route.add_argument('--refresh',action='store_true',help='Replace an invalidated handoff with one new scout')
     configure_specialists(route)
     spending.configure(route)
-    route.set_defaults(run=show)
 
 
 def configure_specialists(route):

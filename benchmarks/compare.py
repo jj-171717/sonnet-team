@@ -62,6 +62,8 @@ def report(tasks):
 def performance(rows,arm):
     selected = [row for row in rows if row['arm']==arm]
     scores,costs,accepted = zip(*(metrics_row(row) for row in selected))
+    if not sum(accepted):
+        raise ValueError('No accepted tasks for '+arm)
     total = sum(costs)
     result = dict(mean_score=statistics.mean(scores),accepted=sum(accepted),
                   total_usd=float(total),usd_per_accepted=float(total/sum(accepted)))

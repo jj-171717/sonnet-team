@@ -74,6 +74,13 @@ def binding_id(state,session,revision):
     return hashlib.sha256(json.dumps(identity).encode()).hexdigest()
 
 
+def released(db,state,session):
+    if not state or not state.get('released_at'):
+        return False
+    binding=binding_id(state,session,state['history'][-1]['revision'])
+    return bool(db.execute('SELECT 1 FROM reviews WHERE binding=?',(binding,)).fetchone())
+
+
 def bind(db,state,args,verification):
     if not verification['verified']:
         raise ValueError('Verify the clean pinned candidate first')

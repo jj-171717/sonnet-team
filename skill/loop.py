@@ -142,15 +142,9 @@ def prepare_check(args,state):
         snapshot=dict(state,history=[current])
         args.verdict=proof.review(args.review,snapshot,args.session,checking=True)
         args.digest=hashlib.sha256(Path(args.review).read_bytes()).hexdigest()
-        if state.get('web_run'):
+        if state.get('web_run') or state.get('visual_run'):
             import webcheck
-            if not args.play_report or any(h['reviewer']==args.reviewer for h in state['history']):
-                raise ValueError('Require a play report and fresh reviewer')
-            args.metrics={}
-            row=webcheck.read_report(args.play_report,state['web_run'],args.verdict=='approve',metrics=args.metrics)
-            if row['writer']!=args.session or row['reviewer']!=args.reviewer:
-                raise ValueError('Play and independent review sessions differ')
-            args.play_hash=webcheck.fingerprint(row)
+            webcheck.attach(args,state)
     return revision,steps
 
 
@@ -160,7 +154,7 @@ def check(args,state,prepared=None,active=lambda:True):
         clean = revision==git('rev-parse','HEAD') and not git('status','--porcelain')
         return active() and clean and suite.intact(state.get('suite'))
     outcome,tests = suite.execute(steps,run_test,unchanged)
-    metrics=getattr(args,'metrics',{})
+    metrics=getattr(args,'metrics',None) or {}
     missed=rendercheck.misses(metrics,state.get('targets',{}))
     if missed and outcome['status']=='passed':
         outcome=dict(name='performance',status='failed',exit_code=1,unchanged=True,
@@ -191,10 +185,14 @@ def start(args):
     state = begin(args.level,args.cap,args.author)
     state['targets']=rendercheck.limits(args)
     state['route'] = getattr(args,'route','other')
-    if getattr(args,'web_run',None):
-        if not args.suite:
-            raise ValueError('Web runs require pinned tests')
-        state.update(web_run=args.web_run,limit=min(state['limit'],3))
+    for name in ('web_run','visual_run'):
+        run=getattr(args,name,None)
+        if run is not None:
+            if not args.suite or not run.strip():
+                raise ValueError('Browser runs require a run ID and pinned tests')
+            state[name]=run.strip()
+    if state.get('web_run'):
+        state['limit']=min(state['limit'],3)
     if getattr(args,'suite',None) is not None:
         if git('rev-parse','--show-prefix'):
             raise ValueError('Start from the Git project root')
@@ -305,6 +303,20 @@ def verify(state):
                 current_revision=current,clean=clean,pinned=pinned)
 
 
+def release(db,key,args):
+    db.execute('BEGIN IMMEDIATE')
+    state=read(db,key)
+    result=proof.bind(db,state,args,verify(state))
+    state.setdefault('released_at',time.time())
+    if args.learn is not None:
+        import lessons
+        result['learned']=lessons.capture(db,state,args)
+    elif args.depends:
+        raise ValueError('Specify --learn SOURCE before its dependencies')
+    db.execute('UPDATE loops SET data=? WHERE id=?',(json.dumps(state),key))
+    return result
+
+
 def process(args,session):
     if not session or session.startswith('${'):
         raise ValueError('Missing session ID')
@@ -315,17 +327,7 @@ def process(args,session):
         if args.action=='verify':
             return verify(read(db,key))
         if args.action=='release':
-            db.execute('BEGIN IMMEDIATE')
-            state=read(db,key)
-            result=proof.bind(db,state,args,verify(state))
-            state.setdefault('released_at',time.time())
-            if args.learn is not None:
-                import lessons
-                result['learned']=lessons.capture(db,state,args)
-            elif args.depends:
-                raise ValueError('Specify --learn SOURCE before its dependencies')
-            db.execute('UPDATE loops SET data=? WHERE id=?',(json.dumps(state),key))
-            return result
+            return release(db,key,args)
         return transition(db,key,args)
 
 
@@ -360,7 +362,9 @@ def arguments():
 
 
 def start_fields(sub):
-    sub.add_argument('--web-run')
+    browser=sub.add_mutually_exclusive_group()
+    browser.add_argument('--web-run')
+    browser.add_argument('--visual-run')
     sub.add_argument('--min-fps',type=float)
     sub.add_argument('--max-p95-ms',type=float)
     sub.add_argument('level',choices=DEPTH)

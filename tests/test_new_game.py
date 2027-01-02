@@ -78,7 +78,7 @@ class EmptyProjectTests(unittest.TestCase):
         with sqlite3.connect(self.root/'.git/sonnet-metrics.db') as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM holds').fetchone()[0],0)
 
-    def checked(self,row,start=True,failed=False,targets=()):
+    def checked(self,row,start=True,failed=False,targets=(),flag='--web-run'):
         from tests import test_suite
         case=test_suite.SuiteTests()
         case.root=self.root
@@ -88,7 +88,7 @@ class EmptyProjectTests(unittest.TestCase):
                            command=[sys.executable,'-B','probe.py']))
             (self.root/'probe.py').write_text("import json,pathlib\nprint(json.dumps(dict(check='canvas',actual=any('<canvas' in p.read_text() for p in pathlib.Path('.').rglob('*.html')))))")
             case.write_plan()
-            case.cli('start','a','hard','12000','a','--suite','suite.json','--web-run','trial',*targets)
+            case.cli('start','a','hard','12000','a','--suite','suite.json',flag,'trial',*targets)
         case.commit()
         state=case.cli('status','a')
         record=dict(session_id=row['reviewer'],type='result',is_error=False,
@@ -192,6 +192,8 @@ class EmptyProjectTests(unittest.TestCase):
         row=self.play_fixture(b'<canvas></canvas>')
         self.assertEqual(self.verify_row(row),'budget-stop')
         self.checked(row)
+        self.assertEqual(self.verify_row(row),'budget-stop')
+        self.command('loop.py','release','a','.git/review')
         self.assertEqual(self.verify_row(row),'complete')
         row['frames']['phone']='wide'
         self.assertEqual(self.verify_row(row),'budget-stop')
@@ -204,3 +206,21 @@ class EmptyProjectTests(unittest.TestCase):
     def verify_row(self,row):
         (self.root/'.git/report').write_text(json.dumps(row))
         return self.plan('--verified','--play-report','.git/report')['decision']
+
+    def test_static_visual_needs_bound_review_without_game_timings(self):
+        row=self.play_fixture(b'<canvas></canvas>')
+        row.pop('performance')
+        (self.root/'brief.md').write_text('Check the page')
+        self.command('research.py','trial','feature','--source','brief.md','--finding','page',
+                     '--approach','measure','--check','inspect')
+        def final():
+            output=self.command('team.py','plan','feature','--run','trial','--visual',
+                                '--verified','--play-report','.git/report')
+            return json.loads(output)['decision']
+        (self.root/'.git/report').write_text(json.dumps(row))
+        self.assertEqual(final(),'budget-stop')
+        self.checked(row,flag='--visual-run')
+        self.assertEqual(final(),'budget-stop')
+        self.command('loop.py','release','a','.git/review')
+        self.assertEqual(final(),'complete')
+        self.assertEqual(self.verify_row(row),'budget-stop')

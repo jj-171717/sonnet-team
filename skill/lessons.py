@@ -92,11 +92,8 @@ def capture(db,state,args):
 
 def save(db,args,key):
     state=loop.read(db,hashlib.sha256(args.session.encode()).hexdigest())
-    if not loop.verify(state)['verified'] or not state.get('released_at'):
+    if not loop.verify(state)['verified'] or not proof.released(db,state,args.session):
         raise ValueError('Release the independently approved revision first')
-    binding=proof.binding_id(state,args.session,loop.git('rev-parse','HEAD'))
-    if not db.execute('SELECT 1 FROM reviews WHERE binding=?',(binding,)).fetchone():
-        raise ValueError('Bind independent approval first')
     if args.action=='save' and len(state['history'])<2:
         raise ValueError('No failed check to learn from')
     technique=getattr(args,'technique',None)

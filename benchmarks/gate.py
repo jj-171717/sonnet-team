@@ -9,6 +9,7 @@ import sys
 import compare
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'skill'))
 import proof
+import suite
 
 
 def groups(data):
@@ -39,7 +40,7 @@ def result_file(root,name):
     path = root/name
     if Path(name).name!=name or path.suffix!='.json' or path.is_symlink() or not path.is_file():
         raise ValueError('Use a regular JSON file directly in the results directory')
-    record = json.loads(path.read_text(encoding='utf8'),parse_float=Decimal)
+    record = json.loads(path.read_text(encoding='utf8'),parse_float=Decimal,object_pairs_hook=suite.unique_fields)
     if not isinstance(record,dict) or record.get('type')!='result':
         raise ValueError('Expected a final session result')
     return record
@@ -139,6 +140,7 @@ def release_checks(report,rows):
     baseline = references.pop()
     report['baseline_identified'] = any(baseline.startswith(prefix) and baseline[len(prefix):].strip()
                                         for prefix in ('opus-team@','solo-opus@'))
+    report['team_reference'] = report['baseline_identified'] and baseline.startswith('opus-team@')
     report['retries_verified'] = rate is not None
     if rate is not None and rate<.9:
         report['failed_gates'].append('first_pass')
@@ -148,7 +150,7 @@ def release_checks(report,rows):
 def verdict(report):
     if not report['passes_numeric_gates']:
         return 'fail'
-    fields = ('models_verified','retries_verified','baseline_identified')
+    fields = ('models_verified','retries_verified','team_reference')
     return 'pass' if all(report[key] for key in fields) else 'unverified'
 
 

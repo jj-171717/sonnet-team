@@ -176,3 +176,29 @@ class PerformanceTests(unittest.TestCase):
         self.rows=[row for row in self.rows if row['arm']=='opus']
         self.rows[0]['trial']=self.rows[1]['trial']
         self.run_gate(*args,code=2)
+
+    def test_solo_opus_is_diagnostic_only(self):
+        self.archive()
+        for row in self.rows:
+            row['baseline']='solo-opus@fixture'
+            if row['arm']=='opus':
+                path=self.root/row['result_file']
+                record=json.loads(path.read_text())
+                record['modelUsage']={'claude-opus-x':dict(outputTokens=20,costUSD=1)}
+                path.write_text(json.dumps(record))
+        report=self.run_gate('--results',str(self.root),code=3)
+        self.assertTrue(report['passes_numeric_gates'])
+        self.assertFalse(report['team_reference'])
+
+    def test_repeated_receipt_field_rejected(self):
+        self.archive()
+        path=self.root/self.rows[1]['result_file']
+        path.write_text('{"is_error":true,'+path.read_text()[1:])
+        self.run_gate('--results',str(self.root),code=2)
+
+    def test_no_accepted_reference_is_invalid(self):
+        self.archive()
+        self.rows=self.rows[::2]
+        for row in self.rows:
+            row['accepted']=0
+        self.run_gate('--results',str(self.root),'--reference-only',code=2)

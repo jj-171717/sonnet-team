@@ -88,7 +88,10 @@ class SpendTests(unittest.TestCase):
         for options in [('--risk','high'),('--failures','1')]:
             self.assertEqual(self.plan(*flags,*options)['spend']['status'],'estimate required')
         self.assertEqual(self.plan(*flags,kind='game')['spend']['status'],'estimate required')
-        self.assertEqual(self.plan(*flags,'--verified')['decision'],'complete')
+        blocked=self.plan(*flags,'--verified')
+        self.assertNotEqual(blocked['decision'],'complete')
+        self.assertFalse(blocked['waves'])
+        self.assertIn('release',blocked['next'])
 
     def test_suspension_wins_over_cost(self):
         self.seed(critical=True)

@@ -28,7 +28,7 @@ quality and cost targets require matching evidence.
 
 ## Numeric screening
 
-Use the paired CSV format in README.md with these columns also on every row:
+Use task, trial, arm, score, accepted and usd with these additional columns on every row:
 critical (0 or 1), tests (pass or fail, from the hidden checks) and revision (the
 frozen starting commit, identical across a task). A row with a failed test cannot
 be accepted, whatever its score. Use hybrid for the candidate version, opus for archived matching results.
@@ -46,7 +46,8 @@ Use `python3 -B benchmarks/gate.py grades.csv --results /path/to/private-results
 Provide task, trial, arm, score, accepted, critical, tests, revision, baseline,
 retries and result_file. Use one fixed baseline value on all 180 rows, such as
 `opus-team@frozen-commit` with the actual team revision. For a separate single
-Opus study use `solo-opus@model-id`. Never pool them. Only the Opus Team
+Opus study use `solo-opus@model-id`. A solo comparison is diagnostic only.
+Even passing numbers return unverified with team_reference false. Never pool them. Only the Opus Team
 reference counts toward the original team goal. Verify conditions and
 assignment records independently. A label cannot establish provenance.
 
