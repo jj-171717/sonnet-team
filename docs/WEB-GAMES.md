@@ -75,6 +75,40 @@ Recompute the digest after edits. Never invent IDs, observations or approval.
 If evidence is missing, report incomplete. The planner checks consistency,
 not identity or truth. Firmware, browser or device limits must be disclosed.
 
+## Frame sampling
+
+Use Python with Pillow for visual validation. Save single-frame PNG or JPEG
+viewport screenshots at CSS scale, up to 12 megapixels and 16 MB each. Use a
+desktop view at least 800 × 480 and a phone with a short side of 240–600 and
+a long side of at least 480. The validator rejects uniform or undecodable
+images. A human or independent critic still needs to judge composition and play.
+
+For web-game approval capture at both sizes on the same build. Add performance
+to the report with desktop and phone keys. Use the installed frame_sample.js
+function on the active page. For example, in Python Playwright, after starting
+gameplay in a visible phone viewport, with S set to the installed skill path:
+
+```python
+sample = (Path(S) / "frame_sample.js").read_text()
+phone = page.evaluate(sample, {"device": "emulated", "action": "exit left bend"})
+page.screenshot(path="phone.png", scale="css")
+```
+
+Record the returned object verbatim under performance.phone. Repeat with
+device desktop under performance.desktop. Use physical only for a real phone.
+Both samples need a nonempty action, viewport [width,height] matching the image,
+and frame_ms with 20–4096 positive requestAnimationFrame intervals totaling
+2–15 seconds. The helper targets 2.5 seconds and aborts on resize or loss of
+visibility. Keep gameplay moving while measuring. Missing data means incomplete.
+Static HTML features using --visual require screenshots only for this step.
+
+The loop derives callback FPS and nearest-rank p95 frame time. These measure
+browser scheduling, not GPU throughput or human perception. Report the browser,
+hardware and emulation separately. If the task specifies targets, pin them at
+loop.py start alongside --web-run with --min-fps and/or --max-p95-ms. Both
+views must meet them. With no targets report measurements only. Send failures
+through the normal bounded repair path. Do not copy timing data between builds.
+
 ## Racing example
 
 For a browser racer using [Broom Broom](https://github.com/jj-171717/broom-broom),

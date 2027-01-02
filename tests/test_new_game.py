@@ -78,7 +78,7 @@ class EmptyProjectTests(unittest.TestCase):
         with sqlite3.connect(self.root/'.git/sonnet-metrics.db') as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM holds').fetchone()[0],0)
 
-    def checked(self,row,start=True,failed=False):
+    def checked(self,row,start=True,failed=False,targets=()):
         from tests import test_suite
         case=test_suite.SuiteTests()
         case.root=self.root
@@ -88,7 +88,7 @@ class EmptyProjectTests(unittest.TestCase):
                            command=[sys.executable,'-B','probe.py']))
             (self.root/'probe.py').write_text("import json,pathlib\nprint(json.dumps(dict(check='canvas',actual=any('<canvas' in p.read_text() for p in pathlib.Path('.').rglob('*.html')))))")
             case.write_plan()
-            case.cli('start','a','hard','12000','a','--suite','suite.json','--web-run','trial')
+            case.cli('start','a','hard','12000','a','--suite','suite.json','--web-run','trial',*targets)
         case.commit()
         state=case.cli('status','a')
         record=dict(session_id=row['reviewer'],type='result',is_error=False,
@@ -179,8 +179,13 @@ class EmptyProjectTests(unittest.TestCase):
         self.assertEqual(self.verify_row(row),'budget-stop')
         row.update(visual={k:'observed '+k for k in __import__('principal').VISUAL},
                    frames=dict(desktop='wide',phone='small'),challenge='Exit is visible after the bend')
-        for name in ('wide','small'):
-            (self.root/name).write_bytes(b'\x89PNG\r\n\x1a\n'+name.encode()*10)
+        from PIL import Image
+        row['performance']={}
+        for view,size,device in [('desktop',(960,540),'desktop'),('phone',(360,740),'emulated')]:
+            im=Image.new('RGB',size,'blue')
+            im.paste('green',(20,20,110,110))
+            im.save(self.root/row['frames'][view],format='PNG')
+            row['performance'][view]=dict(viewport=list(size),device=device,action='drive',frame_ms=[20]*120)
         return row
 
     def test_play_proof(self):

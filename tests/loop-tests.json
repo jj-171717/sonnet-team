@@ -32,7 +32,8 @@
       "tests.test_v4.FocusTests",
       "tests.test_v4.BenchmarkTests",
       "tests.test_v4.UpgradeTests",
-      "tests.test_challenge"
+      "tests.test_challenge",
+      "tests.test_render"
     ]
   },
   "regression": {
@@ -45,6 +46,10 @@
       "python3",
       "-B",
       "tests/style.py"
+    ],
+    "sampler": [
+      "node",
+      "tests/frame_sample.mjs"
     ]
   },
   "protect": [
@@ -83,7 +88,9 @@
     "tests/__init__.py",
     "tests/style.py",
     "tests/test_challenge.py",
-    "tests/budget_probe.py"
+    "tests/budget_probe.py",
+    "tests/test_render.py",
+    "tests/frame_sample.mjs"
   ],
   "challenge": {
     "designer": "offline-boundary-fixture",

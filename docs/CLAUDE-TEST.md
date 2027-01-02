@@ -6,7 +6,7 @@ then paste the following prompt. Keep the report and game private. This is a
 development test. No paid API runs or publication are required.
 
 ```text
-/sonnet-team Run one v4.10.4 web-game development trial in this fresh project.
+/sonnet-team Run one v4.10.5 web-game development trial in this fresh project.
 Use my existing Claude Code session. No Opus, extra Sonnet, paid APIs, remote
 services or publishing. Verify the installed version, actual model assignments,
 available browser and remaining allowance first. Stop if unavailable. Use a single low-effort Haiku scout and --new-entry index.html in the research
@@ -43,7 +43,9 @@ By minute 33 collect the runner observations and independent verdict. For a
 failure, submit one consolidated --play-report repair request. Allow at most
 two repairs, starting the second before minute 33. Freeze edits by minute 45 and repeat the checks with a fresh
 reviewer. Stop at minute 60 or the approved usage limit, whichever comes first.
-Include both capture paths, all six visual observations and challenge per WEB-GAMES.md.
+Use frame_sample.js during active play, with CSS-scale screenshots and Pillow
+verification. Include both raw samples, capture paths, six visual observations
+and challenge per WEB-GAMES.md. Report callback FPS and p95 for each view.
 Check every commit with loop.py check --review FILE --play-report REPORT.
 Require verify and release. Use the final --verified --play-report gate on the exact build. Do not invent
 worker IDs or results. Mark missing checks, missed deadline or absent review

@@ -1,4 +1,4 @@
-# Sonnet Team 4.10.4
+# Sonnet Team 4.10.5
 
 One Sonnet lead designs, implements and polishes the core. Haiku handles research, testing and independent review. The planner selects only the needed workers from 28 on-demand Haiku 5.5 profiles. No other Sonnet or Opus workers run.
 
@@ -19,6 +19,12 @@ Restart an existing session after installing. Check `/agents` for `st-scout` and
 ```text
 /sonnet-team Reproduce the duplicate purchase bug, add a regression test, fix it and verify the result independently.
 ```
+
+## Browser verification
+
+Visual checks require Pillow. Browser game approvals also require desktop and
+phone frame samples. See [capture instructions](docs/WEB-GAMES.md#frame-sampling).
+Finish active runs before upgrading. No browser or package is installed automatically.
 
 ## Parallel checks
 

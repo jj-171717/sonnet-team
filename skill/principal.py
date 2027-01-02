@@ -1,7 +1,7 @@
 """One Sonnet implementation step between existing Haiku waves."""
 import allowance
+import rendercheck
 from pathlib import Path
-import hashlib
 
 WRITERS={'builder','engineer','unity'}
 BUDGET=dict(research=5,planning=5,implementation=55,testing=15,challenge=10,refinement=10)
@@ -32,8 +32,10 @@ def visual(report):
     frames=report.get('frames')
     if not isinstance(frames,dict) or not all(text(frames.get(k)) for k in ('desktop','phone')):
         raise ValueError('Identify the desktop and phone captures')
-    if capture(frames['desktop'])==capture(frames['phone']) or not text(report.get('challenge')):
+    images={view:capture(frames[view]) for view in rendercheck.VIEWS}
+    if images['desktop']==images['phone'] or not text(report.get('challenge')):
         raise ValueError('Require separate captures and independent criticism')
+    return {view:rendercheck.pixels(data,view) for view,data in images.items()}
 
 
 def capture(name):
@@ -43,7 +45,7 @@ def capture(name):
     data=path.read_bytes()
     if not data.startswith((b'\x89PNG\r\n\x1a\n',b'\xff\xd8\xff')):
         raise ValueError('Expected PNG or JPEG captures')
-    return hashlib.sha256(data).digest()
+    return data
 
 
 def text(value):

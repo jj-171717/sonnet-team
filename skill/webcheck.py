@@ -47,7 +47,7 @@ def validate(args,result,times):
         linked(args,report,final)
 
 
-def read_report(path,run,final,expected=None,retry=False):
+def read_report(path,run,final,expected=None,retry=False,metrics=None):
     report=json.loads(Path(path).read_text(),object_pairs_hook=suite.unique_fields)
     if not isinstance(report,dict) or report.get('run')!=run:
         raise ValueError('Wrong play report')
@@ -59,14 +59,17 @@ def read_report(path,run,final,expected=None,retry=False):
         raise ValueError('Expected a nonempty HTML build')
     if hashlib.sha256(page.read_bytes()).hexdigest()!=report.get('sha256'):
         raise ValueError('Build changed after playtest')
-    evidence(report,final or (retry and report.get('decision')=='approve'))
+    sizes=evidence(report,final or (retry and report.get('decision')=='approve'))
+    if metrics is not None and sizes:
+        import rendercheck
+        metrics.update(rendercheck.summarize(report,sizes))
     return report
 
 
 def fingerprint(report):
     frames=[]
     if report['decision']=='approve':
-        frames=[principal.capture(report['frames'][key]).hex() for key in ('desktop','phone')]
+        frames=[hashlib.sha256(principal.capture(report['frames'][key])).hexdigest() for key in ('desktop','phone')]
     return hashlib.sha256(json.dumps([report,frames],sort_keys=True).encode()).hexdigest()
 
 
@@ -101,7 +104,7 @@ def evidence(report,final):
             raise ValueError('Require a consolidated reviewer repair request')
         return
     passing_checks(report)
-    principal.visual(report)
+    return principal.visual(report)
 
 
 def passing_checks(report):

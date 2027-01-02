@@ -89,6 +89,12 @@ can finish using the old API, which has no suite protections.
 
 ## For contributors to Sonnet Team
 
+The full development suite needs Pillow and Node.js 18+ for image decoding
+and the synthetic frame clock. Use `python3 -B benchmarks/verify_frames.py`
+for an optional real browser smoke test with Playwright and its Chromium
+binary installed. It exercises desktop and touch emulation with a progress bar.
+This fixture does not benchmark game performance.
+
 Use the trusted tests/loop-tests.json shipped in this repository. It includes a
 focused set, full unittest discovery and the repository Python style check.
 The deliberate bug in tests/fixture/shop.py is a negative control. Do not repair it.

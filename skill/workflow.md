@@ -29,6 +29,7 @@ read-only checks together. Give each a distinct question, evidence scope and
 stop condition. Share only relevant facts through packets.py. Merge duplicate
 findings once. Keep reviewers blind to the author's verdict.
 Read WEB-GAMES.md first for web-game (--game-minutes) or visual HTML (--visual).
+Check Pillow availability and collect frame samples during active game testing.
 
 ## Dispatch
 Only launch authorized dispatch waves with reserved or unpriced status.

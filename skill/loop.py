@@ -10,6 +10,7 @@ import time
 sys.dont_write_bytecode = True
 import suite
 import proof
+import rendercheck
 from pathlib import Path
 
 DEPTH = dict(trivial=1,easy=2,medium=3,hard=5,extreme=8)
@@ -145,7 +146,8 @@ def prepare_check(args,state):
             import webcheck
             if not args.play_report or any(h['reviewer']==args.reviewer for h in state['history']):
                 raise ValueError('Require a play report and fresh reviewer')
-            row=webcheck.read_report(args.play_report,state['web_run'],args.verdict=='approve')
+            args.metrics={}
+            row=webcheck.read_report(args.play_report,state['web_run'],args.verdict=='approve',metrics=args.metrics)
             if row['writer']!=args.session or row['reviewer']!=args.reviewer:
                 raise ValueError('Play and independent review sessions differ')
             args.play_hash=webcheck.fingerprint(row)
@@ -158,12 +160,20 @@ def check(args,state,prepared=None,active=lambda:True):
         clean = revision==git('rev-parse','HEAD') and not git('status','--porcelain')
         return active() and clean and suite.intact(state.get('suite'))
     outcome,tests = suite.execute(steps,run_test,unchanged)
+    metrics=getattr(args,'metrics',{})
+    missed=rendercheck.misses(metrics,state.get('targets',{}))
+    if missed and outcome['status']=='passed':
+        outcome=dict(name='performance',status='failed',exit_code=1,unchanged=True,
+                     error='Missed timing target on '+', '.join(missed),duration_ms=0)
+        tests.append(outcome)
     green = outcome['status']=='passed'
     verdict=getattr(args,'verdict','unreviewed')
     passed=green and verdict=='approve' and args.score==100
     advance(state,args.score,passed,args.reviewer,revision,args.spent)
     if verdict=='unreviewed' and green and args.score==100 and state['status']=='continue':
         state['status']='tested'
+    if metrics:
+        state['history'][-1]['performance']=metrics
     state['history'][-1].update(decision=verdict,play_hash=getattr(args,'play_hash',None),tests_passed=green,review_hash=getattr(args,'digest',None))
     state['history'][-1].update(exit_code=outcome['exit_code'],unchanged=outcome['unchanged'],
                                 error=outcome['error'],tests=tests)
@@ -171,6 +181,7 @@ def check(args,state,prepared=None,active=lambda:True):
 
 def start(args):
     state = begin(args.level,args.cap,args.author)
+    state['targets']=rendercheck.limits(args)
     state['route'] = getattr(args,'route','other')
     if getattr(args,'web_run',None):
         if not args.suite:
@@ -277,7 +288,8 @@ def verify(state):
     clean = not git('status','--porcelain')
     pinned = 'suite' in state and suite.intact(state['suite'])
     independent=any(t['name']=='challenge' and t['status']=='passed' for t in latest.get('tests',[]))
-    valid = (independent and state['status']=='accepted' and pinned and clean and latest.get('passed')
+    measured=not state.get('web_run') or set(latest.get('performance',{}))==set(rendercheck.VIEWS)
+    valid = (measured and independent and state['status']=='accepted' and pinned and clean and latest.get('passed')
              and latest.get('decision')=='approve' and latest.get('review_hash')
              and latest.get('revision')==current and latest.get('score')==100)
     return dict(verified=bool(valid),status=state['status'],tested_revision=latest.get('revision'),
@@ -329,6 +341,8 @@ def arguments():
 
 def start_fields(sub):
     sub.add_argument('--web-run')
+    sub.add_argument('--min-fps',type=float)
+    sub.add_argument('--max-p95-ms',type=float)
     sub.add_argument('level',choices=DEPTH)
     sub.add_argument('cap',type=int)
     sub.add_argument('author')
